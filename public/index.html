@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MANUFA - Nigerian Manufacturers</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span>M</span> MANUFA
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="marketplace.html">Manufacturers</a>
+             <a href="marketplace.html">Categories</a>
+             <a href="about.html">About</a>
+        </nav>
+
+        <div class="nav-buttons">
+           <a href="login.html" class="login-btn">Login</a>
+           <a href="signup.html" class="join-btn">Join</a>
+        </div>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <p class="small-heading">NIGERIAN MANUFACTURING MARKETPLACE</p>
+
+            <h1>
+                Find the right
+                manufacturer
+                for your brand.
+            </h1>
+
+            <p class="hero-text">
+                Discover Nigerian clothing manufacturers,
+                compare their capabilities, and connect
+                directly with the people who can bring
+                your products to life.
+            </p>
+
+            <form class="search-box" id="hero-search">
+                <input
+                    type="text"
+                    id="hero-query"
+                    placeholder="What do you want to manufacture?"
+                >
+                <select id="hero-category">
+                    <option value="">All Categories</option>
+                    <option value="t-shirts">T-Shirts</option>
+                    <option value="hoodies">Hoodies</option>
+                    <option value="tracksuits">Tracksuits</option>
+                    <option value="jackets">Jackets</option>
+                </select>
+                <button type="submit">Search</button>
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORIES -->
+    <section class="categories">
+
+        <div class="section-heading">
+            <div>
+                <p class="small-heading">EXPLORE</p>
+                <h2>Popular Categories</h2>
+            </div>
+
+            <a href="marketplace.html">View all →</a>
+        </div>
+
+
+        <div class="category-grid">
+            <a class="category-card" href="marketplace.html?category=t-shirts">
+                <div class="category-image">T</div>
+                <h3>T-Shirts</h3>
+            </a>
+            <a class="category-card" href="marketplace.html?category=hoodies">
+                <div class="category-image">H</div>
+                <h3>Hoodies</h3>
+            </a>
+            <a class="category-card" href="marketplace.html?category=tracksuits">
+                <div class="category-image">T</div>
+                <h3>Tracksuits</h3>
+            </a>
+            <a class="category-card" href="marketplace.html?category=jackets">
+                <div class="category-image">J</div>
+                <h3>Jackets</h3>
+            </a>
+        </div>
+    </section>
+
+
+    <!-- FEATURED MANUFACTURERS -->
+    <section class="manufacturers">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="small-heading">DISCOVER</p>
+                <h2>Featured Manufacturers</h2>
+            </div>
+
+           <a href="marketplace.html">View all →</a>
+
+        </div>
+
+
+        <div class="manufacturer-grid" id="featured-manufacturers">
+            <!-- Real manufacturers load here -->
+        </div>
+    </section>
+
+
+    <!-- CTA -->
+    <section class="cta">
+
+        <div>
+
+            <p class="small-heading">FOR CLOTHING BRANDS</p>
+
+            <h2>
+                Build your brand
+                with local producers.
+            </h2>
+
+            <p>
+                Find manufacturers, compare capabilities,
+                and bring your ideas to life.
+            </p>
+
+           <a href="marketplace.html" class="cta-button">
+               Find a Manufacturer
+           </a>
+           <a href="signup.html" class="cta-secondary">I am a manufacturer</a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <div class="logo">
+            <span>M</span> MANUFA
+        </div>
+
+        <p>
+            Connecting Nigerian brands with Nigerian manufacturers.
+        </p>
+
+        <p>
+            © 2026 MANUFA. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <script src="js/site.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>

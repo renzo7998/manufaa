@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Manufacturer Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="css/manufacturer.css"
+    >
+
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+  <header class="manufacturer-header">
+
+    <div class="manufacturer-logo">
+        <a href="index.html">MANUFA</a>
+    </div>
+
+
+    <nav>
+
+        <a href="marketplace.html">
+            Manufacturers
+        </a>
+
+        <a href="#">
+            Categories
+        </a>
+
+        <a href="#">
+            How It Works
+        </a>
+
+    </nav>
+
+
+    <div class="header-actions">
+
+        <a
+            href="manufacturer-profile.html"
+            class="profile-btn"
+        >
+            Profile
+        </a>
+
+    </div>
+
+</header>
+
+<main class="profile-container">
+
+        <!-- =========================
+             PROFILE HERO
+        ========================== -->
+<section class="profile-hero">
+
+  <div class="profile-image">
+
+    <img
+        id="manufacturer-profile-image"
+        src=""
+        alt="Manufacturer profile picture"
+    >
+
+</div>
+
+    <div class="profile-main-info">
+
+        <div class="profile-name">
+            <h1 id="manufacturer-name">Manufacturer Name</h1>
+            <span id="verified-badge" class="verified-badge">
+                VERIFIED
+            </span>
+        </div>
+
+        <p id="manufacturer-location" class="profile-location">
+            📍 Location
+        </p>
+
+        <div class="profile-rating">
+            ⭐ <span id="manufacturer-rating">0</span>
+            <span>Manufacturer rating</span>
+        </div>
+
+        <p id="manufacturer-description" class="profile-description">
+            Manufacturer description
+        </p>
+
+        <button id="contact-button" class="contact-button">
+            Contact Manufacturer
+        </button>
+
+    </div>
+
+</section>
+
+
+
+        <!-- =========================
+             STATS
+        ========================== -->
+
+        <section class="profile-stats">
+
+    <div class="profile-stat">
+        <span>Minimum Order</span>
+        <strong id="manufacturer-moq">0 pieces</strong>
+    </div>
+
+    <div class="profile-stat">
+        <span>Starting Price</span>
+        <strong id="manufacturer-price">₦0</strong>
+    </div>
+
+    <div class="profile-stat">
+        <span>Response Rate</span>
+        <strong id="manufacturer-response">0%</strong>
+    </div>
+
+    <div class="profile-stat">
+        <span>Experience</span>
+        <strong id="manufacturer-years">0 years</strong>
+    </div>
+
+</section>
+
+
+        <!-- =========================
+             ABOUT
+        ========================== -->
+
+        <section class="profile-section">
+
+            <h2>
+                About Manufacturer
+            </h2>
+
+         <p id="manufacturer-about">
+           Manufacturer information
+          </p>
+        </section>
+
+
+
+        <!-- =========================
+             SPECIALTIES
+        ========================== -->
+
+      <section class="profile-section">
+
+       <h2>Manufacturing Specialties</h2>
+
+         <div id="specialty-list" class="specialty-list">
+       </div>
+
+      </section>
+
+
+
+        <!-- =========================
+              PRODUCTS
+        ========================== -->
+
+       <section class="profile-section">
+
+        <div class="section-title">
+
+        <h2>
+            Products
+        </h2>
+
+        <span id="product-count">
+            0 products
+        </span>
+
+       </div>
+
+
+       <div
+        id="product-grid"
+        class="product-grid"
+       >
+         </div>
+
+     </section>
+
+
+    </main>
+
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+   <footer>
+
+    <p>
+        © 2026 MANUFA. All rights reserved.
+    </p>
+
+</footer>
+
+    <script src="js/site.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/manufacturer.js"></script>
+</body>
+
+</html>

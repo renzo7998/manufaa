@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Manufacturer Messages | MANUFA</title>
+
+    <link
+        rel="stylesheet"
+        href="css/manufacturer-messages.css">
+
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            MANUFA<span>.</span>
+        </div>
+
+
+        <nav>
+
+            <a href="manufacturer-dashboard.html">
+                Dashboard
+            </a>
+
+            <a href="marketplace.html">
+                Marketplace
+            </a>
+
+            <a href="manufacturer-messages.html"
+               class="active">
+                Messages
+            </a>
+
+            <a href="manufacturer.html?id=apex-apparel">
+                My Profile
+            </a>
+
+        </nav>
+
+
+        <a
+            href="manufacturer-dashboard.html"
+            class="back-button"
+        >
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+
+    <!-- PAGE -->
+
+    <main class="messages-page">
+
+
+        <!-- PAGE HEADER -->
+
+        <section class="page-header">
+
+            <div>
+
+                <p class="small-heading">
+                    MANUFACTURER COMMUNICATION
+                </p>
+
+                <h1>
+                    Messages
+                </h1>
+
+                <p>
+                    Communicate with brands about
+                    their manufacturing requests.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- MESSAGES -->
+
+        <section class="messages-layout">
+
+
+            <!-- CONVERSATIONS -->
+
+            <aside class="conversation-panel">
+
+                <div class="panel-header">
+
+                    <h2>
+                        Brand Conversations
+                    </h2>
+
+                    <span id="conversation-count">
+                        0
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="conversation-list"
+                    class="conversation-list"
+                >
+
+                    <!-- Conversations appear here -->
+
+                </div>
+
+            </aside>
+
+
+
+            <!-- CHAT -->
+
+            <section class="chat-panel">
+
+
+                <!-- EMPTY STATE -->
+
+                <div
+                    id="empty-chat"
+                    class="empty-chat"
+                >
+
+                    <div class="empty-icon">
+                        💬
+                    </div>
+
+                    <h2>
+                        Select a conversation
+                    </h2>
+
+                    <p>
+                        Choose a brand from the left
+                        to view your conversation.
+                    </p>
+
+                </div>
+
+
+
+                <!-- CHAT -->
+
+                <div
+                    id="chat-content"
+                    class="chat-content"
+                    style="display: none;"
+                >
+
+
+                    <!-- CHAT HEADER -->
+
+                    <div class="chat-header">
+                        <button type="button" class="chat-back" id="chat-back" aria-label="Back to conversations">←</button>
+                        <a class="chat-profile-link" id="chat-profile-link" href="#">
+                            <img class="chat-header-avatar" id="chat-header-avatar" alt="">
+                            <div><h2 id="chat-brand">Brand</h2><p id="chat-status">Brand</p></div>
+                        </a>
+                    </div>
+
+                    <!-- MESSAGES -->
+
+                    <div
+                        id="chat-messages"
+                        class="chat-messages"
+                    >
+
+                        <!-- Messages appear here -->
+
+                    </div>
+
+
+
+                    <!-- MESSAGE FORM -->
+
+                    <form
+                        id="message-form"
+                        class="message-form"
+                    >
+
+                        <button type="button" id="attach-image" class="attach-image" aria-label="Attach image">＋</button>
+                        <input type="file" id="chat-image-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                        <div id="image-preview" class="image-preview" hidden></div>
+                        <input
+                            type="text"
+                            id="message-input"
+                            placeholder="Write a message..."
+                            autocomplete="off"
+                        >
+
+                        <button type="submit">
+                            Send
+                        </button>
+
+                    </form>
+
+
+                </div>
+
+
+            </section>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 MANUFA. All rights reserved.
+        </p>
+
+    </footer>
+
+
+
+    <script src="js/site.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/manufacturer-messages.js"></script>
+
+</body>
+
+</html>

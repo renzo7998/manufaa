@@ -1,0 +1,447 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255, 255, 255, 0.05),
+            transparent 35%
+        ),
+        #050505;
+
+    color: white;
+
+    min-height: 100vh;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+    height: 76px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 55px;
+
+    border-bottom: 1px solid
+        rgba(255, 255, 255, 0.08);
+
+    background:
+        rgba(5, 5, 5, 0.8);
+
+    backdrop-filter: blur(18px);
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 10;
+}
+
+
+.logo {
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 21px;
+
+    font-weight: 800;
+
+    letter-spacing: 4px;
+}
+
+
+.profile-step {
+    color: #777;
+
+    font-size: 12px;
+
+    letter-spacing: 0.5px;
+}
+
+
+/* =========================
+   PAGE
+========================= */
+
+.profile-page {
+    width: 100%;
+
+    padding: 70px 25px 100px;
+}
+
+
+.profile-container {
+    width: 100%;
+
+    max-width: 900px;
+
+    margin: 0 auto;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.profile-header {
+    max-width: 700px;
+
+    margin-bottom: 50px;
+}
+
+
+.small-heading {
+    display: inline-block;
+
+    margin-bottom: 18px;
+
+    color: #777;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    letter-spacing: 3px;
+}
+
+
+.profile-header h1 {
+    font-size: clamp(36px, 5vw, 56px);
+
+    line-height: 1.05;
+
+    letter-spacing: -2px;
+
+    margin-bottom: 18px;
+}
+
+
+.profile-header p {
+    max-width: 620px;
+
+    color: #777;
+
+    font-size: 14px;
+
+    line-height: 1.8;
+}
+
+
+/* =========================
+   PROFILE SECTION
+========================= */
+
+.profile-section {
+    padding: 30px;
+
+    margin-bottom: 18px;
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.08);
+
+    border-radius: 16px;
+
+    background:
+        rgba(255, 255, 255, 0.025);
+
+    backdrop-filter: blur(15px);
+}
+
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+
+.section-heading h2 {
+    font-size: 18px;
+
+    margin-bottom: 7px;
+}
+
+
+.section-heading p {
+    color: #666;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================
+   FORM GRID
+========================= */
+
+.form-grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 18px;
+}
+
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+
+.form-grid .form-group {
+    margin-bottom: 0;
+}
+
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 9px;
+
+    color: #aaa;
+
+    font-size: 11px;
+}
+
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.1);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255, 255, 255, 0.035);
+
+    color: white;
+
+    outline: none;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    transition: 0.3s;
+}
+
+
+.form-group input,
+.form-group select {
+    height: 48px;
+
+    padding: 0 14px;
+}
+
+
+.form-group textarea {
+    padding: 14px;
+
+    resize: vertical;
+
+    min-height: 130px;
+
+    line-height: 1.6;
+}
+
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #4f4f4f;
+}
+
+
+.form-group select {
+    appearance: none;
+
+    cursor: pointer;
+}
+
+
+.form-group select option {
+    background: #111;
+
+    color: white;
+}
+
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color:
+        rgba(255, 255, 255, 0.3);
+
+    background:
+        rgba(255, 255, 255, 0.05);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(255, 255, 255, 0.025);
+}
+
+
+/* =========================
+   ACTIONS
+========================= */
+
+.profile-actions {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-top: 30px;
+}
+
+
+.profile-actions p {
+    max-width: 360px;
+
+    color: #555;
+
+    font-size: 11px;
+
+    line-height: 1.6;
+}
+
+
+.save-button {
+    border: none;
+
+    padding: 15px 22px;
+
+    border-radius: 10px;
+
+    background: white;
+
+    color: black;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition: 0.3s;
+}
+
+
+.save-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 30px
+        rgba(255, 255, 255, 0.12);
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        padding: 0 25px;
+    }
+
+
+    .profile-page {
+        padding:
+            50px 18px 70px;
+    }
+
+
+    .profile-header {
+        margin-bottom: 35px;
+    }
+
+
+    .profile-header h1 {
+        font-size: 38px;
+    }
+
+
+    .profile-section {
+        padding: 22px;
+    }
+
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .form-grid .form-group {
+        margin-bottom: 20px;
+    }
+
+
+    .profile-actions {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .profile-actions p {
+        max-width: none;
+    }
+
+
+    .save-button {
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 450px) {
+
+    .navbar {
+        height: 68px;
+
+        padding: 0 18px;
+    }
+
+
+    .logo {
+        font-size: 18px;
+
+        letter-spacing: 3px;
+    }
+
+
+    .profile-step {
+        font-size: 10px;
+    }
+
+
+    .profile-header h1 {
+        font-size: 32px;
+    }
+
+}

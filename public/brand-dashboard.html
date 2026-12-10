@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Brand Dashboard | MANUFA</title>
+
+    <link rel="stylesheet" href="css/brand-dashboard.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            MANUFA<span>.</span>
+        </div>
+
+        <nav>
+            <a href="marketplace.html">Manufacturers</a>
+            <a href="messages.html">Messages</a>
+            <a href="saved.html">Saved</a>
+            <a href="platform-center.html">Business Center</a>
+        </nav>
+
+        <div class="nav-buttons">
+
+            <a href="brand-profile.html" class="login-btn">
+                Profile
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <main class="dashboard">
+
+        <section class="dashboard-header">
+
+            <div>
+                <p class="small-heading">
+                    BRAND DASHBOARD
+                </p>
+
+                <h1>
+                 Welcome back, <span id="current-user-name">User</span>
+               </h1>
+
+                <p>
+                    Find manufacturers, chat with them
+                    and keep track of your conversations.
+                </p>
+            </div>
+
+            <a href="marketplace.html" class="dashboard-action">
+                Find Manufacturers
+            </a>
+
+        </section>
+
+
+        <!-- STATS -->
+
+        <section class="dashboard-stats">
+
+            <a href="messages.html" class="dashboard-card">
+
+           <span>
+             Manufacturers Contacted
+            </span>
+
+            <strong id="request-count">
+              0
+            </strong>
+
+            </a>
+
+
+           <a href="messages.html" class="dashboard-card">
+
+              <span>
+                 Unread Messages
+              </span>
+
+              <strong id="message-count">
+               0
+              </strong>
+
+             </a>
+
+            <a href="saved.html" class="quick-card">
+
+              <strong>
+                   Saved Manufacturers
+               </strong>
+
+               <span>
+                    View your saved manufacturers →
+                </span>
+
+             </a>
+
+        </section>
+
+
+        <!-- RECENT REQUESTS -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="small-heading">
+                        ACTIVITY
+                    </p>
+
+                    <h2>
+                        Recent Conversations
+                    </h2>
+
+                </div>
+
+               <a href="messages.html">
+                   View all
+               </a>
+
+            </div>
+
+
+            <div class="request-list">
+              <!-- Conversations load here -->
+             </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="small-heading">
+                        QUICK ACTIONS
+                    </p>
+
+                    <h2>
+                        What do you want to do?
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="quick-actions">
+
+                <a href="marketplace.html" class="quick-card">
+
+                    <strong>
+                        Find a Manufacturer
+                    </strong>
+
+                    <span>
+                        Browse manufacturers →
+                    </span>
+
+                </a>
+
+
+                <a href="messages.html" class="quick-card">
+
+                    <strong>
+                        Check Messages
+                    </strong>
+
+                    <span>
+                        View your conversations →
+                    </span>
+
+                </a>
+
+
+                <a href="#" class="quick-card">
+
+                    <strong>
+                        Saved Manufacturers
+                    </strong>
+
+                    <span>
+                        View your saved manufacturers →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 MANUFA. All rights reserved.
+        </p>
+
+    </footer>
+
+    <script src="js/site.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/dashboard-common.js"></script>
+    <script src="js/brand-dashboard.js"></script>
+
+</body>
+
+</html>

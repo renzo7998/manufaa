@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Brand Profile | MANUFA</title>
+
+    <link
+        rel="stylesheet"
+        href="css/brand-profile.css"
+    >
+
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <a
+            href="#"
+            class="logo"
+        >
+            MANUFA
+        </a>
+
+        <div class="profile-step">
+            Profile Setup
+        </div>
+
+    </header>
+
+
+
+    <!-- MAIN -->
+
+    <main class="profile-page">
+
+        <div class="profile-container">
+
+
+            <!-- HEADER -->
+
+            <div class="profile-header">
+
+                <span class="small-heading">
+                    WELCOME TO MANUFA
+                </span>
+
+                <h1>
+                    Set up your brand profile
+                </h1>
+
+                <p>
+                    Tell manufacturers about your brand so
+                    they can better understand who they are
+                    working with.
+                </p>
+
+            </div>
+
+
+
+            <!-- FORM -->
+
+            <form id="brand-profile-form">
+
+
+                <!-- BRAND INFORMATION -->
+
+                <section class="profile-section">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            Brand Information
+                        </h2>
+
+                        <p>
+                            Basic information about your brand.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="brand-name">
+                                Brand Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="brand-name"
+                                placeholder="e.g. AZERON"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="brand-category">
+                                Brand Category
+                            </label>
+
+                            <select
+                                id="brand-category"
+                                required
+                            >
+
+                                <option value="">
+                                    Select category
+                                </option>
+
+                                <option value="streetwear">
+                                    Streetwear
+                                </option>
+
+                                <option value="sportswear">
+                                    Sportswear
+                                </option>
+
+                                <option value="luxury">
+                                    Luxury
+                                </option>
+
+                                <option value="casual">
+                                    Casual
+                                </option>
+
+                                <option value="activewear">
+                                    Activewear
+                                </option>
+
+                                <option value="other">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="description">
+                            About Your Brand
+                        </label>
+
+                        <textarea
+                            id="description"
+                            rows="5"
+                            placeholder="Tell manufacturers about your brand, what you make, and what you are looking to produce."
+                            required
+                        ></textarea>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- LOCATION -->
+
+                <section class="profile-section">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            Location
+                        </h2>
+
+                        <p>
+                            Help manufacturers know where your
+                            brand operates from.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="country">
+                                Country
+                            </label>
+
+                            <select
+                                id="country"
+                                required
+                            >
+
+                                <option value="">
+                                    Select country
+                                </option>
+
+                                <option value="Nigeria">
+                                    Nigeria
+                                </option>
+
+                                <option value="Ghana">
+                                    Ghana
+                                </option>
+
+                                <option value="Kenya">
+                                    Kenya
+                                </option>
+
+                                <option value="South Africa">
+                                    South Africa
+                                </option>
+
+                                <option value="United Kingdom">
+                                    United Kingdom
+                                </option>
+
+                                <option value="United States">
+                                    United States
+                                </option>
+
+                                <option value="Other">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="city">
+                                City
+                            </label>
+
+                            <input
+                                type="text"
+                                id="city"
+                                placeholder="e.g. Lagos"
+                                required
+                            >
+
+                        </div>
+
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- ONLINE PRESENCE -->
+
+                <section class="profile-section">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            Online Presence
+                        </h2>
+
+                        <p>
+                            Optional information that helps
+                            manufacturers learn more about your brand.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="website">
+                                Website
+                            </label>
+
+                            <input
+                                type="url"
+                                id="website"
+                                placeholder="https://yourbrand.com"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="instagram">
+                                Instagram
+                            </label>
+
+                            <input
+                                type="text"
+                                id="instagram"
+                                placeholder="@yourbrand"
+                            >
+
+                        </div>
+
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- ACTION -->
+
+                <div class="profile-actions">
+
+                    <p>
+                        You can update your profile later
+                        from your dashboard.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Continue to Dashboard →
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <script src="js/site.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/brand-profile.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local SQLite database and journals
+server/manfa.db*
+
+# Uploaded files
+server/uploads/

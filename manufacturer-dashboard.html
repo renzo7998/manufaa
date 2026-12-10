@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Manufacturer Dashboard | MANUFA</title>
+
+    <link
+        rel="stylesheet"
+        href="css/manufacturer-dashboard.css"
+    >
+
+    <link rel="stylesheet" href="css/site.css">
+</head>
+
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+   <header class="navbar">
+
+    <div class="logo">
+        MANUFA<span>.</span>
+    </div>
+
+    <nav class="main-nav">
+
+        <a href="manufacturer-dashboard.html">
+            Dashboard
+        </a>
+
+        <a href="marketplace.html">
+            Marketplace
+        </a>
+
+        <a href="manufacturer-messages.html">
+            Messages
+        </a>
+        <a href="platform-center.html">Business Center</a>
+
+        <a href="manufacturer.html">
+            My Profile
+        </a>
+
+       
+
+    </nav>
+            <a
+            href="manufacturer-profile.html"
+            class="profile-link"
+              >
+              Profile
+            </a>
+</header>
+
+
+    <!-- DASHBOARD -->
+
+    <main class="dashboard">
+
+
+        <!-- HEADER -->
+
+        <section class="dashboard-header">
+
+            <div>
+
+                <p class="small-heading">
+                    MANUFACTURER DASHBOARD
+                </p>
+
+                <h1>
+                     Welcome back,
+                 <span id="current-manufacturer-name">
+                    Manufacturer
+                 </span>
+                 </h1>
+
+                <p>
+                    Chat with brands, manage your
+                    products and your manufacturer profile.
+                </p>
+
+            </div>
+
+
+           
+
+        </section>
+
+
+
+        <!-- STATS -->
+
+        <section class="dashboard-stats">
+
+
+            <div class="dashboard-card">
+
+                <span>
+                    Unread Messages
+                </span>
+
+                <strong id="new-request-count">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <span>
+                    Conversations
+                </span>
+
+                <strong id="active-request-count">
+                    0
+                </strong>
+
+            </div>
+
+
+            <a
+    href="manufacturer-products.html"
+    class="dashboard-card dashboard-card-link"
+>
+
+    <span>
+        Products
+    </span>
+
+    <strong id="product-count">
+        0
+    </strong>
+
+    <small>
+        View your products →
+    </small>
+
+</a>
+
+        </section>
+
+
+
+        <!-- REQUESTS -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="small-heading">
+                        BRAND ENQUIRIES
+                    </p>
+
+                    <h2>
+                        Recent Conversations
+                    </h2>
+
+                </div>
+
+                <a href="manufacturer-messages.html">
+                    View all
+                </a>
+
+            </div>
+
+
+
+            <div
+                id="request-list"
+                class="request-list"
+            >
+
+                <!-- Requests will appear here -->
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="small-heading">
+                        QUICK ACTIONS
+                    </p>
+
+                    <h2>
+                        Manage your business
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="quick-actions">
+
+
+                <a
+                    href="manufacturer.html"
+                    class="quick-card"
+                >
+
+                    <strong>
+                        Manage Profile
+                    </strong>
+
+                    <span>
+                        Update your manufacturer profile →
+                    </span>
+
+                </a>
+
+
+
+             <a href="manufacturer-products.html" class="quick-card">
+
+    <strong>
+        + Add Product
+    </strong>
+
+    <span>
+        Add a new product to your marketplace profile →
+    </span>
+
+</a>
+
+
+
+                <a
+                    href="manufacturer-messages.html"
+                    class="quick-card"
+                >
+
+                    <strong>
+                        Messages
+                    </strong>
+
+                    <span>
+                        Communicate with brands →
+                    </span>
+
+                </a>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 MANUFA. All rights reserved.
+        </p>
+
+    </footer>
+
+
+
+    <script src="js/site.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/dashboard-common.js"></script>
+    <script src="js/manufacturer-dashboard.js"></script>
+
+</body>
+
+</html>

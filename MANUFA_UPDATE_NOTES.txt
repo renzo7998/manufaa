@@ -1,0 +1,40 @@
+MANUFA responsive navigation, messaging and marketplace update
+===============================================================
+
+Included changes
+----------------
+1. Mobile navigation:
+   - Dashboard, navigation links, profile actions, and Login/Join or Log out now live in one right-side drawer.
+   - The drawer closes after choosing an item or tapping outside it.
+
+2. Messaging:
+   - Desktop keeps the two-column conversation list + chat layout.
+   - Mobile shows the conversation list as its own screen; opening a conversation slides into the chat screen.
+   - Back button and a right-swipe gesture return to the conversation list.
+   - Profile avatar is shown as a circular image beside the contact name.
+   - Tapping the chat header opens the other account's public profile.
+   - Picture attachments are supported, including a message and picture in the same send.
+   - Message picture size is constrained in the bubble for desktop and mobile.
+
+3. Marketplace:
+   - Filters are hidden behind a Filter button on tablet/mobile widths.
+   - Filters open in a right-side drawer with backdrop, close button, and Escape support.
+   - Multiple filter controls can be changed before closing the drawer.
+
+4. Manufacturer inbox:
+   - Corrected PostgreSQL JSON field extraction for brand profile image/name data. The prior query used SQLite json_extract for profileImage/logo, which PostgreSQL does not provide; that can cause the manufacturer inbox request to fail.
+   - Existing conversations/messages are not deleted or migrated by this update.
+
+Deployment notes
+----------------
+- The frontend files are mirrored in both the project root and public/ because GitHub Pages uses the root files while the Express server serves public/.
+- The backend change is in server/routes-chat.js.
+- Deploy the frontend and backend from this same updated project.
+- Keep your existing .env and node_modules locally; they are intentionally not included in this ZIP.
+- Do not replace your production database or delete any Neon data.
+
+Validation performed
+--------------------
+- JavaScript syntax checks passed for js/site.js, js/chat.js, js/marketplace.js and server/routes-chat.js.
+- Confirmed the updated frontend files match their public/ copies.
+- This was a source-level validation only. A live browser test and authenticated test against your Neon/Render environment were not performed.

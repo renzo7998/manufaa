@@ -1,0 +1,23 @@
+{
+  "name": "manfa",
+  "version": "1.0.0",
+  "description": "MANUFA Nigerian clothing manufacturer marketplace - Neon PostgreSQL backend",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "check": "node --check server/server.js && node --check server/db.js && node --check server/auth.js && node --check server/users.js && node --check server/routes-auth.js && node --check server/routes-profiles.js && node --check server/routes-products.js && node --check server/routes-chat.js && node --check server/routes-saved.js && node --check server/routes-platform.js && node --check server/async-errors.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

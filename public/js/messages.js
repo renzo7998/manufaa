@@ -1,2 +1,1 @@
-// Brand messages page: all the work happens in chat.js
-initChat();
+// Chat initialization is handled by chat.js.

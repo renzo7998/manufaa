@@ -11,6 +11,7 @@ const app = express();
 
 const allowedOrigins = new Set([
   "https://renzo7998.github.io",
+  "https://manufaa.pages.dev",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "http://localhost:5500",

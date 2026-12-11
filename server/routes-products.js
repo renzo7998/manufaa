@@ -58,7 +58,7 @@ router.get("/:id", async (req, res) => {
   const row = await db.prepare("SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE p.id = ? AND u.deleted_at IS NULL").get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Product not found." });
 
-  const maker = await db.prepare("SELECT id, name, city, country FROM manufacturer_profiles WHERE id = ?")
+  const maker = await db.prepare("SELECT mp.id, mp.name, mp.city, mp.country, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?")
     .get(row.manufacturer_id);
 
   res.json({
@@ -66,6 +66,7 @@ router.get("/:id", async (req, res) => {
       manufacturer: {
         id: maker.id,
         name: maker.name,
+        verified: !!maker.verified,
         location: `${maker.city}, ${maker.country}`,
       },
     }),

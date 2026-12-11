@@ -62,18 +62,97 @@ router.post("/password/reset", async (req, res) => {
   await db.prepare("UPDATE email_tokens SET used_at=NOW() WHERE id=?").run(row.id);
   res.json({ok:true,message:"Password updated. Please log in again."});
 });
+// Manufacturer checks their own verification application.
+
+router.get("/verification/me", requireAuth, requireRole("manufacturer"), async (req, res) => {
+  try {
+    const profile = await db.prepare(
+      "SELECT id FROM manufacturer_profiles WHERE user_id=?"
+    ).get(req.user.id);
+
+    if (!profile) {
+      return res.status(404).json({
+        error: "Manufacturer profile not found."
+      });
+    }
+
+    const submission = await db.prepare(`
+      SELECT id, business_registration, evidence, notes,
+             status, admin_notes, created_at, reviewed_at
+      FROM verification_submissions
+      WHERE manufacturer_id=?
+      ORDER BY created_at DESC, id DESC
+      LIMIT 1
+    `).get(profile.id);
+
+    res.json({
+      verified: submission?.status === "approved",
+      submission: submission || null
+    });
+
+  } catch (error) {
+    console.error("Verification status error:", error);
+    res.status(500).json({
+      error: "Could not load verification status."
+    });
+  }
+});
 
 // Manufacturer verification submission.
-router.post("/verification", requireAuth, requireRole("manufacturer"), async (req, res) =>{
-  const profile=await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id=?").get(req.user.id);
-  if(!profile) return res.status(400).json({error:"Complete your manufacturer profile first."});
-  const registration=clean(req.body.businessRegistration,120), notes=clean(req.body.notes,1500);
-  const evidence=Array.isArray(req.body.evidence)?req.body.evidence.map(x=>clean(x,500)).filter(Boolean).slice(0,5):[];
-  const existing=await db.prepare("SELECT id,status FROM verification_submissions WHERE manufacturer_id=?").get(profile.id);
-  if(existing && existing.status==="approved") return res.status(409).json({error:"Your manufacturer profile is already verified."});
-  if(existing) await db.prepare("UPDATE verification_submissions SET business_registration=?,evidence=?,notes=?,status='pending',admin_notes=NULL,created_at=NOW(),reviewed_at=NULL WHERE id=?").run(registration,JSON.stringify(evidence),notes,existing.id);
-  else await db.prepare("INSERT INTO verification_submissions(manufacturer_id,business_registration,evidence,notes) VALUES(?,?,?,?)").run(profile.id,registration,JSON.stringify(evidence),notes);
-  res.status(201).json({ok:true,status:"pending"});
+router.post("/verification", requireAuth, requireRole("manufacturer"), async (req, res) => {
+  const registration = clean(req.body.businessRegistration, 120);
+  const notes = clean(req.body.notes, 1500);
+  const evidence = Array.isArray(req.body.evidence)
+    ? req.body.evidence.map(x => clean(x, 500)).filter(Boolean).slice(0, 10)
+    : [];
+  if (!registration || !notes) {
+    return res.status(400).json({ error: "Enter your CAC/business registration number and additional business information." });
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query("BEGIN");
+    const profileResult = await client.query(
+      "SELECT id, verified FROM manufacturer_profiles WHERE user_id=$1 FOR UPDATE",
+      [req.user.id]
+    );
+    const profile = profileResult.rows[0];
+    if (!profile) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "Complete your manufacturer profile first." });
+    }
+    const existingResult = await client.query(
+      "SELECT id, status FROM verification_submissions WHERE manufacturer_id=$1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE",
+      [profile.id]
+    );
+    const existing = existingResult.rows[0];
+    if (existing && existing.status === "approved") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "Your manufacturer profile is already verified." });
+    }
+    if (existing && existing.status === "pending") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "Your application is already pending review." });
+    }
+    if (existing) {
+      await client.query(`UPDATE verification_submissions
+        SET business_registration=$1, evidence=$2, notes=$3, status='pending',
+            admin_notes=NULL, created_at=NOW(), reviewed_at=NULL WHERE id=$4`,
+      [registration, JSON.stringify(evidence), notes, existing.id]);
+    } else {
+      await client.query(`INSERT INTO verification_submissions
+        (manufacturer_id,business_registration,evidence,notes) VALUES($1,$2,$3,$4)`,
+      [profile.id, registration, JSON.stringify(evidence), notes]);
+    }
+    await client.query("COMMIT");
+    return res.status(201).json({ ok: true, status: "pending" });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Verification submission error:", error);
+    return res.status(500).json({ error: "Could not submit your verification application." });
+  } finally {
+    client.release();
+  }
 });
 
 // Brand quote request creation and participant-only access.
@@ -170,7 +249,7 @@ const registrations = await db.prepare(`
     UNION ALL SELECT 'account_deleted' type, 'Account deactivated' title, COALESCE(target_name,'Account') || ' · ' || COALESCE(target_email,'') detail, created_at at FROM admin_activity_logs WHERE action='account_deleted'
   ) ORDER BY at DESC LIMIT 15`).all();
   res.json({stats,registrations,activity,
-    verifications:await db.prepare(`SELECT v.*,m.name manufacturer_name,u.email FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
+    verifications:await db.prepare(`SELECT v.*,m.name manufacturer_name,m.description manufacturer_description,m.city manufacturer_city,m.country manufacturer_country,m.years manufacturer_years,m.categories manufacturer_categories,m.moq manufacturer_moq,m.price manufacturer_price,m.profile_image manufacturer_image,u.email FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
     users:await db.prepare("SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at,deleted_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100").all(),
     products:await db.prepare(`SELECT p.id,p.name,p.category,p.price,p.moq,p.created_at,m.name manufacturer_name,u.email FROM products p JOIN manufacturer_profiles m ON m.id=p.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY p.created_at DESC LIMIT 100`).all(),
     quotes:await db.prepare(`SELECT q.id,q.product_type,q.quantity,q.status,q.created_at,u.name brand_name,u.email,m.name manufacturer_name FROM quote_requests q JOIN users u ON u.id=q.brand_user_id JOIN manufacturer_profiles m ON m.id=q.manufacturer_id ORDER BY q.created_at DESC LIMIT 100`).all()
@@ -232,16 +311,111 @@ router.patch("/admin/products/:id", requireAuth, adminOnly, async (req, res) =>{
   if(!product)return res.status(404).json({error:"Product not found."});
   await db.prepare("DELETE FROM products WHERE id=?").run(product.id);res.json({ok:true});
 });
-router.patch("/admin/verifications/:id", requireAuth, adminOnly, async (req, res) =>{
-  const status=clean(req.body.status,20), notes=clean(req.body.adminNotes,1500);
-  if(!["approved","rejected"].includes(status)) return res.status(400).json({error:"Invalid review decision."});
-  const item=await db.prepare("SELECT * FROM verification_submissions WHERE id=?").get(Number(req.params.id));
-  if(!item) return res.status(404).json({error:"Submission not found."});
-  await db.prepare("UPDATE verification_submissions SET status=?,admin_notes=?,reviewed_at=NOW() WHERE id=?").run(status,notes,item.id);
-  await db.prepare("UPDATE manufacturer_profiles SET verified=? WHERE id=?").run(status==="approved"?1:0,item.manufacturer_id);
-  const maker=await db.prepare("SELECT user_id FROM manufacturer_profiles WHERE id=?").get(item.manufacturer_id);
-  await notify(maker.user_id,"verification",status==="approved"?"Manufacturer verified":"Verification update",status==="approved"?"Your manufacturer profile is now verified.":`Your verification was not approved. ${notes}`,"manufacturer-dashboard.html");
-  res.json({ok:true});
+router.patch("/admin/verifications/:id", requireAuth, adminOnly, async (req, res) => {
+  const id = Number(req.params.id);
+  const status = clean(req.body.status, 20);
+  const notes = clean(req.body.adminNotes, 1500);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid verification ID." });
+  }
+
+  if (!["approved", "rejected", "revoked"].includes(status)) {
+    return res.status(400).json({ error: "Invalid review decision." });
+  }
+
+  const client = await db.pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(`
+      SELECT v.*, m.user_id
+      FROM verification_submissions v
+      JOIN manufacturer_profiles m ON m.id = v.manufacturer_id
+      WHERE v.id = $1
+      FOR UPDATE OF v, m
+    `, [id]);
+
+    const item = result.rows[0];
+
+
+const latest = await client.query(`
+  SELECT id
+  FROM verification_submissions
+  WHERE manufacturer_id = $1
+  ORDER BY created_at DESC, id DESC
+  LIMIT 1
+`, [item.manufacturer_id]);
+
+if (Number(latest.rows[0]?.id) !== Number(item.id)) {
+  await client.query("ROLLBACK");
+  return res.status(409).json({
+    error: "This application is no longer the latest submission."
+  });
+}
+
+    if (!item) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Submission not found." });
+    }
+
+    if (status === "revoked" && item.status !== "approved") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({
+        error: "Only an approved manufacturer can have verification revoked."
+      });
+    }
+
+    if ((status === "approved" || status === "rejected") && item.status !== "pending") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "Only pending applications can be approved or rejected." });
+    }
+    if (status === "revoked" && !notes) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "A reason is required to revoke verification." });
+    }
+
+    await client.query(`
+      UPDATE verification_submissions
+      SET status = $1, admin_notes = $2, reviewed_at = NOW()
+      WHERE id = $3
+    `, [status, notes, id]);
+
+    await client.query(`
+      UPDATE manufacturer_profiles
+      SET verified = $1
+      WHERE id = $2
+    `, [status === "approved" ? 1 : 0, item.manufacturer_id]);
+
+    const title = status === "approved"
+      ? "Manufacturer verified"
+      : status === "revoked"
+        ? "Verification revoked"
+        : "Verification update";
+
+    const body = status === "approved"
+      ? "Your manufacturer profile is now verified."
+      : status === "revoked"
+        ? `Your manufacturer verification has been revoked. ${notes}`
+        : `Your verification was not approved. ${notes}`;
+
+    await client.query(`
+      INSERT INTO notifications(user_id, type, title, body, link)
+      VALUES($1, 'verification', $2, $3, 'manufacturer-dashboard.html')
+    `, [item.user_id, title, body]);
+
+    await client.query("COMMIT");
+
+    res.json({ ok: true, status });
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Verification review error:", error);
+    res.status(500).json({ error: "Could not update manufacturer verification." });
+  } finally {
+    client.release();
+  }
 });
 router.patch("/admin/users/:id/suspension", requireAuth, adminOnly, async (req, res) =>{
   await db.prepare("UPDATE users SET is_suspended=? WHERE id=?").run(req.body.suspended?1:0,Number(req.params.id));

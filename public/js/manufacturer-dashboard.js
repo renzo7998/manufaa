@@ -80,7 +80,7 @@ if (requestList) {
                 requestList,
                 data.conversations,
                 function (conversation) {
-                    return "manufacturer-messages.html?open=" + conversation.id;
+                    return "messages.html?open=" + conversation.id;
                 },
                 "No conversations yet",
                 "When a brand messages you, it will appear here."

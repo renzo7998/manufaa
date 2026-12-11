@@ -86,9 +86,8 @@
 
         <div class="profile-name">
             <h1 id="manufacturer-name">Manufacturer Name</h1>
-            <span id="verified-badge" class="verified-badge">
-                VERIFIED
-            </span>
+            <span id="verified-badge" class="verified-badge" hidden>✓ Verified</span>
+            <button id="verification-action" class="verification-action" type="button" hidden>Get Verified</button>
         </div>
 
         <p id="manufacturer-location" class="profile-location">
@@ -203,7 +202,23 @@
      </section>
 
 
-    </main>
+
+<div id="verification-modal" class="verification-modal" hidden role="dialog" aria-modal="true" aria-labelledby="verification-title">
+  <div class="verification-dialog">
+    <button type="button" id="verification-close" class="verification-close" aria-label="Close">×</button>
+    <p class="eyebrow">MANUFA TRUST</p><h2 id="verification-title">Apply for manufacturer verification</h2>
+    <p class="verification-intro">Share your business registration details and supporting evidence for review.</p>
+    <div id="verification-feedback" class="verification-feedback" role="status"></div>
+    <form id="verification-form">
+      <label for="verification-cac">CAC / business registration number</label><input id="verification-cac" name="businessRegistration" required maxlength="120" placeholder="e.g. RC1234567">
+      <label for="verification-evidence">Evidence links (one per line)</label><textarea id="verification-evidence" name="evidence" rows="4" placeholder="CAC document, website, workshop photos…"></textarea>
+      <label for="verification-notes">Additional business information</label><textarea id="verification-notes" name="notes" rows="4" required maxlength="1500" placeholder="Tell us about your business, facilities and production capabilities."></textarea>
+      <button class="verification-submit" type="submit">Submit application</button>
+    </form>
+  </div>
+</div>
+
+</main>
 
 
 
@@ -222,6 +237,7 @@
     <script src="js/site.js"></script>
     <script src="js/api.js"></script>
     <script src="js/manufacturer.js"></script>
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

@@ -66,9 +66,10 @@ router.get("/", async (req, res) => {
   const rows = isBrand
     ? await db.prepare(
         `SELECT c.id, c.manufacturer_id, mp.name AS other_name,
-                mp.profile_image AS other_image, NULL AS brand_id, ${common}
+                mp.profile_image AS other_image, (vs.status='approved') AS other_verified, NULL AS brand_id, ${common}
          FROM conversations c
          JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
+         LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id
          WHERE c.brand_user_id = ? AND ${HAS_MESSAGES}
          ORDER BY last_at DESC, c.id DESC`
       ).all(userId, userId)
@@ -92,6 +93,7 @@ router.get("/", async (req, res) => {
       brandId: r.brand_id || null,
       name: r.other_name,
       image: r.other_image || "",
+      verified: !!r.other_verified,
       lastMessage: r.last_text,
       lastAt: r.last_at,
       unread: r.unread,
@@ -101,7 +103,7 @@ router.get("/", async (req, res) => {
 
 /* ---------- brand opens "Contact Manufacturer" ---------- */
 router.get("/with/:manufacturerId", requireRole("brand"), async (req, res) => {
-  const manufacturer = await db.prepare("SELECT id, name, city, country, profile_image FROM manufacturer_profiles WHERE id = ?")
+  const manufacturer = await db.prepare("SELECT mp.id, mp.name, mp.city, mp.country, mp.profile_image, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?")
     .get(Number(req.params.manufacturerId));
   if (!manufacturer) return res.status(404).json({ error: "Manufacturer not found." });
 
@@ -115,6 +117,7 @@ router.get("/with/:manufacturerId", requireRole("brand"), async (req, res) => {
       name: manufacturer.name,
       location: `${manufacturer.city}, ${manufacturer.country}`,
       image: manufacturer.profile_image || "",
+      verified: !!manufacturer.verified,
     },
   });
 });

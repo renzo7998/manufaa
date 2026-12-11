@@ -141,7 +141,7 @@ async function loadManufacturers() {
                     moq: profile.moq || 0,
                     price: profile.price || 0,
                     rating: profile.rating || 0,
-                    verified: profile.verified || false,
+                    verified: profile.verified === true,
                     responseRate: profile.responseRate || 0,
                     years: profile.years || 0,
                     profileImage: profile.profileImage || ""
@@ -264,7 +264,7 @@ function displayManufacturers(list) {
 
                     ${
                         manufacturer.verified
-                        ? `<span class="verified-badge">VERIFIED</span>`
+                        ? `<span class="verified-badge">✓ Verified</span>`
                         : ""
                     }
 

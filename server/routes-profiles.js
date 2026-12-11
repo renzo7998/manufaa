@@ -43,7 +43,7 @@ function manufacturerToApi(row, includeAddress) {
     city: row.city,
     location: `${row.city}, ${row.country}`,
     profileImage: row.profile_image || "",
-    verified: !!row.verified,
+    verified: row.verification_status === "approved",
     rating: row.rating,
     responseRate: row.response_rate,
   };
@@ -78,14 +78,20 @@ manufacturers.get("/", async (req, res) => {
   if(req.query.q){clauses.push("(LOWER(mp.name) LIKE ? OR LOWER(mp.description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
   if(req.query.city){clauses.push("LOWER(mp.city)=LOWER(?)");params.push(text(req.query.city,80));}
   if(req.query.category){clauses.push("LOWER(mp.categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
-  if(req.query.verified==="true") clauses.push("mp.verified=1");
-  const rows=await db.prepare(`SELECT mp.* FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY mp.verified DESC,mp.created_at DESC LIMIT 200`).all(...params);
+  if(req.query.verified==="true") clauses.push("vs.status='approved'");
+  const rows=await db.prepare(`SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (
+    SELECT status
+    FROM verification_submissions
+    WHERE manufacturer_id=mp.id
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1
+) vs ON TRUE WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY (vs.status='approved') DESC,mp.created_at DESC LIMIT 200`).all(...params);
   res.json({ manufacturers: rows.map((r) => manufacturerToApi(r, false)) });
 });
 
 // The logged-in manufacturer's own profile (must come before "/:id")
 manufacturers.get("/me", requireAuth, requireRole("manufacturer"), async (req, res) => {
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
   res.json({ profile: row ? manufacturerToApi(row, true) : null });
 });
@@ -111,7 +117,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
     return res.status(400).json({ error: "Please complete all required fields." });
   }
 
-  const existing = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const existing = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   let imagePath;
@@ -143,7 +149,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
           moq, price, country, city, address, imagePath);
   }
 
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   res.json({
@@ -155,7 +161,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
 
 // Public: one manufacturer's profile page
 manufacturers.get("/:id", async (req, res) => {
-  const row = await db.prepare("SELECT mp.* FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id WHERE mp.id = ? AND u.deleted_at IS NULL")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.id = ? AND u.deleted_at IS NULL")
     .get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Manufacturer not found." });
   res.json({ profile: manufacturerToApi(row, false) });

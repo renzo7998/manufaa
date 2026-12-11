@@ -556,6 +556,9 @@ select {
 
     white-space: nowrap;
 }
+.verified-badge[hidden] {
+    display: none !important;
+}
 
 
 /* =========================

@@ -96,9 +96,9 @@
     var role = file === "index.html" ? null : (user && token ? user.accountType : null);
 
     var publicPages = ["index.html", "login.html", "signup.html"];
-    var brandOnlyPages = ["brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html"];
-    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html"];
-    var protectedPages = ["marketplace.html", "manufacturer.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
+    var brandOnlyPages = ["brand-dashboard.html", "brand-profile.html", "saved.html"];
+    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html"];
+    var protectedPages = ["marketplace.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
 
     // Block direct navigation to app pages unless a session exists.
     // Role checks keep brands and manufacturers in their own workspaces.
@@ -109,6 +109,8 @@
             location.replace("manufacturer-dashboard.html");
         } else if (manufacturerOnlyPages.includes(file) && user && user.accountType !== "manufacturer") {
             location.replace("brand-dashboard.html");
+        } else if (file === "messages.html" && user && !["brand", "manufacturer"].includes(user.accountType)) {
+            location.replace("login.html");
         } else if (file === "marketplace.html" && user && user.accountType === "manufacturer") {
             location.replace("manufacturer-dashboard.html");
         }
@@ -130,7 +132,7 @@
             links: [
                 { label: "Dashboard", href: "manufacturer-dashboard.html", match: ["manufacturer-dashboard.html"] },
                 { label: "My Products", href: "manufacturer-products.html", match: ["manufacturer-products.html"] },
-                { label: "Messages", href: "manufacturer-messages.html", match: ["manufacturer-messages.html"], badge: true },
+                { label: "Messages", href: "messages.html", match: ["messages.html", "manufacturer-messages.html"], badge: true },
                 { label: "Public Page", href: "manufacturer.html", match: ["manufacturer.html", "product.html"] }
             ],
             actions: [{ label: "Edit Profile", href: "manufacturer-profile.html" }]

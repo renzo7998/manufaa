@@ -363,6 +363,8 @@ if (product) {
 
     manufacturerName.textContent =
         product.manufacturerName;
+    const manufacturerVerified = document.querySelector("#manufacturer-verified");
+    if (manufacturerVerified) manufacturerVerified.hidden = !product.manufacturer.verified;
 
 
     fullDescription.textContent =

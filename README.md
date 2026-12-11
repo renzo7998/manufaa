@@ -42,3 +42,10 @@ If any test fails, stop and send the terminal error text (remove passwords, toke
 - Email verification and password reset currently print tokens in development; configure a transactional email provider before production.
 - Before public launch, add HTTPS, database backups, rate limiting, monitoring, audit logs, privacy/terms pages and a tested deployment process.
 - This ZIP has been syntax-checked, but it has not been run against your private Neon database or browser-tested in your environment.
+
+
+## MANUFA update: manufacturer verification status migration
+
+Before deploying this update to an existing Neon database, run `server/migrations/002_manufacturer_verification_revoked.sql` once. It only updates the allowed status constraint on `verification_submissions`; it does not drop tables or delete application records. Fresh database installations use the updated `server/postgres-schema.sql`.
+
+The unified messaging entry point is `public/messages.html` for both brands and manufacturers. The legacy `manufacturer-messages.html` URL redirects to it, preserving existing bookmarks and query parameters. The duplicate legacy backend snapshot previously stored under `public/server/` and unused manufacturer-only chat assets were removed; the active backend remains under the root `server/` directory.

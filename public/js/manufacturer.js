@@ -7,12 +7,6 @@ const currentUser =
         localStorage.getItem("manufaCurrentUser")
     );
 
-if (!currentUser) {
-
-    window.location.href =
-        "login.html";
-
-}
 
 
 /* =========================
@@ -124,6 +118,10 @@ const verifiedBadge =
     document.querySelector(
         "#verified-badge"
     );
+const verificationAction = document.querySelector("#verification-action");
+const verificationModal = document.querySelector("#verification-modal");
+const verificationForm = document.querySelector("#verification-form");
+const verificationFeedback = document.querySelector("#verification-feedback");
 
 
 /* =========================
@@ -225,20 +223,11 @@ if (ratingElement) {
    VERIFIED BADGE
 ========================= */
 
-if (verifiedBadge) {
-
-    if (currentProfile.verified) {
-
-        verifiedBadge.style.display =
-            "inline-block";
-
-    } else {
-
-        verifiedBadge.style.display =
-            "none";
-
-    }
-
+if (verifiedBadge) verifiedBadge.hidden = currentProfile.verified !== true;
+if (verificationAction) {
+    const isOwnProfile = !!currentUser && Number(currentUser.id) === Number(currentProfile.userId);
+    verificationAction.hidden = !isOwnProfile || currentProfile.verified === true;
+    if (isOwnProfile && currentProfile.verified !== true) loadVerificationAction();
 }
 
 
@@ -535,10 +524,7 @@ if (contactButton) {
         MANUFACTURERS
     */
 
-    if (
-        currentUser.accountType ===
-        "brand"
-    ) {
+    if (currentUser && currentUser.accountType === "brand" && localStorage.getItem("manfaToken")) {
 
         contactButton.style.display =
             "block";
@@ -603,19 +589,36 @@ if (contactButton) {
         });
 
 
+    } else if (!currentUser || !localStorage.getItem("manfaToken")) {
+        contactButton.style.display = "block";
+        contactButton.textContent = "Log in to contact manufacturer";
+        contactButton.addEventListener("click", () => { location.href = "login.html"; });
     } else {
-
-        /*
-            MANUFACTURERS DO NOT
-            NEED TO CONTACT
-            THEMSELVES
-        */
-
-        contactButton.style.display =
-            "none";
-
+        contactButton.style.display = "none";
     }
 
 }
 
+
+async function loadVerificationAction(){
+  if(!verificationAction) return;
+  try{
+    const data=await api("/platform/verification/me");
+    const sub=data.submission;
+    if(data.verified){verificationAction.hidden=true;if(verifiedBadge)verifiedBadge.hidden=false;return;}
+    if(sub && sub.status==="pending"){verificationAction.hidden=false;verificationAction.textContent="Verification Pending";verificationAction.disabled=true;return;}
+    verificationAction.hidden=false;verificationAction.textContent=sub && (sub.status==="rejected"||sub.status==="revoked")?"Apply Again":"Get Verified";
+    verificationAction.disabled=false;
+    if(sub && sub.admin_notes) verificationFeedback.textContent="Previous review: "+sub.admin_notes;
+  }catch(e){verificationAction.textContent="Get Verified";}
+}
+verificationAction?.addEventListener("click",()=>{verificationModal.hidden=false;});
+document.querySelector("#verification-close")?.addEventListener("click",()=>{verificationModal.hidden=true;});
+verificationModal?.addEventListener("click",e=>{if(e.target===verificationModal)verificationModal.hidden=true;});
+verificationForm?.addEventListener("submit",async e=>{
+  e.preventDefault();const f=new FormData(verificationForm);const button=verificationForm.querySelector("button[type=submit]");button.disabled=true;
+  try{await api("/platform/verification",{method:"POST",body:{businessRegistration:f.get("businessRegistration"),evidence:String(f.get("evidence")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),notes:f.get("notes")}});verificationFeedback.textContent="Your application has been submitted and is pending review.";verificationAction.textContent="Verification Pending";verificationAction.disabled=true;verificationModal.hidden=true;}
+  catch(err){verificationFeedback.textContent=err.message;}
+  finally{button.disabled=false;}
+});
 })();

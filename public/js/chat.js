@@ -3,7 +3,12 @@ function initChat() {
   const currentUser = JSON.parse(localStorage.getItem("manufaCurrentUser") || "null");
   if (!currentUser) { location.href = "login.html"; return; }
   const isBrand = currentUser.accountType === "brand";
+  const dashboardLink = document.querySelector(".navbar nav a[href='brand-dashboard.html'], .navbar nav a[href='manufacturer-dashboard.html']");
+  if (dashboardLink) dashboardLink.href = isBrand ? "brand-dashboard.html" : "manufacturer-dashboard.html";
+  const navDashboard = document.querySelector(".navbar nav a:first-child");
+  if (navDashboard) navDashboard.textContent = "Dashboard";
   const $ = s => document.querySelector(s);
+  const layout = document.querySelector(".messages-layout");
   const list = $("#conversation-list"), count = $("#conversation-count");
   const empty = $("#empty-chat"), content = $("#chat-content");
   const title = $("#chat-manufacturer, #chat-brand"), status = $("#chat-status");
@@ -69,15 +74,35 @@ function initChat() {
     }
     messages.appendChild(node); messages.scrollTop=messages.scrollHeight;
   }
-  function showChat(person, profileUrl, image) {
+  function showChat(person, profileUrl, image, conversation) {
+    layout?.classList.remove("no-chat-selected");
     empty.style.display="none"; content.style.display="flex";
     title.textContent=person || (isBrand?"Manufacturer":"Brand");
-    status.textContent=isBrand?"Manufacturer":"Brand";
+    status.textContent=isBrand?(conversation && conversation.verified?"✓ Verified manufacturer":"Manufacturer"):("Brand");
     profileLink.href=profileUrl || "#";
     headerAvatar.src=image || "";
     headerAvatar.style.display=image?"block":"none";
     setMobileChat(true);
   }
+  function showEmptyChat() {
+    layout?.classList.add("no-chat-selected");
+    activeId = null;
+
+    empty.style.display = "flex";
+    content.style.display = "none";
+
+    title.textContent = "";
+    status.textContent = "";
+    profileLink.href = "#";
+
+    headerAvatar.removeAttribute("src");
+    headerAvatar.style.display = "none";
+
+    messages.replaceChildren();
+    shown = new Set();
+
+    setMobileChat(false);
+}
   function renderList() {
     list.replaceChildren(); const entries=conversations.slice(); count.textContent=entries.length;
     if(draft) entries.unshift({id:"draft",name:draft.name,lastMessage:"New conversation",image:draft.image,unread:0});
@@ -90,7 +115,9 @@ function initChat() {
       const info=document.createElement("span");info.className="conversation-info";
       const name=document.createElement("strong");name.textContent=entry.name||"Conversation";
       const last=document.createElement("small");last.textContent=entry.lastMessage||"";
-      info.append(name,last);item.append(avatar,info);
+      const meta=document.createElement("small");meta.className="conversation-time";meta.textContent=entry.lastAt?new Date(String(entry.lastAt).replace(" ","T")+"Z").toLocaleString(undefined,{hour:"numeric",minute:"2-digit",month:"short",day:"numeric"}):"";
+      if(entry.verified){const verified=document.createElement("span");verified.className="chat-verified-badge";verified.textContent="✓ Verified";name.append(" ",verified);}
+      info.append(name,last,meta);item.append(avatar,info);
       if(entry.unread){const badge=document.createElement("span");badge.className="conversation-unread";badge.textContent=entry.unread;item.append(badge);}
       list.append(item);
     });
@@ -98,12 +125,12 @@ function initChat() {
   async function loadList(){const data=await api("/conversations");conversations=data.conversations||[];renderList();window.refreshNavBadge?.();}
   async function openConversation(id){
     const c=conversations.find(x=>Number(x.id)===Number(id)); if(!c) return;
-    activeId=Number(id);draft=null;showChat(c.name,isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`,c.image);
+    activeId=Number(id);draft=null;showChat(c.name,isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`,c.image,c);
     messages.replaceChildren();shown=new Set();
     const data=await api(`/conversations/${id}/messages`);(data.messages||[]).forEach(bubble);
     await loadList();setMobileChat(true);
   }
-  function openDraft(person){activeId=null;draft=person;showChat(person.name,`manufacturer.html?id=${person.id}`,person.image);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
+  function openDraft(person){activeId=null;draft=person;showChat(person.name,`manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
   list.addEventListener("click",e=>{const item=e.target.closest(".conversation");if(!item)return;if(item.dataset.id==="draft"){openDraft(draft);return;}openConversation(Number(item.dataset.id)).catch(err=>alert(err.message));});
   back?.addEventListener("click",()=>setMobileChat(false));
   let touchStartX=0;messages?.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
@@ -121,6 +148,36 @@ function initChat() {
     finally{if(sendButton)sendButton.disabled=false;}
   });
   if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});}
-  (async()=>{try{await loadList();const params=new URLSearchParams(location.search),withId=params.get("with"),openId=params.get("open");if(openId)await openConversation(Number(openId));else if(isBrand&&withId){const d=await api(`/conversations/with/${encodeURIComponent(withId)}`);if(d.conversationId)await openConversation(d.conversationId);else openDraft(d.manufacturer);}else setMobileChat(false);}catch(err){alert(err.message);}})();
+(async () => {
+    try {
+        await loadList();
+
+        const params = new URLSearchParams(location.search);
+        const withId = params.get("with");
+        const openId = params.get("open");
+
+        if (openId) {
+            await openConversation(Number(openId));
+        } else if (isBrand && withId) {
+            const d = await api(
+                `/conversations/with/${encodeURIComponent(withId)}`
+            );
+
+            if (d.conversationId) {
+                await openConversation(d.conversationId);
+            } else if (d.manufacturer) {
+                openDraft(d.manufacturer);
+            } else {
+                showEmptyChat();
+            }
+        } else {
+            showEmptyChat();
+        }
+
+    } catch (err) {
+        console.error("Chat initialization failed:", err);
+        showEmptyChat();
+    }
+})();
 }
 document.addEventListener("DOMContentLoaded",initChat);

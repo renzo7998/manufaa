@@ -219,5 +219,20 @@ brands.put("/me", requireAuth, requireRole("brand"), async (req, res) => {
     created: !existing,
   });
 });
+// Public: one brand's profile page
+brands.get("/:id", async (req, res) => {
+  const row = await db.prepare(
+    `SELECT bp.*
+     FROM brand_profiles bp
+     JOIN users u ON u.id = bp.user_id
+     WHERE bp.id = ? AND u.deleted_at IS NULL`
+  ).get(Number(req.params.id));
+
+  if (!row) {
+    return res.status(404).json({ error: "Brand not found." });
+  }
+
+  res.json({ profile: brandToApi(row) });
+});
 
 module.exports = { manufacturers, brands, manufacturerToApi };

@@ -123,7 +123,7 @@
                 { label: "Messages", href: "messages.html", match: ["messages.html"], badge: true },
                 { label: "Saved", href: "saved.html", match: ["saved.html"] }
             ],
-            actions: [{ label: "My Profile", href: "brand-profile.html" }]
+            actions: [{ label: "Edit Profile", href: "brand-profile.html" }]
         },
         manufacturer: {
             home: "manufacturer-dashboard.html",
@@ -176,6 +176,7 @@
             event.stopPropagation();
             var open = header.classList.toggle("open");
             toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Menu open" : "Open menu");
         });
 
         // On mobile, tapping outside the menu or scrolling closes it.
@@ -201,8 +202,17 @@
         overlay.addEventListener("click", closeMenu);
         header._manufaOverlay = overlay;
 
-        var nav = element("div", "site-nav");
-        nav.setAttribute("role", "navigation");
+        var nav = element("nav", "site-nav");
+        nav.setAttribute("aria-label", "Main navigation");
+
+        var drawerHead = element("div", "site-nav-head");
+        drawerHead.appendChild(element("strong", "site-nav-title", "MANUFA"));
+        var closeButton = element("button", "site-nav-close", "×");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Close menu");
+        closeButton.addEventListener("click", closeMenu);
+        drawerHead.appendChild(closeButton);
+        nav.appendChild(drawerHead);
 
         config.links.forEach(function (item) {
 
@@ -224,8 +234,6 @@
             nav.appendChild(link);
         });
 
-        header.appendChild(nav);
-
         var actions = element("div", "site-actions");
 
         if (role) {
@@ -233,6 +241,7 @@
             config.actions.forEach(function (item) {
                 var link = element("a", "site-btn", item.label);
                 link.href = item.href;
+                link.addEventListener("click", closeMenu);
                 actions.appendChild(link);
             });
 
@@ -256,7 +265,8 @@
             actions.appendChild(join);
         }
 
-        header.appendChild(actions);
+        nav.appendChild(actions);
+        header.appendChild(nav);
 
         return header;
     }

@@ -144,9 +144,9 @@ router.post("/notifications/read-all", requireAuth, async (req, res) => {
 router.get("/admin/overview", requireAuth, adminOnly, async (req, res) =>{
   const one = async (sql) => (await db.prepare(sql).get()).n;
 const stats = {
-  users: await one("SELECT COUNT(*) n FROM users"),
-  brands: await one("SELECT COUNT(*) n FROM users WHERE account_type='brand'"),
-  manufacturers: await one("SELECT COUNT(*) n FROM users WHERE account_type='manufacturer'"),
+  users: await one("SELECT COUNT(*) n FROM users WHERE deleted_at IS NULL"),
+  brands: await one("SELECT COUNT(*) n FROM users WHERE account_type='brand' AND deleted_at IS NULL"),
+  manufacturers: await one("SELECT COUNT(*) n FROM users WHERE account_type='manufacturer' AND deleted_at IS NULL"),
   products: await one("SELECT COUNT(*) n FROM products"),
   pendingVerifications: await one("SELECT COUNT(*) n FROM verification_submissions WHERE status='pending'"),
   quotes: await one("SELECT COUNT(*) n FROM quote_requests"),
@@ -167,22 +167,66 @@ const registrations = await db.prepare(`
     UNION ALL SELECT 'quote' type, 'Quote request' title, product_type || ' · ' || quantity || ' units' detail, created_at at FROM quote_requests
     UNION ALL SELECT 'verification' type, 'Manufacturer verification' title, status detail, created_at at FROM verification_submissions
     UNION ALL SELECT 'product' type, 'New product listing' title, name detail, created_at at FROM products
+    UNION ALL SELECT 'account_deleted' type, 'Account deactivated' title, COALESCE(target_name,'Account') || ' · ' || COALESCE(target_email,'') detail, created_at at FROM admin_activity_logs WHERE action='account_deleted'
   ) ORDER BY at DESC LIMIT 15`).all();
   res.json({stats,registrations,activity,
     verifications:await db.prepare(`SELECT v.*,m.name manufacturer_name,u.email FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
-    users:await db.prepare("SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at FROM users ORDER BY created_at DESC LIMIT 100").all(),
+    users:await db.prepare("SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at,deleted_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100").all(),
     products:await db.prepare(`SELECT p.id,p.name,p.category,p.price,p.moq,p.created_at,m.name manufacturer_name,u.email FROM products p JOIN manufacturer_profiles m ON m.id=p.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY p.created_at DESC LIMIT 100`).all(),
     quotes:await db.prepare(`SELECT q.id,q.product_type,q.quantity,q.status,q.created_at,u.name brand_name,u.email,m.name manufacturer_name FROM quote_requests q JOIN users u ON u.id=q.brand_user_id JOIN manufacturer_profiles m ON m.id=q.manufacturer_id ORDER BY q.created_at DESC LIMIT 100`).all()
   });
 });
 router.get("/admin/users", requireAuth, adminOnly, async (req, res) =>{
   const q=clean(req.query.q,120).toLowerCase(), type=clean(req.query.type,20);
-  let sql="SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at FROM users WHERE 1=1", args=[];
+  let sql="SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at,deleted_at FROM users WHERE deleted_at IS NULL", args=[];
   if(q){sql+=" AND (lower(name) LIKE ? OR lower(email) LIKE ?)";args.push(`%${q}%`,`%${q}%`)}
   if(["brand","manufacturer"].includes(type)){sql+=" AND account_type=?";args.push(type)}
   sql+=" ORDER BY created_at DESC LIMIT 200";
   res.json({users:await db.prepare(sql).all(...args)});
 });
+
+// Account deletion is deliberately a soft-deactivation. The existing schema uses
+// ON DELETE CASCADE for profiles and marketplace records, so deleting users rows
+// would destroy conversations, messages, products, quotes, reviews and saved items.
+router.delete("/admin/users/:id", requireAuth, adminOnly, async (req, res) => {
+  const targetId = Number(req.params.id);
+  if (!Number.isSafeInteger(targetId) || targetId <= 0) return res.status(400).json({error:"Invalid account ID."});
+  const configuredAdmins = (process.env.MANUFA_ADMIN_EMAILS || "").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const client = await db.pool.connect();
+  try {
+    await client.query("BEGIN");
+    const targetResult = await client.query("SELECT id,name,email,account_type,is_suspended,deleted_at FROM users WHERE id=$1 FOR UPDATE", [targetId]);
+    const target = targetResult.rows[0];
+    if (!target) { await client.query("ROLLBACK"); return res.status(404).json({error:"Account not found."}); }
+    if (target.deleted_at) { await client.query("ROLLBACK"); return res.status(409).json({error:"This account has already been deactivated."}); }
+    if (configuredAdmins.includes(String(target.email).toLowerCase())) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({error:"Configured administrator accounts cannot be deleted from this screen."});
+    }
+    const adminResult = await client.query("SELECT name,email FROM users WHERE id=$1", [req.user.id]);
+    const admin = adminResult.rows[0];
+    await client.query(`
+      UPDATE users
+      SET name='Deleted MANUFA account',
+          email='deleted+' || id::text || '@accounts.manufa.invalid',
+          password_hash='', email_verified=0, is_suspended=1,
+          deleted_at=to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS'),
+          auth_version=COALESCE(auth_version,0)+1
+      WHERE id=$1
+    `, [targetId]);
+    await client.query("DELETE FROM email_tokens WHERE user_id=$1", [targetId]);
+    await client.query(`
+      INSERT INTO admin_activity_logs(admin_user_id,action,target_user_id,target_name,target_email,target_account_type,details)
+      VALUES($1,'account_deleted',$2,$3,$4,$5,$6)
+    `, [req.user.id,target.id,target.name,target.email,target.account_type,JSON.stringify({adminEmail:admin?.email || null, method:"admin_soft_deactivation", businessRecordsPreserved:true})]);
+    await client.query("COMMIT");
+    return res.json({ok:true,message:"Account deactivated. Existing marketplace and business records were preserved."});
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally { client.release(); }
+});
+
 router.patch("/admin/products/:id", requireAuth, adminOnly, async (req, res) =>{
   const product=await db.prepare("SELECT id FROM products WHERE id=?").get(Number(req.params.id));
   if(!product)return res.status(404).json({error:"Product not found."});

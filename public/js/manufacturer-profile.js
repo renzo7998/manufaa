@@ -39,19 +39,15 @@ const profileImagePlaceholder =
 // or a new picture the user just chose (a data URL).
 let profileImage = "";
 
-profileImageInput.addEventListener("change", function () {
+profileImageInput.addEventListener("change", async function () {
 
-    const file = profileImageInput.files[0];
+    let file = profileImageInput.files[0];
 
     if (!file) {
         return;
     }
 
-    if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        profileImageInput.value = "";
-        return;
-    }
+    try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); profileImageInput.value = ""; return; }
 
     if (file.size > 2 * 1024 * 1024) {
         alert("Profile picture must be smaller than 2MB.");

@@ -75,11 +75,11 @@ const manufacturers = express.Router();
 // Public: everyone can browse the marketplace
 manufacturers.get("/", async (req, res) => {
   const clauses=["1=1"]; const params=[];
-  if(req.query.q){clauses.push("(LOWER(name) LIKE ? OR LOWER(description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
-  if(req.query.city){clauses.push("LOWER(city)=LOWER(?)");params.push(text(req.query.city,80));}
-  if(req.query.category){clauses.push("LOWER(categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
-  if(req.query.verified==="true") clauses.push("verified=1");
-  const rows=await db.prepare(`SELECT * FROM manufacturer_profiles WHERE ${clauses.join(" AND ")} ORDER BY verified DESC,created_at DESC LIMIT 200`).all(...params);
+  if(req.query.q){clauses.push("(LOWER(mp.name) LIKE ? OR LOWER(mp.description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
+  if(req.query.city){clauses.push("LOWER(mp.city)=LOWER(?)");params.push(text(req.query.city,80));}
+  if(req.query.category){clauses.push("LOWER(mp.categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
+  if(req.query.verified==="true") clauses.push("mp.verified=1");
+  const rows=await db.prepare(`SELECT mp.* FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY mp.verified DESC,mp.created_at DESC LIMIT 200`).all(...params);
   res.json({ manufacturers: rows.map((r) => manufacturerToApi(r, false)) });
 });
 
@@ -155,7 +155,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
 
 // Public: one manufacturer's profile page
 manufacturers.get("/:id", async (req, res) => {
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE id = ?")
+  const row = await db.prepare("SELECT mp.* FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id WHERE mp.id = ? AND u.deleted_at IS NULL")
     .get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Manufacturer not found." });
   res.json({ profile: manufacturerToApi(row, false) });

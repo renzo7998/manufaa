@@ -112,14 +112,16 @@ imageInput.addEventListener("change", async function () {
 
     imageInput.value = "";   // so picking the same file again still works
 
-    for (const file of files) {
+    for (let file of files) {
+
+        try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); continue; }
 
         if (selectedImages.length >= MAX_IMAGES) {
             alert("You can upload a maximum of " + MAX_IMAGES + " images.");
             break;
         }
 
-        if (!file.type.startsWith("image/")) {
+        if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
             alert('"' + file.name + '" is not a valid image.');
             continue;
         }

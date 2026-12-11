@@ -35,12 +35,12 @@ router.get("/", async (req, res) => {
   const clauses = ["1=1"];
   const params = [];
   const manufacturerId = Number(req.query.manufacturerId);
-  if (Number.isInteger(manufacturerId) && manufacturerId > 0) { clauses.push("manufacturer_id=?"); params.push(manufacturerId); }
-  if (req.query.category) { clauses.push("LOWER(category)=LOWER(?)"); params.push(text(req.query.category,40)); }
-  if (req.query.q) { clauses.push("(LOWER(name) LIKE ? OR LOWER(description) LIKE ?)"); const q="%"+text(req.query.q,80).toLowerCase()+"%"; params.push(q,q); }
-  if (req.query.maxPrice && Number.isFinite(Number(req.query.maxPrice))) { clauses.push("price<=?"); params.push(Number(req.query.maxPrice)); }
-  if (req.query.maxMoq && Number.isFinite(Number(req.query.maxMoq))) { clauses.push("moq<=?"); params.push(Number(req.query.maxMoq)); }
-  const rows = await db.prepare(`SELECT * FROM products WHERE ${clauses.join(" AND ")} ORDER BY id DESC LIMIT 200`).all(...params);
+  if (Number.isInteger(manufacturerId) && manufacturerId > 0) { clauses.push("p.manufacturer_id=?"); params.push(manufacturerId); }
+  if (req.query.category) { clauses.push("LOWER(p.category)=LOWER(?)"); params.push(text(req.query.category,40)); }
+  if (req.query.q) { clauses.push("(LOWER(p.name) LIKE ? OR LOWER(p.description) LIKE ?)"); const q="%"+text(req.query.q,80).toLowerCase()+"%"; params.push(q,q); }
+  if (req.query.maxPrice && Number.isFinite(Number(req.query.maxPrice))) { clauses.push("p.price<=?"); params.push(Number(req.query.maxPrice)); }
+  if (req.query.maxMoq && Number.isFinite(Number(req.query.maxMoq))) { clauses.push("p.moq<=?"); params.push(Number(req.query.maxMoq)); }
+  const rows = await db.prepare(`SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY p.id DESC LIMIT 200`).all(...params);
   res.json({ products: rows.map(productToApi) });
 });
 
@@ -55,7 +55,7 @@ router.get("/mine", requireAuth, requireRole("manufacturer"), async (req, res) =
 
 // Public: one product, with a little about who makes it
 router.get("/:id", async (req, res) => {
-  const row = await db.prepare("SELECT * FROM products WHERE id = ?").get(Number(req.params.id));
+  const row = await db.prepare("SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE p.id = ? AND u.deleted_at IS NULL").get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Product not found." });
 
   const maker = await db.prepare("SELECT id, name, city, country FROM manufacturer_profiles WHERE id = ?")

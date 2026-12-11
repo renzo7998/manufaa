@@ -1,0 +1,25 @@
+MANUFA MOBILE NAVIGATION + CHAT IMAGE FIX
+
+Changes in this package:
+1. Brand and manufacturer navigation now keep all navigation links, Edit Profile, and Log out inside one left-side mobile drawer.
+2. Log out is anchored at the bottom of the drawer. Edit Profile appears directly above it for both account types.
+3. The hamburger is visible while the drawer is closed and hidden while it is open. A close (X) button is provided inside the drawer header.
+4. Image-only chat messages no longer inherit the white sent-message bubble, border, padding, or shadow. The image remains clickable for the existing image viewer.
+5. Updated frontend files are mirrored between root and public/.
+
+Files changed:
+- js/site.js and public/js/site.js
+- css/site.css and public/css/site.css
+- js/chat.js and public/js/chat.js
+- css/messages.css and public/css/messages.css
+- css/manufacturer-messages.css and public/css/manufacturer-messages.css
+
+Validation:
+- node --check js/site.js
+- node --check js/chat.js
+- root/public mirror comparisons passed for all changed files.
+
+Deployment:
+- Keep the existing .env, Render service, Neon DATABASE_URL, Cloudinary settings, and database.
+- No database migration or backend change is included.
+- Commit and push the extracted project to the existing GitHub repository. GitHub Pages will publish the frontend changes.

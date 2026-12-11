@@ -36,10 +36,10 @@ function initChat() {
     document.querySelector(".messages-layout")?.classList.toggle("list-open", !open && mobile());
   }
   function clearPreview() { selectedImage = null; imageInput.value = ""; preview.hidden = true; preview.replaceChildren(); }
-  function imagePreview(file) {
+  async function imagePreview(file) {
     if (!file) return;
-    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { alert("Choose a PNG, JPG, WEBP or GIF image."); return; }
-    if (file.size > 2 * 1024 * 1024) { alert("Each picture must be under 2MB."); return; }
+    try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); imageInput.value = ""; return; }
+    if (file.size > 2 * 1024 * 1024) { alert("Each picture must be under 2MB after conversion."); imageInput.value = ""; return; }
     selectedImage = file;
     const img = document.createElement("img"); img.src = URL.createObjectURL(file); img.alt = "Image preview";
     const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "×"; cancel.setAttribute("aria-label","Remove image");
@@ -54,6 +54,8 @@ function initChat() {
     if (shown.has(message.id)) return; shown.add(message.id);
     const node = document.createElement("div");
     node.className = "chat-message " + (Number(message.senderId) === Number(currentUser.id) ? "sent" : "received");
+    if (message.imageUrl) node.classList.add("has-image");
+    if (message.imageUrl && !message.text) node.classList.add("image-only");
     if (message.text) { const t=document.createElement("p"); t.className="chat-message-text"; t.textContent=message.text; node.appendChild(t); }
     if (message.imageUrl) {
       const img=document.createElement("img"); img.className="chat-attachment"; img.src=message.imageUrl; img.alt="Shared image"; img.loading="lazy";

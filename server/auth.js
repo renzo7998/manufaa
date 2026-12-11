@@ -7,7 +7,7 @@ if (!process.env.JWT_SECRET) {
 
 function signToken(user) {
   return jwt.sign(
-    { id: user.id, accountType: user.account_type },
+    { id: user.id, accountType: user.account_type, authVersion: Number(user.auth_version || 0) },
     SECRET,
     { expiresIn: "7d" }
   );
@@ -25,8 +25,9 @@ async function requireAuth(req, res, next) {
   try {
     req.user = verifyToken(token);
     const db = require("./db");
-    const account = await db.prepare("SELECT is_suspended FROM users WHERE id=?").get(req.user.id);
-    if (!account || account.is_suspended) return res.status(403).json({ error: "This account is unavailable. Contact MANUFA support." });
+    const account = await db.prepare("SELECT is_suspended, deleted_at, auth_version FROM users WHERE id=?").get(req.user.id);
+    if (!account || account.is_suspended || account.deleted_at) return res.status(403).json({ error: "This account is unavailable. Contact MANUFA support." });
+    if (Number(account.auth_version || 0) !== Number(req.user.authVersion || 0)) return res.status(401).json({ error: "Your session has been revoked. Please log in again." });
     next();
   } catch (err) {
     res.status(401).json({ error: "Your session has expired. Please log in again." });

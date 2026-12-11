@@ -1049,3 +1049,86 @@ footer {
     line-height: 1;
     cursor: pointer;
 }
+
+
+/* Image-only chat messages have no bubble, white backing, border or padding. */
+.chat-message.image-only,
+.chat-message.image-only.sent,
+.chat-message.image-only.received {
+  width: fit-content !important;
+  max-width: min(82%, 360px) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.chat-message.image-only .chat-attachment {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+
+/* Never render a white message bubble/frame around an attached image. */
+.chat-message.has-image {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.chat-message.has-image .chat-attachment {
+  display: block;
+  max-width: min(82vw, 360px);
+  max-height: 340px;
+  width: auto;
+  height: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.chat-message.has-image .chat-message-text {
+  display: table;
+  max-width: 100%;
+  margin: 0 0 7px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+}
+.chat-image-viewer img {
+  border: 0 !important;
+  outline: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.image-preview button {
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 18px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    top: -6px !important;
+    right: -6px !important;
+}

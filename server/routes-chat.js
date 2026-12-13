@@ -120,14 +120,32 @@ router.get("/", async (req, res) => {
 
 /* ---------- brands and manufacturers can open a manufacturer conversation ---------- */
 router.get("/with/:manufacturerId", async (req, res) => {
-  if (!["brand", "manufacturer"].includes(req.user.accountType)) return res.status(403).json({ error: "Not allowed for this account type." });
-  const manufacturer = await db.prepare("SELECT mp.id, mp.user_id, mp.name, mp.city, mp.country, mp.profile_image, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?")
-    .get(Number(req.params.manufacturerId));
-  if (!manufacturer) return res.status(404).json({ error: "Manufacturer not found." });
-  if (req.user.accountType === "manufacturer" && Number(manufacturer.user_id) === Number(req.user.id)) return res.status(400).json({ error: "You can’t start a conversation with your own profile." });
+  if (!["brand", "manufacturer"].includes(req.user.accountType)) {
+    return res.status(403).json({
+      error: "Not allowed for this account type."
+    });
+  }
 
-  const existing = await db.prepare("SELECT id FROM conversations WHERE brand_user_id = ? AND manufacturer_id = ?")
-    .get(req.user.id, manufacturer.id);
+  const manufacturer = await db.prepare(
+    "SELECT mp.id, mp.user_id, mp.name, mp.city, mp.country, mp.profile_image, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?"
+  ).get(Number(req.params.manufacturerId));
+
+  if (!manufacturer) {
+    return res.status(404).json({ error: "Manufacturer not found." });
+  }
+
+  if (
+    req.user.accountType === "manufacturer" &&
+    Number(manufacturer.user_id) === Number(req.user.id)
+  ) {
+    return res.status(400).json({
+      error: "You can’t start a conversation with your own profile."
+    });
+  }
+
+  const existing = await db.prepare(
+    "SELECT id FROM conversations WHERE brand_user_id = ? AND manufacturer_id = ?"
+  ).get(req.user.id, manufacturer.id);
 
   res.json({
     conversationId: existing ? existing.id : null,

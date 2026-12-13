@@ -338,8 +338,10 @@ router.patch("/admin/verifications/:id", requireAuth, adminOnly, async (req, res
     `, [id]);
 
     const item = result.rows[0];
-  
-
+if (!item) {
+  await client.query("ROLLBACK");
+  return res.status(404).json({ error: "Submission not found." });
+}
 const latest = await client.query(`
   SELECT id
   FROM verification_submissions
@@ -354,11 +356,6 @@ if (Number(latest.rows[0]?.id) !== Number(item.id)) {
     error: "This application is no longer the latest submission."
   });
 }
-
-    if (!item) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "Submission not found." });
-    }
 
     if (status === "revoked" && item.status !== "approved") {
       await client.query("ROLLBACK");

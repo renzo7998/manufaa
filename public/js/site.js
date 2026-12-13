@@ -129,7 +129,7 @@
         manufacturer: {
             home: "index.html",
             links: [
-                { label: "Home", href: "index.html", match: ["index.html", ""] },
+                { label: "Home", href: "index.html", match: ["index.html", "", "manufacturer-dashboard.html"] },
                 { label: "My Products", href: "manufacturer-products.html", match: ["manufacturer-products.html"] },
                 { label: "Messages", href: "messages.html", match: ["messages.html", "manufacturer-messages.html"], badge: true },
                 { label: "Saved", href: "saved.html", match: ["saved.html"] }
@@ -159,11 +159,21 @@
 
         var header = element("header", "site-header");
 
-        var logo = element("a", "site-logo");
-        logo.href = config.home;
-        logo.appendChild(element("span", "", "M"));
-        logo.appendChild(document.createTextNode(" MANUFA"));
-        header.appendChild(logo);
+       var brandRow = element("div", "site-brand-row");
+
+var logo = element("a", "site-logo");
+logo.href = config.home;
+logo.appendChild(element("span", "", "M"));
+logo.appendChild(document.createTextNode(" MANUFA"));
+brandRow.appendChild(logo);
+
+if (role && user && user.name) {
+    var topGreeting = element("span", "site-greeting site-top-greeting", "Welcome back, ");
+    topGreeting.appendChild(element("strong", "site-greeting-name", user.name));
+    brandRow.appendChild(topGreeting);
+}
+
+header.appendChild(brandRow);
 
         var toggle = element("button", "site-toggle", "☰");
         toggle.type = "button";
@@ -206,18 +216,27 @@
         var nav = element("nav", "site-nav");
         nav.setAttribute("aria-label", "Main navigation");
 
-        var drawerHead = element("div", "site-nav-head");
-        drawerHead.appendChild(element("strong", "site-nav-title", "MANUFA"));
-        var closeButton = element("button", "site-nav-close", "×");
-        closeButton.type = "button";
-        closeButton.setAttribute("aria-label", "Close menu");
-        closeButton.addEventListener("click", closeMenu);
-        drawerHead.appendChild(closeButton);
-        nav.appendChild(drawerHead);
+       var drawerHead = element("div", "site-nav-head");
 
-        if (role && user && user.name) {
-            nav.appendChild(element("span", "site-greeting", "Welcome back, " + user.name));
-        }
+var drawerBrand = element("div", "site-drawer-brand");
+drawerBrand.appendChild(element("strong", "site-nav-title", "MANUFA"));
+
+if (role && user && user.name) {
+    var drawerGreeting = element("span", "site-greeting site-drawer-greeting", "Welcome back, ");
+    drawerGreeting.appendChild(element("strong", "site-greeting-name", user.name));
+    drawerBrand.appendChild(drawerGreeting);
+}
+
+drawerHead.appendChild(drawerBrand);
+
+var closeButton = element("button", "site-nav-close", "×");
+closeButton.type = "button";
+closeButton.setAttribute("aria-label", "Close menu");
+closeButton.addEventListener("click", closeMenu);
+drawerHead.appendChild(closeButton);
+
+nav.appendChild(drawerHead);
+
 
         config.links.forEach(function (item) {
 
@@ -226,6 +245,7 @@
 
             if (item.match.indexOf(file) !== -1) {
                 link.classList.add("active");
+                link.setAttribute("aria-current", "page");
             }
 
             if (item.badge) {
@@ -238,10 +258,6 @@
             link.addEventListener("click", closeMenu);
             nav.appendChild(link);
         });
-
-        var mobileProfile = element("a", "home-nav-profile", "Profile");
-        mobileProfile.href = config.actions[0].href;
-        nav.appendChild(mobileProfile);
 
         var actions = element("div", "site-actions");
 

@@ -6,7 +6,11 @@ let io = null;
 function attach(httpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: "https://renzo7998.github.io",
+      origin: [
+        "https://renzo7998.github.io",
+        "https://manufaa.pages.dev",
+        ...(process.env.APP_ORIGINS || "").split(",").map(origin => origin.trim()).filter(Boolean)
+      ],
       methods: ["GET", "POST"]
     }
   });

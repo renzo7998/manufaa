@@ -339,7 +339,8 @@ body:has(.marketplace-container) .marketplace-footer p{color:#99938b}
 .home-page .home-drawer-head,.home-page .home-drawer-actions{display:none}
 .home-page .navbar nav a.active{color:#fff}
 .site-greeting{display:block;flex:none;max-width:205px;padding:5px 10px 15px;overflow-wrap:anywhere;color:#c4c0bb;font-size:11px;line-height:1.4}
-@media(max-width:880px){.site-header .site-nav .site-greeting{width:100%;max-width:none;margin:0;padding:8px 12px 15px;overflow-wrap:anywhere;white-space:normal}}
+.site-greeting-name{display:inline;color:#fff;font-weight:700}
+@media(max-width:880px){.site-header .site-nav .site-greeting{width:100%;max-width:none;margin:-10px 0 0;padding:0 12px 15px;overflow-wrap:anywhere;white-space:normal}.site-nav-head{margin-bottom:12px!important}}
 @media(max-width:600px){.home-page .navbar .logo{margin-right:0}.home-page .home-greeting{max-width:min(42vw,175px);font-size:11px}.home-page .home-profile-link{display:none}.home-page .home-nav-profile{display:block}.home-page .nav-buttons .home-logout{padding:8px 9px;font-size:10px}}
 .home-page .join-btn{border-radius:7px;background:#d93636}
 .home-page .join-btn:hover{background:#b92828}
@@ -824,6 +825,28 @@ body:has(.messages-page) .messages-page .panel-header{background:#f5f4f1;border-
 body:has(.messages-page) .messages-page .panel-header h2{color:#171717}
 body:has(.messages-page) .messages-page .panel-header>span{background:#262828;color:#f5f4f1}
 
+/* Fill the viewport with conversations and keep search in the dark list header. */
+body:has(.messages-page){background:#080909;color:#f5f5f5}
+body:has(.messages-page) .messages-page{height:calc(100dvh - 68px);min-height:0;margin:0;padding:0}
+body:has(.messages-page) .messages-layout{height:100%;min-height:0;max-height:none;flex:1 1 auto}
+body:has(.messages-page) .conversation-panel{background:#101111;border-color:#292b2b}
+body:has(.messages-page) .panel-header{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;align-items:center;gap:14px;height:auto;min-height:72px;padding:12px 20px;background:#111313;border-color:#292b2b;color:#f5f5f5}
+body:has(.messages-page) .panel-header h2{color:#f5f5f5}
+body:has(.messages-page) .panel-header>span{background:#292b2b;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search{display:flex;width:100%;max-width:none;min-width:0;height:42px;padding:0 12px;background:#191b1b;border-color:#353838;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search input{width:100%;min-width:0;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search input::placeholder{color:#a4a6a4}
+@media(max-width:880px){
+  body:has(.messages-page) .messages-page{height:calc(100dvh - 62px)}
+  body:has(.messages-page) .messages-layout{height:100%;min-height:0}
+  body:has(.messages-page) .panel-header{grid-template-columns:max-content minmax(0,1fr) auto;min-height:76px;padding:10px 18px;gap:10px}
+  body:has(.messages-page) .panel-header .conversation-search{height:42px}
+}
+@media(max-width:390px){
+  body:has(.messages-page) .panel-header{grid-template-columns:minmax(0,1fr) auto}
+  body:has(.messages-page) .panel-header .conversation-search{grid-column:1/-1}
+}
+
 /* The home header uses its existing drawer before its desktop controls run out of room. */
 @media(max-width:880px){
   .home-page{overflow-x:hidden}
@@ -890,4 +913,104 @@ body:has(main.profile-page):not(:has(#brand-profile-form)) footer{margin-left:23
   body:has(main.profile-page):not(:has(#brand-profile-form)) .site-header.open~.site-nav-overlay{display:block!important}
   body:has(main.profile-page):not(:has(#brand-profile-form)) .profile-page{width:100%;max-width:none;margin:0;padding:28px 5% 45px}
   body:has(main.profile-page):not(:has(#brand-profile-form)) footer{margin-left:0}
+}
+/* FINAL DESKTOP MESSAGES LAYOUT FIX */
+@media (min-width: 881px) {
+  body:has(.messages-page) .messages-page {
+    box-sizing: border-box;
+    width: calc(100% - 236px);
+    height: 100dvh;
+    min-height: 0;
+    margin: 0 0 0 236px;
+    padding: 18px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  body:has(.messages-page) .messages-layout {
+    width: 100%;
+    max-width: 1600px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    flex: 1 1 auto;
+    margin: 0 auto;
+  }
+}
+/* MANUFA sidebar logo and greeting row */
+@media (min-width: 881px) {
+  body:has(.messages-page) .site-brand-row,
+  body:has(.saved-page) .site-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:has(.messages-page) .site-brand-row .site-logo,
+  body:has(.saved-page) .site-brand-row .site-logo {
+    flex: 0 0 auto;
+    padding: 3px 0 17px;
+  }
+
+  body:has(.messages-page) .site-top-greeting,
+  body:has(.saved-page) .site-top-greeting {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 120px;
+    padding: 3px 0 17px;
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: right;
+  }
+}
+
+/* MOBILE MANUFA LOGO AND GREETING ROW */
+@media (max-width: 880px) {
+  body:has(.messages-page) .site-brand-row,
+  body:has(.saved-page) .site-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  body:has(.messages-page) .site-brand-row .site-logo,
+  body:has(.saved-page) .site-brand-row .site-logo {
+    flex: 0 0 auto;
+    padding: 0;
+    font-size: 17px;
+  }
+
+  .site-top-greeting {
+    display: none !important;
+  }
+.site-drawer-brand .site-nav-title {
+  flex: 0 0 auto;
+}
+ .site-drawer-brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+
+.site-drawer-greeting {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: left;
+}
 }

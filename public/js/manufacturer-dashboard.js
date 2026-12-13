@@ -89,23 +89,46 @@ api("/manufacturers/me")
 const requestList = document.querySelector("#request-list");
 
 if (requestList) {
-
-    api("/conversations")
-        .then(function (data) {
-
+    function refreshRecentConversations() {
+        return api("/conversations")
+            .then(function (data) {
             renderConversationCards(
                 requestList,
-                data.conversations,
+                data.conversations || [],
                 function (conversation) {
                     return "messages.html?open=" + conversation.id;
                 },
                 "No conversations yet",
                 "When a brand messages you, it will appear here."
             );
-
         })
-        .catch(function () {
-            requestList.innerHTML = "";
+        .catch(function (error) {
+            const card = document.createElement("div");
+            card.className = "request-card";
+            const info = document.createElement("div");
+            info.className = "request-info";
+            const title = document.createElement("h3");
+            title.textContent = "Messages could not be loaded";
+            const detail = document.createElement("p");
+            detail.textContent = error.message || "Check your connection and try again.";
+            info.append(title, detail);
+            card.appendChild(info);
+            requestList.replaceChildren(card);
         });
+    }
+
+    refreshRecentConversations();
+    window.addEventListener("focus", refreshRecentConversations);
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") refreshRecentConversations();
+    });
+    window.setInterval(function () {
+        if (document.visibilityState === "visible") refreshRecentConversations();
+    }, 15000);
+
+    if (typeof io === "function") {
+        const socket = io(API_BASE_URL, { auth: { token: getToken() } });
+        socket.on("message", refreshRecentConversations);
+    }
 
 }

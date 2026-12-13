@@ -6,13 +6,17 @@ const currentUser =
     JSON.parse(
         localStorage.getItem("manufaCurrentUser")
     );
+const hasAuthToken = typeof getToken === "function"
+    ? !!getToken()
+    : !!(localStorage.getItem("manfaToken") || sessionStorage.getItem("manfaToken"));
 
-if (!currentUser) {
+document.querySelectorAll(".profile-tabs a").forEach(link => {
+    link.addEventListener("click", () => {
+        document.querySelectorAll(".profile-tabs a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+    });
+});
 
-    window.location.href =
-        "login.html";
-
-}
 
 
 /* =========================
@@ -99,6 +103,7 @@ const contactButton =
     document.querySelector(
         "#contact-button"
     );
+const contactSidebarButton = document.querySelector("#contact-sidebar-button");
 
 const moqElement =
     document.querySelector(
@@ -124,6 +129,10 @@ const verifiedBadge =
     document.querySelector(
         "#verified-badge"
     );
+const verificationAction = document.querySelector("#verification-action");
+const verificationModal = document.querySelector("#verification-modal");
+const verificationForm = document.querySelector("#verification-form");
+const verificationFeedback = document.querySelector("#verification-feedback");
 
 
 /* =========================
@@ -136,6 +145,8 @@ if (nameElement) {
         currentProfile.name;
 
 }
+const aboutNameElement = document.querySelector("#about-manufacturer-name");
+if (aboutNameElement) aboutNameElement.textContent = currentProfile.name || "the manufacturer";
 
 
 /* =========================
@@ -147,9 +158,17 @@ if (
     currentProfile.profileImage
 ) {
 
+    profileImageElement.hidden = false;
     profileImageElement.src =
         currentProfile.profileImage;
 
+}
+if (profileImageElement && !currentProfile.profileImage) {
+    profileImageElement.hidden = true;
+    const fallback = document.createElement("span");
+    fallback.className = "manufacturer-profile-initial";
+    fallback.textContent = (currentProfile.name || "M").trim().charAt(0).toUpperCase();
+    profileImageElement.parentElement.appendChild(fallback);
 }
 
 
@@ -158,14 +177,11 @@ if (
 ========================= */
 
 if (locationElement) {
-
-    locationElement.textContent =
-        `📍 ${
-            currentProfile.location ||
-            `${currentProfile.city}, ${currentProfile.country}`
-        }`;
-
+    locationElement.textContent = currentProfile.location || [currentProfile.city, currentProfile.country].filter(Boolean).join(", ") || "Location not specified";
 }
+const profileLocation = currentProfile.location || [currentProfile.city, currentProfile.country].filter(Boolean).join(", ");
+const factLocation = document.querySelector("#manufacturer-fact-location");
+if (factLocation) factLocation.textContent = profileLocation || "Not specified";
 
 
 /* =========================
@@ -176,7 +192,7 @@ if (descriptionElement) {
 
     descriptionElement.textContent =
         currentProfile.description ||
-        "Professional clothing manufacturer.";
+        "No description provided yet.";
 
 }
 
@@ -189,7 +205,7 @@ if (aboutElement) {
 
     aboutElement.textContent =
         currentProfile.description ||
-        "Professional clothing manufacturer.";
+        "No description provided yet.";
 
 }
 
@@ -206,6 +222,8 @@ if (yearsElement) {
             : "Not specified";
 
 }
+const factYears = document.querySelector("#manufacturer-fact-years");
+if (factYears && yearsElement) factYears.textContent = yearsElement.textContent;
 
 
 /* =========================
@@ -219,26 +237,29 @@ if (ratingElement) {
         "0";
 
 }
+const profileStars = document.querySelector(".profile-stars");
+if (profileStars) {
+    const score = Math.max(0, Math.min(5, Math.round(Number(currentProfile.rating) || 0)));
+    profileStars.textContent = `${"★".repeat(score)}${"☆".repeat(5 - score)}`;
+}
 
 
 /* =========================
    VERIFIED BADGE
 ========================= */
 
-if (verifiedBadge) {
-
-    if (currentProfile.verified) {
-
-        verifiedBadge.style.display =
-            "inline-block";
-
-    } else {
-
-        verifiedBadge.style.display =
-            "none";
-
-    }
-
+if (verifiedBadge) verifiedBadge.hidden = currentProfile.verified !== true;
+const verificationSummary = document.querySelector("#verification-summary");
+const verificationStatusLabel = document.querySelector("#verification-status-label");
+if (verificationSummary) verificationSummary.textContent = currentProfile.verified === true
+    ? "This manufacturer’s business details have been reviewed by MANUFA."
+    : "This manufacturer has not completed MANUFA verification yet.";
+if (verificationStatusLabel) verificationStatusLabel.textContent = currentProfile.verified === true ? "✓ MANUFA Verified" : "Not verified";
+if (verificationStatusLabel) verificationStatusLabel.classList.toggle("is-verified", currentProfile.verified === true);
+if (verificationAction) {
+    const isOwnProfile = !!currentUser && Number(currentUser.id) === Number(currentProfile.userId);
+    verificationAction.hidden = !isOwnProfile || currentProfile.verified === true;
+    if (isOwnProfile && currentProfile.verified !== true) loadVerificationAction();
 }
 
 
@@ -261,6 +282,8 @@ if (moqElement) {
     }
 
 }
+const factMoq = document.querySelector("#manufacturer-fact-moq");
+if (factMoq && moqElement) factMoq.textContent = moqElement.textContent;
 
 
 /* =========================
@@ -305,6 +328,63 @@ if (responseElement) {
     }
 
 }
+const factResponse = document.querySelector("#manufacturer-fact-response");
+if (factResponse && responseElement) factResponse.textContent = responseElement.textContent;
+const factCategories = document.querySelector("#manufacturer-fact-categories");
+if (factCategories) factCategories.textContent = (currentProfile.categories || []).join(", ") || "Not specified";
+
+const socialLinksContainer = document.querySelector("#manufacturer-social-links");
+if (socialLinksContainer) {
+    const heading = document.createElement("h3");
+    heading.className = "manufacturer-social-heading";
+    heading.textContent = "Social Profiles";
+    socialLinksContainer.appendChild(heading);
+
+    const socialProfiles = [
+        { label: "Instagram", value: currentProfile.instagram, host: "instagram.com", icon: "◎" },
+        { label: "TikTok", value: currentProfile.tiktok, host: "tiktok.com", icon: "♪" }
+    ];
+
+    socialProfiles.forEach(function (social) {
+        if (!social.value) return;
+
+        let profileUrl;
+        try {
+            profileUrl = new URL(social.value);
+        } catch (error) {
+            return;
+        }
+
+        const host = profileUrl.hostname.toLowerCase();
+        if (profileUrl.protocol !== "https:" ||
+            (host !== social.host && !host.endsWith("." + social.host)) ||
+            !profileUrl.pathname.split("/").filter(Boolean).length) return;
+
+        const link = document.createElement("a");
+        link.className = "manufacturer-social-link";
+        link.href = profileUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const icon = document.createElement("span");
+        icon.className = "manufacturer-social-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = social.icon;
+
+        const label = document.createElement("span");
+        label.textContent = social.label;
+
+        const arrow = document.createElement("span");
+        arrow.className = "manufacturer-social-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+
+        link.append(icon, label, arrow);
+        socialLinksContainer.appendChild(link);
+    });
+
+    socialLinksContainer.hidden = socialLinksContainer.querySelectorAll(".manufacturer-social-link").length === 0;
+}
 
 
 /* =========================
@@ -321,18 +401,58 @@ if (specialtyList) {
 
     specialtyList.innerHTML = "";
 
-
-    (currentProfile.categories && currentProfile.categories.length
-        ? currentProfile.categories
-        : ["Clothing Manufacturing"]
-    ).forEach(function(category) {
+    if (currentProfile.categories && currentProfile.categories.length) currentProfile.categories.forEach(function(category) {
 
         const specialty = document.createElement("span");
         specialty.textContent = category;
         specialtyList.appendChild(specialty);
 
     });
+    else {
+        const empty = document.createElement("p");
+        empty.className = "reviews-empty";
+        empty.textContent = "No manufacturing capabilities listed yet.";
+        specialtyList.appendChild(empty);
+    }
 
+}
+
+const reviewsContainer = document.querySelector("#manufacturer-reviews");
+const reviewCount = document.querySelector("#review-count");
+const reviewCountLabel = document.querySelector("#review-count-label");
+if (reviewsContainer) {
+    try {
+        const reviewData = await api(`/platform/reviews/${encodeURIComponent(currentProfile.id)}`);
+        const reviews = Array.isArray(reviewData.reviews) ? reviewData.reviews : [];
+        if (reviewCount) reviewCount.textContent = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
+        if (reviewCountLabel) reviewCountLabel.textContent = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
+        if (reviews.length) {
+            reviewsContainer.replaceChildren(...reviews.map(review => {
+                const card = document.createElement("article");
+                card.className = "manufacturer-review-card";
+                const heading = document.createElement("div");
+                heading.className = "manufacturer-review-heading";
+                const name = document.createElement("strong");
+                name.textContent = review.brand_name || "MANUFA customer";
+                const stars = document.createElement("span");
+                const score = Math.max(0, Math.min(5, Number(review.rating) || 0));
+                stars.className = "manufacturer-review-stars";
+                stars.textContent = `${"★".repeat(score)}${"☆".repeat(5 - score)}`;
+                stars.setAttribute("aria-label", `${score} out of 5 stars`);
+                heading.append(name, stars);
+                const comment = document.createElement("p");
+                comment.textContent = review.comment || "";
+                card.append(heading, comment);
+                return card;
+            }));
+        } else {
+            if (reviewCountLabel) reviewCountLabel.textContent = "No reviews yet";
+            reviewsContainer.innerHTML = '<p class="reviews-empty">No customer reviews yet.</p>';
+        }
+    } catch (error) {
+        if (reviewCount) reviewCount.textContent = "Reviews unavailable";
+        reviewsContainer.innerHTML = '<p class="reviews-empty">Customer reviews could not be loaded right now.</p>';
+    }
 }
 
 
@@ -505,7 +625,7 @@ if (productGrid) {
 
                     <div class="production-type">
 
-                        ${product.productionType}
+                        ${escapeHtml(product.productionType)}
 
                     </div>
 
@@ -528,94 +648,91 @@ if (productGrid) {
    CONTACT BUTTON
 ========================= */
 
+const isManufacturerViewer = currentUser?.accountType === "manufacturer";
+const canViewContact = !!currentUser && hasAuthToken
+    && (currentUser.accountType === "brand" || (isManufacturerViewer && Number(currentProfile.userId) !== Number(currentUser.id)));
+const canSaveProfile = !!currentUser && hasAuthToken
+    && ["brand", "manufacturer"].includes(currentUser.accountType)
+    && Number(currentProfile.userId) !== Number(currentUser.id);
+
 if (contactButton) {
-
-    /*
-        ONLY BRANDS CAN CONTACT
-        MANUFACTURERS
-    */
-
-    if (
-        currentUser.accountType ===
-        "brand"
-    ) {
-
-        contactButton.style.display =
-            "block";
-
-
-        contactButton.addEventListener(
-            "click",
-            function() {
-
-                window.location.href =
-                    `messages.html?with=${currentProfile.id}`;
-
-            }
-        );
-
-
-        /* SAVE BUTTON (brands only) */
-
-        const saveButton = document.createElement("button");
-        saveButton.type = "button";
-        saveButton.className = "save-profile-button";
-        saveButton.textContent = "♡ Save";
-        contactButton.insertAdjacentElement("afterend", saveButton);
-
-        let isSaved = false;
-
-        function showSaved() {
-            saveButton.textContent = isSaved ? "♥ Saved" : "♡ Save";
-            saveButton.classList.toggle("is-saved", isSaved);
-        }
-
-        api("/saved/ids")
-            .then(function(data) {
-                isSaved = data.ids.includes(currentProfile.id);
-                showSaved();
-            })
-            .catch(function() {});
-
-        saveButton.addEventListener("click", async function() {
-
-            saveButton.disabled = true;
-
-            try {
-
-                await api("/saved/" + currentProfile.id, {
-                    method: isSaved ? "DELETE" : "PUT"
-                });
-
-                isSaved = !isSaved;
-                showSaved();
-
-            } catch (error) {
-
-                alert(error.message);
-
-            } finally {
-
-                saveButton.disabled = false;
-
-            }
-
+    if (canViewContact) {
+        contactButton.style.display = "block";
+        contactButton.textContent = isManufacturerViewer ? "Message Manufacturer" : "Contact Manufacturer";
+        contactButton.addEventListener("click", function() {
+            window.location.href = `messages.html?with=${encodeURIComponent(currentProfile.id)}`;
         });
-
-
+    } else if (!currentUser || !hasAuthToken) {
+        contactButton.style.display = "block";
+        contactButton.textContent = "Log in to contact manufacturer";
+        contactButton.addEventListener("click", () => { location.href = "login.html"; });
     } else {
-
-        /*
-            MANUFACTURERS DO NOT
-            NEED TO CONTACT
-            THEMSELVES
-        */
-
-        contactButton.style.display =
-            "none";
-
+        contactButton.style.display = "none";
     }
-
 }
 
+if (contactSidebarButton) {
+    const needsLogin = !currentUser || !hasAuthToken;
+    contactSidebarButton.style.display = canViewContact || needsLogin ? "block" : "none";
+    contactSidebarButton.textContent = needsLogin
+        ? "Log in to contact manufacturer"
+        : (isManufacturerViewer ? "Message Manufacturer" : "Contact Manufacturer");
+    if (needsLogin) contactSidebarButton.addEventListener("click", () => { location.href = "login.html"; });
+    else if (canViewContact) contactSidebarButton.addEventListener("click", () => { location.href = `messages.html?with=${encodeURIComponent(currentProfile.id)}`; });
+}
+
+if (canSaveProfile && contactButton) {
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.className = "save-profile-button";
+    saveButton.textContent = "♡ Save";
+    contactButton.insertAdjacentElement("afterend", saveButton);
+    let isSaved = false;
+
+    function showSaved() {
+        saveButton.textContent = isSaved ? "♥ Saved" : "♡ Save";
+        saveButton.classList.toggle("is-saved", isSaved);
+    }
+
+    api("/saved/ids").then(function(data) {
+        isSaved = data.ids.includes(currentProfile.id);
+        showSaved();
+    }).catch(function() {});
+
+    saveButton.addEventListener("click", async function() {
+        saveButton.disabled = true;
+        try {
+            await api("/saved/" + currentProfile.id, { method: isSaved ? "DELETE" : "PUT" });
+            isSaved = !isSaved;
+            showSaved();
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+}
+
+
+async function loadVerificationAction(){
+  if(!verificationAction) return;
+  try{
+    const data=await api("/platform/verification/me");
+    const sub=data.submission;
+    if(data.verified){verificationAction.hidden=true;if(verifiedBadge)verifiedBadge.hidden=false;return;}
+    if(sub && sub.status==="pending"){verificationAction.hidden=false;verificationAction.textContent="Verification Pending";verificationAction.disabled=true;return;}
+    verificationAction.hidden=false;verificationAction.textContent=sub && (sub.status==="rejected"||sub.status==="revoked")?"Apply Again":"Get Verified";
+    verificationAction.disabled=false;
+    if(sub && sub.admin_notes) verificationFeedback.textContent="Previous review: "+sub.admin_notes;
+  }catch(e){verificationAction.textContent="Get Verified";}
+}
+verificationAction?.addEventListener("click",()=>{verificationModal.hidden=false;});
+document.querySelector("#verification-close")?.addEventListener("click",()=>{verificationModal.hidden=true;});
+verificationModal?.addEventListener("click",e=>{if(e.target===verificationModal)verificationModal.hidden=true;});
+verificationForm?.addEventListener("submit",async e=>{
+  e.preventDefault();const f=new FormData(verificationForm);const button=verificationForm.querySelector("button[type=submit]");button.disabled=true;
+  try{await api("/platform/verification",{method:"POST",body:{businessRegistration:f.get("businessRegistration"),evidence:String(f.get("evidence")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),notes:f.get("notes")}});verificationFeedback.textContent="Your application has been submitted and is pending review.";verificationAction.textContent="Verification Pending";verificationAction.disabled=true;verificationModal.hidden=true;}
+  catch(err){verificationFeedback.textContent=err.message;}
+  finally{button.disabled=false;}
+});
 })();

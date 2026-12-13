@@ -39,19 +39,15 @@ const profileImagePlaceholder =
 // or a new picture the user just chose (a data URL).
 let profileImage = "";
 
-profileImageInput.addEventListener("change", function () {
+profileImageInput.addEventListener("change", async function () {
 
-    const file = profileImageInput.files[0];
+    let file = profileImageInput.files[0];
 
     if (!file) {
         return;
     }
 
-    if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        profileImageInput.value = "";
-        return;
-    }
+    try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); profileImageInput.value = ""; return; }
 
     if (file.size > 2 * 1024 * 1024) {
         alert("Profile picture must be smaller than 2MB.");
@@ -86,6 +82,19 @@ const priceInput = document.querySelector("#price");
 const countryInput = document.querySelector("#country");
 const cityInput = document.querySelector("#city");
 const addressInput = document.querySelector("#address");
+const instagramInput = document.querySelector("#instagram");
+const tiktokInput = document.querySelector("#tiktok");
+
+function savedSocialUsername(value) {
+    if (!value) return "";
+    try {
+        const url = new URL(value);
+        const username = url.pathname.split("/").filter(Boolean)[0] || "";
+        return username ? "@" + username.replace(/^@/, "") : value;
+    } catch (error) {
+        return value;
+    }
+}
 
 
 /* =========================
@@ -123,6 +132,8 @@ async function loadProfile() {
         countryInput.value = saved.country || "";
         cityInput.value = saved.city || "";
         addressInput.value = saved.address || "";
+        instagramInput.value = savedSocialUsername(saved.instagram);
+        tiktokInput.value = savedSocialUsername(saved.tiktok);
 
     } catch (error) {
 
@@ -161,6 +172,8 @@ profileForm.addEventListener("submit", async function (event) {
         country: countryInput.value,
         city: cityInput.value.trim(),
         address: addressInput.value.trim(),
+        instagram: instagramInput.value.trim(),
+        tiktok: tiktokInput.value.trim(),
         profileImage: profileImage
     };
 
@@ -196,7 +209,7 @@ profileForm.addEventListener("submit", async function (event) {
                 : "Your manufacturer profile has been updated successfully."
         );
 
-        window.location.href = "manufacturer-dashboard.html";
+        window.location.href = "index.html";
 
     } catch (error) {
 

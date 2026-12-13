@@ -1,183 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>MANUFA - Nigerian Manufacturers</title>
-
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/site.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Meet verified fashion manufacturers and bring your next collection to life with MANUFA.">
+  <title>MANUFA — Where Fashion Brands Meet Manufacturers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/redesign.css">
 </head>
+<body class="home-page">
+  <header class="navbar">
+    <a class="logo" href="index.html"><span class="brand-symbol">M</span> MANUFA</a>
+    <button class="home-menu-toggle" id="home-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="home-navigation" aria-label="Main navigation"><a href="marketplace.html">Marketplace</a><a href="marketplace.html">Manufacturers</a><a href="#products">Products</a><a href="#how-it-works">How it works</a></nav>
+    <form class="home-nav-search" id="home-nav-search" role="search"><label class="sr-only" for="home-nav-query">Search manufacturers and products</label><input id="home-nav-query" type="search" placeholder="Search manufacturers or products…"><button type="submit" aria-label="Search">⌕</button></form>
+    <div class="nav-buttons" id="header-actions"><a class="login-btn" href="login.html">Sign in</a><a class="join-btn" href="signup.html">Get started</a></div>
+  </header>
 
-<body>
-
-    <!-- NAVBAR -->
-    <header class="navbar">
-
-        <div class="logo">
-            <span>M</span> MANUFA
-        </div>
-
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="marketplace.html">Manufacturers</a>
-             <a href="marketplace.html">Categories</a>
-             <a href="about.html">About</a>
-        </nav>
-
-        <div class="nav-buttons">
-           <a href="login.html" class="login-btn">Login</a>
-           <a href="signup.html" class="join-btn">Join</a>
-        </div>
-
-    </header>
-
-
-    <!-- HERO SECTION -->
+  <main>
     <section class="hero">
-
-        <div class="hero-content">
-
-            <p class="small-heading">NIGERIAN MANUFACTURING MARKETPLACE</p>
-
-            <h1>
-                Find the right
-                manufacturer
-                for your brand.
-            </h1>
-
-            <p class="hero-text">
-                Discover Nigerian clothing manufacturers,
-                compare their capabilities, and connect
-                directly with the people who can bring
-                your products to life.
-            </p>
-
-            <form class="search-box" id="hero-search">
-                <input
-                    type="text"
-                    id="hero-query"
-                    placeholder="What do you want to manufacture?"
-                >
-                <select id="hero-category">
-                    <option value="">All Categories</option>
-                    <option value="t-shirts">T-Shirts</option>
-                    <option value="hoodies">Hoodies</option>
-                    <option value="tracksuits">Tracksuits</option>
-                    <option value="jackets">Jackets</option>
-                </select>
-                <button type="submit">Search</button>
-            </form>
-
-        </div>
-
+      <div class="hero-content">
+        <p class="small-heading">THE FASHION SOURCING PLATFORM</p>
+        <h1>Where Fashion<br>Brands Meet<br><span>Manufacturers.</span></h1>
+        <p class="hero-text">Discover trusted makers, source with confidence, and bring the next great idea to life.</p>
+        <form class="search-box" id="hero-search"><label class="sr-only" for="hero-query">Search manufacturers and products</label><input type="search" id="hero-query" placeholder="Search manufacturers, products or categories…"><label class="sr-only" for="hero-category">Product category</label><select id="hero-category"><option value="">All categories</option><option value="t-shirts">T-Shirts</option><option value="hoodies">Hoodies</option><option value="tracksuits">Tracksuits</option><option value="jackets">Jackets</option></select><button type="submit">Search <span aria-hidden="true">→</span></button></form>
+        <p class="popular-searches">Popular: <a href="marketplace.html?category=t-shirts">T-shirts</a><a href="marketplace.html?category=hoodies">Streetwear</a><a href="marketplace.html?category=tracksuits">Activewear</a></p>
+      </div>
+      <div class="hero-proof"><span class="proof-icon">✓</span><span><strong>Made with confidence</strong><small>Meet verified manufacturers</small></span></div>
+      <a class="hero-scroll" href="#featured">DISCOVER MANUFA <span>↓</span></a>
     </section>
 
+    <section class="trust-strip" aria-label="Marketplace highlights"><span>BUILT FOR BETTER SOURCING</span><b>Verified makers</b><i></i><b>Direct conversations</b><i></i><b>Made for growing brands</b></section>
 
-    <!-- CATEGORIES -->
-    <section class="categories">
-
-        <div class="section-heading">
-            <div>
-                <p class="small-heading">EXPLORE</p>
-                <h2>Popular Categories</h2>
-            </div>
-
-            <a href="marketplace.html">View all →</a>
-        </div>
-
-
-        <div class="category-grid">
-            <a class="category-card" href="marketplace.html?category=t-shirts">
-                <div class="category-image">T</div>
-                <h3>T-Shirts</h3>
-            </a>
-            <a class="category-card" href="marketplace.html?category=hoodies">
-                <div class="category-image">H</div>
-                <h3>Hoodies</h3>
-            </a>
-            <a class="category-card" href="marketplace.html?category=tracksuits">
-                <div class="category-image">T</div>
-                <h3>Tracksuits</h3>
-            </a>
-            <a class="category-card" href="marketplace.html?category=jackets">
-                <div class="category-image">J</div>
-                <h3>Jackets</h3>
-            </a>
-        </div>
+    <section class="manufacturers home-section" id="featured">
+      <div class="section-heading"><div><p class="small-heading">MEET YOUR MAKER</p><h2>Featured manufacturers</h2><p class="section-intro">Find the right partner for what you have in mind.</p></div><a href="marketplace.html">Explore all <span>↗</span></a></div>
+      <div class="manufacturer-grid" id="featured-manufacturers"><div class="featured-placeholder">Loading manufacturers…</div></div>
     </section>
 
-
-    <!-- FEATURED MANUFACTURERS -->
-    <section class="manufacturers">
-
-        <div class="section-heading">
-
-            <div>
-                <p class="small-heading">DISCOVER</p>
-                <h2>Featured Manufacturers</h2>
-            </div>
-
-           <a href="marketplace.html">View all →</a>
-
-        </div>
-
-
-        <div class="manufacturer-grid" id="featured-manufacturers">
-            <!-- Real manufacturers load here -->
-        </div>
+    <section class="featured-products home-section" id="products">
+      <div class="section-heading"><div><p class="small-heading">THE DETAILS MAKE IT</p><h2>Ready for your next idea.</h2><p class="section-intro">Explore products from manufacturers on MANUFA.</p></div><a href="marketplace.html">See the marketplace <span>↗</span></a></div>
+      <div class="home-product-grid" id="featured-products"><div class="featured-placeholder">Discover products listed by our manufacturers.</div></div>
     </section>
 
-
-    <!-- CTA -->
-    <section class="cta">
-
-        <div>
-
-            <p class="small-heading">FOR CLOTHING BRANDS</p>
-
-            <h2>
-                Build your brand
-                with local producers.
-            </h2>
-
-            <p>
-                Find manufacturers, compare capabilities,
-                and bring your ideas to life.
-            </p>
-
-           <a href="marketplace.html" class="cta-button">
-               Find a Manufacturer
-           </a>
-           <a href="signup.html" class="cta-secondary">I am a manufacturer</a>
-
-        </div>
-
+    <section class="categories home-section" id="categories">
+      <div class="section-heading"><div><p class="small-heading">EXPLORE THE POSSIBILITIES</p><h2>Make what moves you.</h2><p class="section-intro">From first samples to your next collection.</p></div><a href="marketplace.html">Browse marketplace <span>↗</span></a></div>
+      <div class="category-grid">
+        <a class="category-card category-card-image" style="--category-image:url('https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=85')" href="marketplace.html?category=t-shirts"><span>01 / APPAREL</span><h3>Everyday essentials</h3><b>T-shirts <span>↗</span></b></a>
+        <a class="category-card category-card-image" style="--category-image:url('https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=85')" href="marketplace.html?category=hoodies"><span>02 / STREETWEAR</span><h3>Made to stand out</h3><b>Hoodies <span>↗</span></b></a>
+        <a class="category-card category-card-image" style="--category-image:url('https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=800&q=85')" href="marketplace.html?category=tracksuits"><span>03 / ACTIVE</span><h3>Move with purpose</h3><b>Tracksuits <span>↗</span></b></a>
+        <a class="category-card category-card-image" style="--category-image:url('https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=85')" href="marketplace.html?category=jackets"><span>04 / OUTERWEAR</span><h3>Finish the look</h3><b>Jackets <span>↗</span></b></a>
+      </div>
     </section>
 
+    <section class="editorial-band" id="how-it-works"><div class="editorial-photo" role="img" aria-label="A maker at work in a clothing studio"></div><div class="editorial-copy"><p class="small-heading">GOOD THINGS GET MADE TOGETHER</p><h2>From your first idea to a finished collection.</h2><p>Less time searching. More time building something worth wearing. MANUFA brings brands and makers together, all in one place.</p><ol><li><span>01</span><div><b>Find your fit</b><small>Explore manufacturers by specialty, location and minimum order.</small></div></li><li><span>02</span><div><b>Start the conversation</b><small>Ask questions, share your brief and request a quote.</small></div></li><li><span>03</span><div><b>Bring it to life</b><small>Build a working relationship and create your next collection.</small></div></li></ol><a class="editorial-link" href="marketplace.html">Find a manufacturer <span>→</span></a></div></section>
 
-    <!-- FOOTER -->
-    <footer>
+    <section class="why-section"><div><p class="small-heading">BETTER CONNECTIONS. BETTER MAKING.</p><h2>A more thoughtful way<br>to source fashion.</h2><p>Whether you’re starting out or scaling up, meet the people who can help you make it happen.</p><a href="signup.html" class="join-btn">Build with MANUFA <span>→</span></a></div><div class="benefit-list"><article><span>01</span><div><h3>Partners you can trust</h3><p>Discover manufacturer profiles and verification details before you get in touch.</p></div></article><article><span>02</span><div><h3>Made for real conversations</h3><p>Discuss requirements and quotes directly with the people making your products.</p></div></article><article><span>03</span><div><h3>Rooted in possibility</h3><p>Connect Nigerian brands with manufacturing expertise at home and around the world.</p></div></article></div></section>
 
-        <div class="logo">
-            <span>M</span> MANUFA
-        </div>
-
-        <p>
-            Connecting Nigerian brands with Nigerian manufacturers.
-        </p>
-
-        <p>
-            © 2026 MANUFA. All rights reserved.
-        </p>
-
-    </footer>
-
-
-    <script src="js/site.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/main.js"></script>
-
+    <section class="cta"><div><p class="small-heading">YOUR NEXT COLLECTION STARTS HERE</p><h2>Let’s make something<br>worth wearing.</h2><p>Meet the manufacturers ready to bring your ideas to life.</p></div><a href="marketplace.html" class="cta-button">Explore the marketplace <span>↗</span></a></section>
+  </main>
+  <footer class="home-footer"><div class="footer-main"><div><a class="logo" href="index.html"><span class="brand-symbol">M</span> MANUFA</a><p>Manufacturing, elevated.</p></div><div><b>Discover</b><a href="marketplace.html">Marketplace</a><a href="marketplace.html">Manufacturers</a><a href="#categories">Categories</a></div><div><b>MANUFA</b><a href="#how-it-works">How it works</a><a href="signup.html">Join as a maker</a><a href="contact.html">Contact</a></div><div><b>Stay in the know</b><p>Good things are in the making.</p><a class="footer-cta" href="signup.html">Join the community ↗</a></div></div><div class="footer-bottom"><span>© 2026 MANUFA. All rights reserved.</span><span>Made for the makers.</span></div></footer>
+  <script src="js/site.js"></script><script src="js/api.js"></script><script src="js/main.js"></script><script src="js/nav-active.js"></script>
 </body>
 </html>

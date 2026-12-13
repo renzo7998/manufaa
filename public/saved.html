@@ -18,6 +18,7 @@
     >
 
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/redesign.css">
 </head>
 
 
@@ -76,50 +77,46 @@
 
         <!-- HEADER -->
 
-        <section class="page-header">
-
+        <section class="saved-hero">
             <div>
-
-                <p class="small-heading">
-                    BRAND WORKSPACE
-                </p>
-
-                <h1>
-                    Saved Manufacturers
-                </h1>
-
-                <p>
-                    Keep track of manufacturers you want
-                    to work with later.
-                </p>
-
+                <p class="small-heading">YOUR SHORTLIST</p>
+                <h1>Saved <span>Manufacturers</span></h1>
+                <p>Keep your preferred manufacturing partners close at hand.</p>
             </div>
-
-
-            <a
-                href="marketplace.html"
-                class="find-button"
-            >
-                Find Manufacturers
-            </a>
-
+            <div class="saved-total-card">
+                <span aria-hidden="true">♡</span>
+                <div><strong id="saved-count">—</strong><small>Saved manufacturers</small></div>
+            </div>
         </section>
 
 
 
         <!-- SAVED MANUFACTURERS -->
 
-        <section>
-
-            <div
-                id="saved-list"
-                class="saved-list"
-            >
-
-                <!-- JavaScript will add saved manufacturers here -->
-
+        <section class="saved-workspace">
+            <div class="saved-main">
+                <div class="saved-toolbar">
+                    <label class="saved-search"><span aria-hidden="true">⌕</span><input id="saved-search" type="search" placeholder="Search saved manufacturers..." autocomplete="off"></label>
+                    <label class="saved-select"><span class="sr-only">Filter by location</span><select id="saved-location-filter"><option value="all">All locations</option></select></label>
+                    <label class="saved-select"><span class="sr-only">Filter by category</span><select id="saved-category-filter"><option value="all">All categories</option></select></label>
+                </div>
+                <div id="saved-list" class="saved-list"><!-- JavaScript will add saved manufacturers here --></div>
             </div>
 
+            <aside class="saved-sidebar">
+                <section class="saved-side-panel">
+                    <h2>Quick Actions</h2>
+                    <a class="saved-action primary" href="marketplace.html">Find New Manufacturers <span>→</span></a>
+                    <a class="saved-action" href="marketplace.html">Browse Marketplace <span>→</span></a>
+                    <a class="saved-action" href="requests.html">Manage Requests <span>→</span></a>
+                </section>
+                <section class="saved-side-panel saved-benefits">
+                    <h2>Why save manufacturers?</h2>
+                    <p><span>✓</span> Return to suppliers you trust</p>
+                    <p><span>✓</span> Compare sourcing details</p>
+                    <p><span>✓</span> Start a conversation when ready</p>
+                </section>
+            </aside>
         </section>
 
 
@@ -143,6 +140,7 @@
     <script src="js/api.js"></script>
     <script src="js/saved.js"></script>
 
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

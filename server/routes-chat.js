@@ -1,6 +1,6 @@
 const express = require("express");
 const db = require("./db");
-const { requireAuth, requireRole } = require("./auth");
+const { requireAuth } = require("./auth");
 const { notifyUser } = require("./realtime");
 const { saveImage } = require("./uploads");
 
@@ -66,24 +66,40 @@ router.get("/", async (req, res) => {
   const rows = isBrand
     ? await db.prepare(
         `SELECT c.id, c.manufacturer_id, mp.name AS other_name,
-                mp.profile_image AS other_image, NULL AS brand_id, ${common}
+                mp.profile_image AS other_image, (vs.status='approved') AS other_verified, NULL AS brand_id, ${common}
          FROM conversations c
          JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
+         LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id
          WHERE c.brand_user_id = ? AND ${HAS_MESSAGES}
          ORDER BY last_at DESC, c.id DESC`
       ).all(userId, userId)
     : await db.prepare(
         `SELECT c.id, c.manufacturer_id,
-                COALESCE(bp.data::jsonb ->> 'brandName', u.name) AS other_name,
-                COALESCE(bp.data::jsonb ->> 'profileImage', bp.data::jsonb ->> 'logo', bp.data::jsonb ->> 'brandLogo', '') AS other_image,
-                bp.id AS brand_id, ${common}
+                CASE WHEN other_user.account_type = 'manufacturer' THEN sender_mp.name ELSE COALESCE(bp.data::jsonb ->> 'brandName', other_user.name) END AS other_name,
+                CASE WHEN other_user.account_type = 'manufacturer' THEN COALESCE(sender_mp.profile_image, '') ELSE COALESCE(bp.data::jsonb ->> 'profileImage', bp.data::jsonb ->> 'logo', bp.data::jsonb ->> 'brandLogo', '') END AS other_image,
+                CASE WHEN other_user.account_type = 'manufacturer' THEN (sender_vs.status='approved') ELSE false END AS other_verified,
+                bp.id AS brand_id, other_user.account_type AS other_type,
+                CASE WHEN other_user.account_type = 'manufacturer' THEN 'manufacturer.html?id=' || sender_mp.id ELSE 'brand-public.html?id=' || COALESCE(bp.id, other_user.id) END AS other_profile_url,
+                ${common}
          FROM conversations c
          JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
-         JOIN users u ON u.id = c.brand_user_id
+         JOIN users other_user ON other_user.id = c.brand_user_id
          LEFT JOIN brand_profiles bp ON bp.user_id = c.brand_user_id
-         WHERE mp.user_id = ? AND ${HAS_MESSAGES}
-         ORDER BY last_at DESC, c.id DESC`
-      ).all(userId, userId);
+         LEFT JOIN manufacturer_profiles sender_mp ON sender_mp.user_id = other_user.id
+         LEFT JOIN verification_submissions sender_vs ON sender_vs.manufacturer_id = sender_mp.id
+         WHERE mp.user_id = ? AND other_user.id != ? AND ${HAS_MESSAGES}
+         UNION ALL
+         SELECT c.id, c.manufacturer_id, target_mp.name AS other_name,
+                COALESCE(target_mp.profile_image, '') AS other_image,
+                (target_vs.status='approved') AS other_verified, NULL AS brand_id,
+                'manufacturer' AS other_type, 'manufacturer.html?id=' || target_mp.id AS other_profile_url,
+                ${common}
+         FROM conversations c
+         JOIN manufacturer_profiles target_mp ON target_mp.id = c.manufacturer_id
+         LEFT JOIN verification_submissions target_vs ON target_vs.manufacturer_id = target_mp.id
+         WHERE c.brand_user_id = ? AND target_mp.user_id != ? AND ${HAS_MESSAGES}
+         ORDER BY last_at DESC, id DESC`
+      ).all(userId, userId, userId, userId, userId, userId);
 
   res.json({
     conversations: rows.map((r) => ({
@@ -92,6 +108,9 @@ router.get("/", async (req, res) => {
       brandId: r.brand_id || null,
       name: r.other_name,
       image: r.other_image || "",
+      verified: !!r.other_verified,
+      otherType: r.other_type || (isBrand ? "manufacturer" : "brand"),
+      profileUrl: r.other_profile_url || null,
       lastMessage: r.last_text,
       lastAt: r.last_at,
       unread: r.unread,
@@ -99,11 +118,13 @@ router.get("/", async (req, res) => {
   });
 });
 
-/* ---------- brand opens "Contact Manufacturer" ---------- */
-router.get("/with/:manufacturerId", requireRole("brand"), async (req, res) => {
-  const manufacturer = await db.prepare("SELECT id, name, city, country, profile_image FROM manufacturer_profiles WHERE id = ?")
+/* ---------- brands and manufacturers can open a manufacturer conversation ---------- */
+router.get("/with/:manufacturerId", async (req, res) => {
+  if (!["brand", "manufacturer"].includes(req.user.accountType)) return res.status(403).json({ error: "Not allowed for this account type." });
+  const manufacturer = await db.prepare("SELECT mp.id, mp.user_id, mp.name, mp.city, mp.country, mp.profile_image, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?")
     .get(Number(req.params.manufacturerId));
   if (!manufacturer) return res.status(404).json({ error: "Manufacturer not found." });
+  if (req.user.accountType === "manufacturer" && Number(manufacturer.user_id) === Number(req.user.id)) return res.status(400).json({ error: "You can’t start a conversation with your own profile." });
 
   const existing = await db.prepare("SELECT id FROM conversations WHERE brand_user_id = ? AND manufacturer_id = ?")
     .get(req.user.id, manufacturer.id);
@@ -115,19 +136,22 @@ router.get("/with/:manufacturerId", requireRole("brand"), async (req, res) => {
       name: manufacturer.name,
       location: `${manufacturer.city}, ${manufacturer.country}`,
       image: manufacturer.profile_image || "",
+      verified: !!manufacturer.verified,
     },
   });
 });
 
-/* ---------- brand sends the very first message ---------- */
-router.post("/start", requireRole("brand"), async (req, res) => {
+/* ---------- a brand or manufacturer sends the first message ---------- */
+router.post("/start", async (req, res) => {
+  if (!["brand", "manufacturer"].includes(req.user.accountType)) return res.status(403).json({ error: "Not allowed for this account type." });
   const text = cleanText(req.body.text);
   const manufacturerId = Number(req.body.manufacturerId);
   if (!text) return res.status(400).json({ error: "Please write a message." });
 
-  const manufacturer = await db.prepare("SELECT id FROM manufacturer_profiles WHERE id = ?")
+  const manufacturer = await db.prepare("SELECT id, user_id FROM manufacturer_profiles WHERE id = ?")
     .get(manufacturerId);
   if (!manufacturer) return res.status(404).json({ error: "Manufacturer not found." });
+  if (req.user.accountType === "manufacturer" && Number(manufacturer.user_id) === Number(req.user.id)) return res.status(400).json({ error: "You can’t start a conversation with your own profile." });
 
   let conversation = await db.prepare("SELECT id FROM conversations WHERE brand_user_id = ? AND manufacturer_id = ?")
     .get(req.user.id, manufacturerId);
@@ -200,14 +224,14 @@ dashboard.get("/", requireAuth, async (req, res) => {
   const conversations = await db.prepare(
     `SELECT COUNT(*) AS n FROM conversations c
      JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
-     WHERE mp.user_id = ? AND ${HAS_MESSAGES}`
-  ).get(userId).n;
+     WHERE (mp.user_id = ? OR c.brand_user_id = ?) AND ${HAS_MESSAGES}`
+  ).get(userId, userId).n;
   const unread = await db.prepare(
     `SELECT COUNT(*) AS n FROM messages m
      JOIN conversations c ON c.id = m.conversation_id
      JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
-     WHERE mp.user_id = ? AND m.sender_id != ? AND m.read_at IS NULL`
-  ).get(userId, userId).n;
+     WHERE (mp.user_id = ? OR c.brand_user_id = ?) AND m.sender_id != ? AND m.read_at IS NULL`
+  ).get(userId, userId, userId).n;
   const products = await db.prepare(
     `SELECT COUNT(*) AS n FROM products p
      JOIN manufacturer_profiles mp ON mp.id = p.manufacturer_id

@@ -18,6 +18,7 @@
     >
 
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/redesign.css">
 </head>
 
 
@@ -29,181 +30,83 @@
     ========================== -->
 
   <header class="manufacturer-header">
+    <span>MANUFA <b>/</b> Manufacturer profile</span>
+  </header>
 
-    <div class="manufacturer-logo">
-        <a href="index.html">MANUFA</a>
+<main class="profile-container public-manufacturer-profile">
+  <section class="profile-hero" id="overview">
+    <div class="profile-image"><img id="manufacturer-profile-image" src="" alt="Manufacturer profile picture"></div>
+    <div class="profile-main-info">
+      <div class="profile-name"><h1 id="manufacturer-name">Manufacturer Name</h1><span id="verified-badge" class="verified-badge" hidden>✓ MANUFA VERIFIED</span><button id="verification-action" class="verification-action" type="button" hidden>Get Verified</button></div>
+      <p id="manufacturer-location" class="profile-location">Location</p>
+      <div class="profile-rating"><span class="profile-stars" aria-hidden="true">★★★★★</span><span id="manufacturer-rating">0</span><span id="review-count-label">Customer rating</span></div>
+      <p id="manufacturer-description" class="profile-description">Manufacturer description</p>
+      <div class="profile-hero-facts"><span>Minimum order <strong id="manufacturer-moq">Not specified</strong></span><span>Experience <strong id="manufacturer-years">Not specified</strong></span><span>Response rate <strong id="manufacturer-response">New</strong></span></div>
+      <div class="profile-hero-actions"><button id="contact-button" class="contact-button" type="button">Message Manufacturer</button></div>
+    </div>
+  </section>
+
+  <nav class="profile-tabs" aria-label="Manufacturer profile sections">
+    <a class="active" href="#overview">Overview</a><a href="#products">Products</a><a href="#capabilities">Capabilities</a><a href="#reviews">Reviews</a>
+  </nav>
+
+  <div class="profile-content-layout">
+    <div class="profile-content-main">
+      <section class="profile-section profile-about-section">
+        <h2>About <span id="about-manufacturer-name">the manufacturer</span></h2>
+        <p id="manufacturer-about">Manufacturer information</p>
+      </section>
+      <section class="profile-section profile-products-section" id="products">
+        <div class="section-title"><h2>Product Portfolio</h2><span id="product-count">0 products</span></div>
+        <div id="product-grid" class="product-grid"></div>
+      </section>
+      <section class="profile-section profile-capabilities-section" id="capabilities">
+        <h2>Manufacturing Capabilities</h2><div id="specialty-list" class="specialty-list"></div>
+      </section>
+      <section class="profile-section profile-reviews-section" id="reviews">
+        <div class="section-title"><h2>Customer Reviews</h2><span id="review-count">Loading reviews…</span></div>
+        <div id="manufacturer-reviews" class="manufacturer-reviews" aria-live="polite"></div>
+      </section>
     </div>
 
+    <aside class="profile-sidebar">
+      <section class="profile-side-card contact-facts-card">
+        <h2>Contact &amp; Quick Facts</h2>
+        <dl>
+          <div><dt>Location</dt><dd id="manufacturer-fact-location">Not specified</dd></div>
+          <div><dt>Categories</dt><dd id="manufacturer-fact-categories">Not specified</dd></div>
+          <div><dt>Minimum order</dt><dd id="manufacturer-fact-moq">Not specified</dd></div>
+          <div><dt>Starting price</dt><dd id="manufacturer-price">Contact for price</dd></div>
+          <div><dt>Years in business</dt><dd id="manufacturer-fact-years">Not specified</dd></div>
+          <div><dt>Response rate</dt><dd id="manufacturer-fact-response">New</dd></div>
+        </dl>
+        <div id="manufacturer-social-links" class="manufacturer-social-links" hidden aria-label="Manufacturer social profiles"></div>
+        <button class="contact-button side-contact-button" type="button" id="contact-sidebar-button">Message Manufacturer</button>
+      </section>
+      <section class="profile-side-card verification-details-card">
+        <h2>Verification Details</h2>
+        <p id="verification-summary">MANUFA verification status is shown on this profile.</p>
+        <span class="verification-status-label" id="verification-status-label">Verification status</span>
+      </section>
+    </aside>
+  </div>
 
-    <nav>
-
-        <a href="marketplace.html">
-            Manufacturers
-        </a>
-
-        <a href="#">
-            Categories
-        </a>
-
-        <a href="#">
-            How It Works
-        </a>
-
-    </nav>
-
-
-    <div class="header-actions">
-
-        <a
-            href="manufacturer-profile.html"
-            class="profile-btn"
-        >
-            Profile
-        </a>
-
-    </div>
-
-</header>
-
-<main class="profile-container">
-
-        <!-- =========================
-             PROFILE HERO
-        ========================== -->
-<section class="profile-hero">
-
-  <div class="profile-image">
-
-    <img
-        id="manufacturer-profile-image"
-        src=""
-        alt="Manufacturer profile picture"
-    >
-
+<div id="verification-modal" class="verification-modal" hidden role="dialog" aria-modal="true" aria-labelledby="verification-title">
+  <div class="verification-dialog">
+    <button type="button" id="verification-close" class="verification-close" aria-label="Close">×</button>
+    <p class="eyebrow">MANUFA TRUST</p><h2 id="verification-title">Apply for manufacturer verification</h2>
+    <p class="verification-intro">Share your business registration details and supporting evidence for review.</p>
+    <div id="verification-feedback" class="verification-feedback" role="status"></div>
+    <form id="verification-form">
+      <label for="verification-cac">CAC / business registration number</label><input id="verification-cac" name="businessRegistration" required maxlength="120" placeholder="e.g. RC1234567">
+      <label for="verification-evidence">Evidence links (one per line)</label><textarea id="verification-evidence" name="evidence" rows="4" placeholder="CAC document, website, workshop photos…"></textarea>
+      <label for="verification-notes">Additional business information</label><textarea id="verification-notes" name="notes" rows="4" required maxlength="1500" placeholder="Tell us about your business, facilities and production capabilities."></textarea>
+      <button class="verification-submit" type="submit">Submit application</button>
+    </form>
+  </div>
 </div>
 
-    <div class="profile-main-info">
-
-        <div class="profile-name">
-            <h1 id="manufacturer-name">Manufacturer Name</h1>
-            <span id="verified-badge" class="verified-badge">
-                VERIFIED
-            </span>
-        </div>
-
-        <p id="manufacturer-location" class="profile-location">
-            📍 Location
-        </p>
-
-        <div class="profile-rating">
-            ⭐ <span id="manufacturer-rating">0</span>
-            <span>Manufacturer rating</span>
-        </div>
-
-        <p id="manufacturer-description" class="profile-description">
-            Manufacturer description
-        </p>
-
-        <button id="contact-button" class="contact-button">
-            Contact Manufacturer
-        </button>
-
-    </div>
-
-</section>
-
-
-
-        <!-- =========================
-             STATS
-        ========================== -->
-
-        <section class="profile-stats">
-
-    <div class="profile-stat">
-        <span>Minimum Order</span>
-        <strong id="manufacturer-moq">0 pieces</strong>
-    </div>
-
-    <div class="profile-stat">
-        <span>Starting Price</span>
-        <strong id="manufacturer-price">₦0</strong>
-    </div>
-
-    <div class="profile-stat">
-        <span>Response Rate</span>
-        <strong id="manufacturer-response">0%</strong>
-    </div>
-
-    <div class="profile-stat">
-        <span>Experience</span>
-        <strong id="manufacturer-years">0 years</strong>
-    </div>
-
-</section>
-
-
-        <!-- =========================
-             ABOUT
-        ========================== -->
-
-        <section class="profile-section">
-
-            <h2>
-                About Manufacturer
-            </h2>
-
-         <p id="manufacturer-about">
-           Manufacturer information
-          </p>
-        </section>
-
-
-
-        <!-- =========================
-             SPECIALTIES
-        ========================== -->
-
-      <section class="profile-section">
-
-       <h2>Manufacturing Specialties</h2>
-
-         <div id="specialty-list" class="specialty-list">
-       </div>
-
-      </section>
-
-
-
-        <!-- =========================
-              PRODUCTS
-        ========================== -->
-
-       <section class="profile-section">
-
-        <div class="section-title">
-
-        <h2>
-            Products
-        </h2>
-
-        <span id="product-count">
-            0 products
-        </span>
-
-       </div>
-
-
-       <div
-        id="product-grid"
-        class="product-grid"
-       >
-         </div>
-
-     </section>
-
-
-    </main>
+</main>
 
 
 
@@ -222,6 +125,7 @@
     <script src="js/site.js"></script>
     <script src="js/api.js"></script>
     <script src="js/manufacturer.js"></script>
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

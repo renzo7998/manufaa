@@ -59,6 +59,13 @@ api("/dashboard")
         /* leave the zeros */
     });
 
+const quoteCount = document.querySelector("#quote-count");
+if (quoteCount) {
+    api("/quotes")
+        .then(function (data) { quoteCount.textContent = (data.quotes || []).length; })
+        .catch(function () { quoteCount.textContent = "—"; });
+}
+
 
 /* =========================
    RECENT CONVERSATIONS

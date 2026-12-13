@@ -1,10 +1,15 @@
 const express = require("express");
 const db = require("./db");
-const { requireAuth, requireRole } = require("./auth");
+const { requireAuth } = require("./auth");
 const { manufacturerToApi } = require("./routes-profiles");
 
 const router = express.Router();
-router.use(requireAuth, requireRole("brand"));
+router.use(requireAuth, (req, res, next) => {
+  if (!["brand", "manufacturer"].includes(req.user.accountType)) {
+    return res.status(403).json({ error: "Not allowed for this account type." });
+  }
+  next();
+});
 
 // Full list for the Saved page
 router.get("/", async (req, res) => {

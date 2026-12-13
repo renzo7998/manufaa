@@ -363,6 +363,18 @@ if (product) {
 
     manufacturerName.textContent =
         product.manufacturerName;
+    const makerInline = document.querySelector("#product-maker-inline");
+    const makerVerifiedInline = document.querySelector("#product-maker-verified");
+    const locationInline = document.querySelector("#product-location-inline");
+    const breadcrumbCategory = document.querySelector("#breadcrumb-category");
+    const breadcrumbName = document.querySelector("#breadcrumb-name");
+    if (makerInline) makerInline.textContent = product.manufacturerName;
+    if (makerVerifiedInline) makerVerifiedInline.hidden = !product.manufacturer.verified;
+    if (locationInline) locationInline.textContent = product.manufacturer.location || "Location not available";
+    if (breadcrumbCategory) breadcrumbCategory.textContent = product.category || "Products";
+    if (breadcrumbName) breadcrumbName.textContent = product.name;
+    const manufacturerVerified = document.querySelector("#manufacturer-verified");
+    if (manufacturerVerified) manufacturerVerified.hidden = !product.manufacturer.verified;
 
 
     fullDescription.textContent =
@@ -393,7 +405,7 @@ if (product) {
             messageButton.textContent = "Log in to message this manufacturer";
             messageButton.href = "login.html";
 
-        } else if (viewer.accountType === "brand") {
+        } else if (viewer.accountType === "brand" || (viewer.accountType === "manufacturer" && Number(product.manufacturer.userId) !== Number(viewer.id))) {
 
             messageButton.href =
                 "messages.html?with=" + product.manufacturer.id +
@@ -401,7 +413,7 @@ if (product) {
 
         } else {
 
-            // Manufacturers viewing a product page don't message anyone
+            // Manufacturers cannot start a conversation with themselves.
             messageButton.style.display = "none";
 
         }

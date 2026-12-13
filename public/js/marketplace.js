@@ -78,14 +78,14 @@ if (headerActions) {
 
 let manufacturers = [];
 
-// Brands can save manufacturers; this remembers which ones
+// Authenticated brands and manufacturers can save manufacturers.
 const marketViewer = JSON.parse(localStorage.getItem("manufaCurrentUser"));
-const viewerIsBrand = !!marketViewer && marketViewer.accountType === "brand" && !!getToken();
+const viewerCanSave = !!marketViewer && ["brand", "manufacturer"].includes(marketViewer.accountType) && !!getToken();
 const savedIds = new Set();
 
 function saveButtonHtml(manufacturer) {
 
-    if (!viewerIsBrand) {
+    if (!viewerCanSave) {
         return "";
     }
 
@@ -119,6 +119,18 @@ function applyUrlFilters() {
             }
         });
     }
+    syncCategoryChips();
+}
+
+function syncCategoryChips() {
+    const selected = Array.from(categoryFilters).filter(function (filter) { return filter.checked; });
+    categoryChips.forEach(function (chip) {
+        const active = selected.length === 1
+            ? chip.dataset.category === selected[0].value
+            : selected.length === 0 && chip.dataset.category === "";
+        chip.classList.toggle("active", active);
+        chip.setAttribute("aria-pressed", String(active));
+    });
 }
 
 async function loadManufacturers() {
@@ -141,7 +153,7 @@ async function loadManufacturers() {
                     moq: profile.moq || 0,
                     price: profile.price || 0,
                     rating: profile.rating || 0,
-                    verified: profile.verified || false,
+                    verified: profile.verified === true,
                     responseRate: profile.responseRate || 0,
                     years: profile.years || 0,
                     profileImage: profile.profileImage || ""
@@ -149,7 +161,7 @@ async function loadManufacturers() {
 
             });
 
-        if (viewerIsBrand) {
+        if (viewerCanSave) {
 
             try {
                 const savedData = await api("/saved/ids");
@@ -188,8 +200,11 @@ const resultsCount =
 const searchInput =
     document.querySelector("#manufacturer-search");
 
-const searchButton =
-    document.querySelector("#search-btn");
+const searchForm =
+    document.querySelector("#marketplace-search-form");
+
+const categoryChips =
+    document.querySelectorAll(".market-category-chip");
 
 const categoryFilters =
     document.querySelectorAll(
@@ -207,6 +222,9 @@ const verifiedFilter =
 
 const resetFilters =
     document.querySelector("#reset-filters");
+
+const sortManufacturersBy =
+    document.querySelector("#sort-manufacturers");
 
 
 // ===============================
@@ -264,7 +282,7 @@ function displayManufacturers(list) {
 
                     ${
                         manufacturer.verified
-                        ? `<span class="verified-badge">VERIFIED</span>`
+                        ? `<span class="verified-badge">✓ Verified</span>`
                         : ""
                     }
 
@@ -443,38 +461,42 @@ function filterManufacturers() {
         });
 
 
-    displayManufacturers(filteredManufacturers);
+    const sortedManufacturers = filteredManufacturers.slice();
+    switch (sortManufacturersBy.value) {
+        case "price-low": sortedManufacturers.sort(function (a, b) { return a.price - b.price; }); break;
+        case "moq-low": sortedManufacturers.sort(function (a, b) { return a.moq - b.moq; }); break;
+        case "rating-high": sortedManufacturers.sort(function (a, b) { return b.rating - a.rating; }); break;
+    }
+    displayManufacturers(sortedManufacturers);
 }
 
 
 // ===============================
-// SEARCH BUTTON
+// SEARCH FORM
 // ===============================
 
-searchButton.addEventListener("click", function() {
-
+searchForm.addEventListener("submit", function(event) {
+    event.preventDefault();
     filterManufacturers();
-
-});
-
-searchInput.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-
-        filterManufacturers();
-
-    }
-
 });
 
 categoryFilters.forEach(function(filter) {
 
     filter.addEventListener("change", function() {
-
+        syncCategoryChips();
         filterManufacturers();
-
     });
 
+});
+
+categoryChips.forEach(function(chip) {
+    chip.addEventListener("click", function() {
+        categoryFilters.forEach(function(filter) {
+            filter.checked = chip.dataset.category !== "" && filter.value === chip.dataset.category;
+        });
+        syncCategoryChips();
+        filterManufacturers();
+    });
 });
 
 
@@ -498,6 +520,8 @@ verifiedFilter.addEventListener("change", function() {
 
 });
 
+sortManufacturersBy.addEventListener("change", filterManufacturers);
+
 resetFilters.addEventListener("click", function() {
 
     searchInput.value = "";
@@ -507,6 +531,8 @@ resetFilters.addEventListener("click", function() {
         filter.checked = false;
 
     });
+
+    syncCategoryChips();
 
     locationFilter.value = "all";
 

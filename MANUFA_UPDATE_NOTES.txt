@@ -38,3 +38,27 @@ Validation performed
 - JavaScript syntax checks passed for js/site.js, js/chat.js, js/marketplace.js and server/routes-chat.js.
 - Confirmed the updated frontend files match their public/ copies.
 - This was a source-level validation only. A live browser test and authenticated test against your Neon/Render environment were not performed.
+
+
+Additional fixes in this package
+--------------------------------
+- Restored explicit Edit Profile labels/links in the brand and manufacturer dashboards (the existing profile pages and API update routes are reused).
+- Corrected the mobile drawer toggle so it is hidden while the drawer is open; it remains available when closed.
+- Removed borders, padding, backgrounds and shadows from chat attachment images. Existing click-to-enlarge viewer remains in place.
+- Added browser-side HEIC/HEIF-to-JPEG conversion using heic2any loaded on demand from jsDelivr. Chat, product and manufacturer profile uploads accept iPhone photo extensions; converted files are still subject to the existing 2MB limit.
+- Mirrored changed frontend files into public/.
+
+Important: HEIC conversion requires the browser to be online so the heic2any library can load from jsDelivr. The existing brand profile form does not include a brand-logo/profile-image field or database image field in this source, so this update restores brand profile editing but does not add a new brand image storage feature. Manufacturer profile image editing remains supported.
+
+Validation: source-level checks only; no authenticated test against your Render/Neon production environment was performed.
+
+
+Follow-up corrections based on the mobile screenshots
+------------------------------------------------------
+- Mobile navigation now uses one single left-side sliding drawer containing every role navigation link, Edit Profile, and Log out. The account actions are part of the drawer flow; Log out is pushed to the bottom.
+- The hamburger control is fully hidden while the drawer is open and returns when the drawer closes; the drawer close (×) control remains available.
+- Chat messages containing images now receive an explicit has-image class. The message wrapper and image have no white background, border, outline, padding, or shadow; text accompanying an image retains its own subtle text bubble.
+- Product file picker explicitly accepts .heic and .heif extensions. Existing shared conversion code converts HEIC/HEIF to JPEG before chat, product, and manufacturer-profile uploads.
+- Updated frontend assets are mirrored into public/.
+
+Validation: Node syntax checks passed for the changed JavaScript files, and mirrored frontend assets were compared byte-for-byte. HEIC conversion still loads heic2any from jsDelivr at runtime, so an internet connection is required. Production login, Cloudinary uploads, and live mobile browser behavior were not exercised from this environment.

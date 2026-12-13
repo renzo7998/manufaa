@@ -26,6 +26,7 @@ const countryInput = document.querySelector("#country");
 const cityInput = document.querySelector("#city");
 const websiteInput = document.querySelector("#website");
 const instagramInput = document.querySelector("#instagram");
+const tiktokInput = document.querySelector("#tiktok");
 
 
 /* =========================
@@ -50,6 +51,7 @@ async function loadProfile() {
         cityInput.value = saved.city || "";
         websiteInput.value = saved.website || "";
         instagramInput.value = saved.instagram || "";
+        tiktokInput.value = saved.tiktok || "";
 
     } catch (error) {
 
@@ -77,7 +79,8 @@ profileForm.addEventListener("submit", async function (event) {
         country: countryInput.value,
         city: cityInput.value.trim(),
         website: websiteInput.value.trim(),
-        instagram: instagramInput.value.trim()
+        instagram: instagramInput.value.trim(),
+        tiktok: tiktokInput.value.trim()
     };
 
     if (
@@ -105,7 +108,7 @@ profileForm.addEventListener("submit", async function (event) {
 
         flash("Brand profile saved successfully.");
 
-        window.location.href = "brand-dashboard.html";
+        window.location.href = "index.html";
 
     } catch (error) {
 

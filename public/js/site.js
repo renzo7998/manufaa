@@ -90,15 +90,16 @@
 
     var user = getUser();
     var file = location.pathname.split("/").pop() || "index.html";
-    var token = localStorage.getItem(TOKEN_KEY);
-    // The landing page is always the public welcome page, with Login / Join.
-    // A saved session is still available for protected pages until the user logs out.
-    var role = file === "index.html" ? null : (user && token ? user.accountType : null);
+    var token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+    // The existing homepage is shared by guests, brands and manufacturers.
+    var role = user && token && ["brand", "manufacturer"].includes(user.accountType)
+        ? user.accountType
+        : null;
 
     var publicPages = ["index.html", "login.html", "signup.html"];
-    var brandOnlyPages = ["brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html"];
-    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html"];
-    var protectedPages = ["marketplace.html", "manufacturer.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
+    var brandOnlyPages = ["brand-dashboard.html", "brand-profile.html"];
+    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html"];
+    var protectedPages = ["marketplace.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
 
     // Block direct navigation to app pages unless a session exists.
     // Role checks keep brands and manufacturers in their own workspaces.
@@ -106,32 +107,32 @@
         if (protectedPages.includes(file) && !token) {
             location.replace("login.html?next=" + encodeURIComponent(file + location.search));
         } else if (brandOnlyPages.includes(file) && user && user.accountType !== "brand") {
-            location.replace("manufacturer-dashboard.html");
+            location.replace("index.html");
         } else if (manufacturerOnlyPages.includes(file) && user && user.accountType !== "manufacturer") {
-            location.replace("brand-dashboard.html");
-        } else if (file === "marketplace.html" && user && user.accountType === "manufacturer") {
-            location.replace("manufacturer-dashboard.html");
+            location.replace("index.html");
+        } else if (file === "messages.html" && user && !["brand", "manufacturer"].includes(user.accountType)) {
+            location.replace("login.html");
         }
     }
 
     var NAV = {
         brand: {
-            home: "brand-dashboard.html",
+            home: "index.html",
             links: [
-                { label: "Dashboard", href: "brand-dashboard.html", match: ["brand-dashboard.html"] },
+                { label: "Home", href: "index.html", match: ["index.html", ""] },
                 { label: "Find Manufacturers", href: "marketplace.html", match: ["marketplace.html", "manufacturer.html", "product.html"] },
                 { label: "Messages", href: "messages.html", match: ["messages.html"], badge: true },
                 { label: "Saved", href: "saved.html", match: ["saved.html"] }
             ],
-            actions: [{ label: "My Profile", href: "brand-profile.html" }]
+            actions: [{ label: "Edit Profile", href: "brand-profile.html" }]
         },
         manufacturer: {
-            home: "manufacturer-dashboard.html",
+            home: "index.html",
             links: [
-                { label: "Dashboard", href: "manufacturer-dashboard.html", match: ["manufacturer-dashboard.html"] },
+                { label: "Home", href: "index.html", match: ["index.html", ""] },
                 { label: "My Products", href: "manufacturer-products.html", match: ["manufacturer-products.html"] },
-                { label: "Messages", href: "manufacturer-messages.html", match: ["manufacturer-messages.html"], badge: true },
-                { label: "Public Page", href: "manufacturer.html", match: ["manufacturer.html", "product.html"] }
+                { label: "Messages", href: "messages.html", match: ["messages.html", "manufacturer-messages.html"], badge: true },
+                { label: "Saved", href: "saved.html", match: ["saved.html"] }
             ],
             actions: [{ label: "Edit Profile", href: "manufacturer-profile.html" }]
         },
@@ -176,6 +177,7 @@
             event.stopPropagation();
             var open = header.classList.toggle("open");
             toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Menu open" : "Open menu");
         });
 
         // On mobile, tapping outside the menu or scrolling closes it.
@@ -201,8 +203,21 @@
         overlay.addEventListener("click", closeMenu);
         header._manufaOverlay = overlay;
 
-        var nav = element("div", "site-nav");
-        nav.setAttribute("role", "navigation");
+        var nav = element("nav", "site-nav");
+        nav.setAttribute("aria-label", "Main navigation");
+
+        var drawerHead = element("div", "site-nav-head");
+        drawerHead.appendChild(element("strong", "site-nav-title", "MANUFA"));
+        var closeButton = element("button", "site-nav-close", "×");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Close menu");
+        closeButton.addEventListener("click", closeMenu);
+        drawerHead.appendChild(closeButton);
+        nav.appendChild(drawerHead);
+
+        if (role && user && user.name) {
+            nav.appendChild(element("span", "site-greeting", "Welcome back, " + user.name));
+        }
 
         config.links.forEach(function (item) {
 
@@ -224,7 +239,9 @@
             nav.appendChild(link);
         });
 
-        header.appendChild(nav);
+        var mobileProfile = element("a", "home-nav-profile", "Profile");
+        mobileProfile.href = config.actions[0].href;
+        nav.appendChild(mobileProfile);
 
         var actions = element("div", "site-actions");
 
@@ -233,14 +250,20 @@
             config.actions.forEach(function (item) {
                 var link = element("a", "site-btn", item.label);
                 link.href = item.href;
+                link.addEventListener("click", closeMenu);
                 actions.appendChild(link);
             });
 
             var logout = element("button", "site-btn", "Log out");
             logout.type = "button";
             logout.addEventListener("click", function () {
-                localStorage.removeItem(TOKEN_KEY);
-                localStorage.removeItem(USER_KEY);
+                if (typeof clearSession === "function") {
+                    clearSession();
+                } else {
+                    localStorage.removeItem(TOKEN_KEY);
+                    sessionStorage.removeItem(TOKEN_KEY);
+                    localStorage.removeItem(USER_KEY);
+                }
                 flash("You have been logged out.", "success");
                 window.location.href = "index.html";
             });
@@ -256,7 +279,8 @@
             actions.appendChild(join);
         }
 
-        header.appendChild(actions);
+        nav.appendChild(actions);
+        header.appendChild(nav);
 
         return header;
     }
@@ -265,6 +289,13 @@
 
         // Login and signup pages keep their own simple layout
         if (file === "login.html" || file === "signup.html") return;
+
+        // Keep the original homepage header and content, updating only its navigation
+        // and account actions for authenticated visitors.
+        if (file === "index.html" || file === "") {
+            installHomeNavigation();
+            return;
+        }
 
         var header = buildHeader();
         var old = document.querySelector(
@@ -279,6 +310,114 @@
         if (header._manufaOverlay) document.body.appendChild(header._manufaOverlay);
     }
 
+    function installHomeNavigation() {
+        var nav = document.getElementById("home-navigation");
+        var actions = document.getElementById("header-actions");
+        if (!nav || !actions) return;
+
+        var config = NAV[role] || NAV.guest;
+
+        // Match the shared mobile drawer: brand header, navigation, and account
+        // actions anchored at the bottom. Desktop continues to use header actions.
+        var drawerHead = element("div", "home-drawer-head");
+        var drawerLogo = document.querySelector(".home-page .navbar .logo");
+        if (drawerLogo) {
+            var logoCopy = drawerLogo.cloneNode(true);
+            logoCopy.classList.add("home-drawer-logo");
+            drawerHead.appendChild(logoCopy);
+        }
+        var close = element("button", "home-drawer-close", "×");
+        close.type = "button";
+        close.setAttribute("aria-label", "Close navigation");
+        drawerHead.appendChild(close);
+        nav.appendChild(drawerHead);
+
+        var drawerActions = element("div", "home-drawer-actions");
+        if (role) {
+            var drawerProfile = element("a", "home-drawer-account", "Profile");
+            drawerProfile.href = config.actions[0].href;
+            drawerActions.appendChild(drawerProfile);
+
+            var drawerLogout = element("button", "home-drawer-account", "Log out");
+            drawerLogout.type = "button";
+            drawerLogout.addEventListener("click", function () {
+                clearSession();
+                flash("You have been logged out.", "success");
+                window.location.href = "index.html";
+            });
+            drawerActions.appendChild(drawerLogout);
+        } else {
+            var drawerLogin = element("a", "home-drawer-account", "Sign in");
+            drawerLogin.href = "login.html";
+            var drawerJoin = element("a", "home-drawer-account home-drawer-primary", "Get started");
+            drawerJoin.href = "signup.html";
+            drawerActions.append(drawerLogin, drawerJoin);
+        }
+        nav.appendChild(drawerActions);
+
+        var greeting = document.getElementById("home-greeting");
+        if (role && !greeting) {
+            greeting = element("span", "home-greeting", "Welcome back, " + (user.name || ""));
+            greeting.id = "home-greeting";
+            drawerHead.insertAdjacentElement("afterend", greeting);
+        }
+
+        // Rebuild links between the persistent drawer header and account footer.
+        Array.from(nav.querySelectorAll(":scope > a, :scope > .home-drawer-actions")).forEach(function (node) { node.remove(); });
+        config.links.forEach(function (item) {
+            var link = element("a", "", item.label);
+            link.href = item.href;
+            if (item.match.indexOf(file) !== -1) link.classList.add("active");
+            if (item.badge) {
+                var badge = element("span", "nav-badge", "0");
+                badge.id = "nav-unread-badge";
+                badge.hidden = true;
+                link.appendChild(badge);
+            }
+            nav.appendChild(link);
+        });
+        nav.appendChild(drawerActions);
+
+        actions.replaceChildren();
+        if (role) {
+            var profile = element("a", "home-profile-link", "Profile");
+            profile.href = config.actions[0].href;
+            var logout = element("button", "join-btn home-logout", "Log out");
+            logout.type = "button";
+            logout.addEventListener("click", function () {
+                clearSession();
+                flash("You have been logged out.", "success");
+                window.location.href = "index.html";
+            });
+            actions.append(profile, logout);
+        } else {
+            var signIn = element("a", "login-btn", "Sign in");
+            signIn.href = "login.html";
+            var getStarted = element("a", "join-btn", "Get started");
+            getStarted.href = "signup.html";
+            actions.append(signIn, getStarted);
+        }
+
+        var marketplaceCta = role === "manufacturer" ? "Explore the marketplace" : "Find manufacturers";
+        var joinCta = document.querySelector(".why-section .join-btn");
+        if (joinCta) {
+            joinCta.href = "marketplace.html";
+            joinCta.firstChild.nodeValue = marketplaceCta + " ";
+        }
+
+        var makerLink = Array.from(document.querySelectorAll(".home-footer a"))
+            .find(function (link) { return link.getAttribute("href") === "signup.html" && link.textContent.trim() === "Join as a maker"; });
+        if (makerLink) {
+            makerLink.href = role === "manufacturer" ? "manufacturer-products.html" : "brand-profile.html";
+            makerLink.textContent = role === "manufacturer" ? "Manage products" : "Edit profile";
+        }
+        var footerCta = document.querySelector(".home-footer .footer-cta");
+        if (footerCta) {
+            footerCta.href = "messages.html";
+            footerCta.textContent = "Open messages ↗";
+        }
+    }
+
 
     /* =========================
        UNREAD MESSAGES BADGE
@@ -287,7 +426,7 @@
     window.refreshNavBadge = function () {
 
         var badge = document.getElementById("nav-unread-badge");
-        var token = localStorage.getItem(TOKEN_KEY);
+        var token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 
         if (!badge || !token) return;
 
@@ -295,6 +434,7 @@
             .then(function (response) {
                 if (response.status === 401) {
                     localStorage.removeItem(TOKEN_KEY);
+                    sessionStorage.removeItem(TOKEN_KEY);
                     localStorage.removeItem(USER_KEY);
                     return null;
                 }

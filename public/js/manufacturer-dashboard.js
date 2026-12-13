@@ -64,6 +64,23 @@ api("/dashboard")
         /* leave the zeros */
     });
 
+const manufacturerQuoteCount = document.querySelector("#manufacturer-quote-count");
+if (manufacturerQuoteCount) {
+    api("/quotes")
+        .then(function (data) { manufacturerQuoteCount.textContent = (data.quotes || []).length; })
+        .catch(function () { manufacturerQuoteCount.textContent = "—"; });
+}
+
+api("/manufacturers/me")
+    .then(function (data) {
+        const profile = data.profile || {};
+        const responseRate = document.querySelector("#manufacturer-response-rate");
+        const rating = document.querySelector("#manufacturer-dashboard-rating");
+        if (responseRate) responseRate.textContent = Number(profile.responseRate || 0) + "%";
+        if (rating) rating.textContent = Number(profile.rating || 0).toFixed(1);
+    })
+    .catch(function () {});
+
 
 /* =========================
    RECENT CONVERSATIONS
@@ -80,7 +97,7 @@ if (requestList) {
                 requestList,
                 data.conversations,
                 function (conversation) {
-                    return "manufacturer-messages.html?open=" + conversation.id;
+                    return "messages.html?open=" + conversation.id;
                 },
                 "No conversations yet",
                 "When a brand messages you, it will appear here."

@@ -11,11 +11,17 @@ const TOKEN_KEY = "manfaToken";
 const USER_KEY = "manufaCurrentUser"; // kept so existing pages keep working
 
 function getToken() {
-    return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 }
 
-function saveSession(token, user) {
-    localStorage.setItem(TOKEN_KEY, token);
+function saveSession(token, user, remember = true) {
+    if (remember) {
+        localStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.removeItem(TOKEN_KEY);
+    } else {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.setItem(TOKEN_KEY, token);
+    }
     localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
@@ -25,6 +31,7 @@ function saveUser(user) {
 
 function clearSession() {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
 }
 

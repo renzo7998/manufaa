@@ -19,6 +19,7 @@
     >
 
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/redesign.css">
 </head>
 
 
@@ -67,30 +68,16 @@
 
     <main class="messages-page">
 
-
-        <!-- PAGE HEADER -->
-
-        <section class="page-header">
-
+        <div class="messages-toolbar">
             <div>
-
-                <p class="small-heading">
-                    COMMUNICATION
-                </p>
-
-                <h1>
-                    Messages
-                </h1>
-
-                <p>
-                    Communicate with manufacturers
-                    about your production requests.
-                </p>
-
+                <span class="messages-kicker">YOUR WORKSPACE</span>
+                <h1>Messages</h1>
             </div>
-
-        </section>
-
+            <label class="conversation-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="conversation-search" type="search" placeholder="Search conversations..." autocomplete="off">
+            </label>
+        </div>
 
 
         <!-- MESSAGES LAYOUT -->
@@ -112,6 +99,11 @@
                         0
                     </span>
 
+                </div>
+
+                <div class="conversation-filters" role="group" aria-label="Filter conversations">
+                    <button type="button" class="conversation-filter active" data-filter="all" aria-pressed="true">All</button>
+                    <button type="button" class="conversation-filter" data-filter="unread" aria-pressed="false">Unread</button>
                 </div>
 
 
@@ -147,8 +139,7 @@
                     </h2>
 
                     <p>
-                        Choose a manufacturer from the
-                        left to start messaging.
+                        Choose a conversation to continue messaging.
                     </p>
 
                 </div>
@@ -192,7 +183,7 @@
                     >
 
                         <button type="button" id="attach-image" class="attach-image" aria-label="Attach image">＋</button>
-                        <input type="file" id="chat-image-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                        <input type="file" id="chat-image-input" accept="image/*,.heic,.heif" hidden>
                         <div id="image-preview" class="image-preview" hidden></div>
                         <input
                             type="text"
@@ -221,23 +212,14 @@
 
 
 
-    <!-- FOOTER -->
-
-    <footer>
-
-        <p>
-            © 2026 MANUFA. All rights reserved.
-        </p>
-
-    </footer>
-
-
     <script src="js/site.js"></script>
-    <script src="https://manufa-backend.onrender.com/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/image-compat.js"></script>
     <script src="js/chat.js"></script>
     <script src="js/messages.js"></script>
 
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

@@ -9,13 +9,16 @@ const realtime = require("./realtime");
 
 const app = express();
 
-const allowedOrigins = new Set([
+const defaultAllowedOrigins = [
   "https://renzo7998.github.io",
+  "https://manufaa.pages.dev",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "http://localhost:5500",
   "http://127.0.0.1:5500"
-]);
+];
+const configuredOrigins = (process.env.APP_ORIGINS || "").split(",").map(origin => origin.trim()).filter(Boolean);
+const allowedOrigins = new Set([...defaultAllowedOrigins, ...configuredOrigins]);
 
 app.use(cors({
   origin(origin, callback) {
@@ -40,6 +43,7 @@ const profiles = require("./routes-profiles");
 const chat = require("./routes-chat");
 
 app.use("/api/auth", require("./routes-auth"));
+app.use("/api/auth/google", require("./routes-google-auth"));
 app.use("/api/platform", require("./routes-platform"));
 app.use("/api/manufacturers", profiles.manufacturers);
 app.use("/api/brands", profiles.brands);

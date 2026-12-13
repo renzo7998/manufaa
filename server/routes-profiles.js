@@ -7,6 +7,14 @@ const { publicUser, getUser } = require("./users");
 
 const { saveImage, deleteUpload } = require("./uploads");
 
+const manufacturerSocialColumnsReady = Promise.all([
+  db.query("ALTER TABLE manufacturer_profiles ADD COLUMN IF NOT EXISTS instagram TEXT"),
+  db.query("ALTER TABLE manufacturer_profiles ADD COLUMN IF NOT EXISTS tiktok TEXT"),
+]).catch((error) => {
+  console.error("Could not ensure manufacturer social profile columns:", error.message);
+  throw error;
+});
+
 /* ---------- helpers ---------- */
 
 function text(value, max) {
@@ -16,6 +24,36 @@ function text(value, max) {
 function wholeNumber(value) {
   const n = Number(value);
   return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+function socialProfileUrl(value, domain) {
+  const raw = text(value, 200);
+  if (!raw) return "";
+
+  const username = raw.startsWith("@") ? raw.slice(1) : raw;
+  const maxUsernameLength = domain === "instagram.com" ? 30 : 24;
+  if (username.length >= 1 && username.length <= maxUsernameLength &&
+      /^[A-Za-z0-9._]+$/.test(username) &&
+      !username.startsWith(".") && !username.endsWith(".")) {
+    const path = domain === "tiktok.com" ? `/@${username}` : `/${username}/`;
+    return `https://www.${domain}${path}`;
+  }
+
+  let url;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch (error) {
+    return null;
+  }
+
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" ||
+      (host !== domain && !host.endsWith("." + domain)) ||
+      !url.pathname.split("/").filter(Boolean).length) {
+    return null;
+  }
+
+  return url.toString();
 }
 
 function parseCategories(raw) {
@@ -29,7 +67,7 @@ function parseCategories(raw) {
 
 // includeAddress is false for anything other than the owner: the page
 // promises the exact address is not shown publicly.
-function manufacturerToApi(row, includeAddress) {
+function manufacturerToApi(row, includeAddress, includeSocials = false) {
   const profile = {
     id: row.id,
     userId: row.user_id,
@@ -43,11 +81,15 @@ function manufacturerToApi(row, includeAddress) {
     city: row.city,
     location: `${row.city}, ${row.country}`,
     profileImage: row.profile_image || "",
-    verified: !!row.verified,
+    verified: row.verification_status === "approved",
     rating: row.rating,
     responseRate: row.response_rate,
   };
   if (includeAddress) profile.address = row.address || "";
+  if (includeAddress || includeSocials) {
+    profile.instagram = row.instagram || "";
+    profile.tiktok = row.tiktok || "";
+  }
   return profile;
 }
 
@@ -72,20 +114,35 @@ async function storeImage(userId, incoming, currentPath) {
 
 const manufacturers = express.Router();
 
+manufacturers.use(async (req, res, next) => {
+  try {
+    await manufacturerSocialColumnsReady;
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Public: everyone can browse the marketplace
 manufacturers.get("/", async (req, res) => {
   const clauses=["1=1"]; const params=[];
-  if(req.query.q){clauses.push("(LOWER(name) LIKE ? OR LOWER(description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
-  if(req.query.city){clauses.push("LOWER(city)=LOWER(?)");params.push(text(req.query.city,80));}
-  if(req.query.category){clauses.push("LOWER(categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
-  if(req.query.verified==="true") clauses.push("verified=1");
-  const rows=await db.prepare(`SELECT * FROM manufacturer_profiles WHERE ${clauses.join(" AND ")} ORDER BY verified DESC,created_at DESC LIMIT 200`).all(...params);
+  if(req.query.q){clauses.push("(LOWER(mp.name) LIKE ? OR LOWER(mp.description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
+  if(req.query.city){clauses.push("LOWER(mp.city)=LOWER(?)");params.push(text(req.query.city,80));}
+  if(req.query.category){clauses.push("LOWER(mp.categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
+  if(req.query.verified==="true") clauses.push("vs.status='approved'");
+  const rows=await db.prepare(`SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (
+    SELECT status
+    FROM verification_submissions
+    WHERE manufacturer_id=mp.id
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1
+) vs ON TRUE WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY (vs.status='approved') DESC,mp.created_at DESC LIMIT 200`).all(...params);
   res.json({ manufacturers: rows.map((r) => manufacturerToApi(r, false)) });
 });
 
 // The logged-in manufacturer's own profile (must come before "/:id")
 manufacturers.get("/me", requireAuth, requireRole("manufacturer"), async (req, res) => {
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
   res.json({ profile: row ? manufacturerToApi(row, true) : null });
 });
@@ -105,13 +162,18 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
     .map((c) => text(c, 40))
     .filter(Boolean)
     .slice(0, 12);
+  const instagram = socialProfileUrl(body.instagram, "instagram.com");
+  const tiktok = socialProfileUrl(body.tiktok, "tiktok.com");
 
   if (!name || !description || !country || !city || years === null ||
       moq === null || price === null || categories.length === 0) {
     return res.status(400).json({ error: "Please complete all required fields." });
   }
+  if (instagram === null || tiktok === null) {
+    return res.status(400).json({ error: "Enter a valid Instagram or TikTok username or profile link." });
+  }
 
-  const existing = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const existing = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   let imagePath;
@@ -129,21 +191,21 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
     await db.prepare(
       `UPDATE manufacturer_profiles
        SET name=?, years=?, description=?, categories=?, moq=?, price=?,
-           country=?, city=?, address=?, profile_image=?, updated_at=NOW()
+           country=?, city=?, address=?, profile_image=?, instagram=?, tiktok=?, updated_at=NOW()
        WHERE user_id=?`
     ).run(name, years, description, JSON.stringify(categories), moq, price,
-          country, city, address, imagePath, req.user.id);
+          country, city, address, imagePath, instagram, tiktok, req.user.id);
   } else {
     await db.prepare(
       `INSERT INTO manufacturer_profiles
        (user_id, name, years, description, categories, moq, price,
-        country, city, address, profile_image)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+        country, city, address, profile_image, instagram, tiktok)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
     ).run(req.user.id, name, years, description, JSON.stringify(categories),
-          moq, price, country, city, address, imagePath);
+          moq, price, country, city, address, imagePath, instagram, tiktok);
   }
 
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   res.json({
@@ -155,10 +217,10 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
 
 // Public: one manufacturer's profile page
 manufacturers.get("/:id", async (req, res) => {
-  const row = await db.prepare("SELECT * FROM manufacturer_profiles WHERE id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.id = ? AND u.deleted_at IS NULL")
     .get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Manufacturer not found." });
-  res.json({ profile: manufacturerToApi(row, false) });
+  res.json({ profile: manufacturerToApi(row, false, true) });
 });
 
 /* =========================================================
@@ -191,6 +253,7 @@ brands.put("/me", requireAuth, requireRole("brand"), async (req, res) => {
     city: text(body.city, 80),
     website: text(body.website, 200),
     instagram: text(body.instagram, 100),
+    tiktok: text(body.tiktok, 100),
   };
 
   if (!data.brandName || !data.category || !data.description ||
@@ -218,6 +281,21 @@ brands.put("/me", requireAuth, requireRole("brand"), async (req, res) => {
     user: await publicUser(await getUser(req.user.id)),
     created: !existing,
   });
+});
+// Public: one brand's profile page
+brands.get("/:id", async (req, res) => {
+  const row = await db.prepare(
+    `SELECT bp.*
+     FROM brand_profiles bp
+     JOIN users u ON u.id = bp.user_id
+     WHERE bp.id = ? AND u.deleted_at IS NULL`
+  ).get(Number(req.params.id));
+
+  if (!row) {
+    return res.status(404).json({ error: "Brand not found." });
+  }
+
+  res.json({ profile: brandToApi(row) });
 });
 
 module.exports = { manufacturers, brands, manufacturerToApi };

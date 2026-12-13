@@ -243,6 +243,9 @@ button {
 
     border-radius: 20px;
 }
+.verified-badge[hidden] {
+    display: none !important;
+}
 
 .profile-location {
     color: #777;
@@ -501,16 +504,14 @@ button {
 
 .product-content p {
     color: #777;
-
     font-size: 13px;
-
     line-height: 1.5;
-
     margin-bottom: 18px;
 
     display: -webkit-box;
-    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
 }
 
@@ -758,4 +759,11 @@ footer p {
         font-size: 10px;
     }
 
+}
+/* Manufacturer verification */
+.profile-name{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.verified-badge{color:#43d99b;background:rgba(67,217,155,.12);border:1px solid rgba(67,217,155,.35);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;letter-spacing:.04em}.verification-action{border:1px solid rgba(218,165,83,.55);background:rgba(218,165,83,.1);color:#e8bc79;border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer}.verification-modal[hidden]{display:none}.verification-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}.verification-dialog{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;background:#111;border:1px solid #333;border-radius:20px;padding:28px;color:#f4f4f4;box-shadow:0 24px 80px #0009}.verification-dialog h2{font-size:25px;margin:8px 0}.verification-intro{color:#999;margin-bottom:18px}.verification-dialog label{display:block;margin:14px 0 7px;color:#ccc;font-size:13px}.verification-dialog input,.verification-dialog textarea{width:100%;background:#080808;color:#fff;border:1px solid #383838;border-radius:9px;padding:12px;font:inherit}.verification-submit{width:100%;margin-top:18px;background:#d9a45a;color:#17120a;border:0;border-radius:9px;padding:13px;font-weight:800;cursor:pointer}.verification-close{position:absolute;right:16px;top:12px;background:none;border:0;color:#aaa;font-size:28px;cursor:pointer}.verification-feedback{color:#d9a45a;font-size:13px}.verification-feedback:empty{display:none}
+#verified-badge[hidden],
+#verification-action[hidden],
+#verification-modal[hidden] {
+    display: none !important;
 }

@@ -18,6 +18,7 @@
     >
 
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/redesign.css">
 </head>
 
 
@@ -60,6 +61,12 @@
 
 
 <main class="product-page">
+
+    <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="marketplace.html">Marketplace</a><span>›</span>
+        <span id="breadcrumb-category">Products</span><span>›</span>
+        <span id="breadcrumb-name">Product</span>
+    </nav>
 
 
     <!-- PRODUCT -->
@@ -114,6 +121,7 @@
         <div class="product-information">
 
 
+            <span class="product-kicker">MANUFA MARKETPLACE</span>
             <span
                 id="product-category"
                 class="product-category"
@@ -125,6 +133,13 @@
             <h1 id="product-name">
                 Product Name
             </h1>
+
+            <div class="product-maker-line">
+                <span>Made by</span>
+                <strong id="product-maker-inline">—</strong>
+                <span id="product-maker-verified" class="verified-badge" hidden>✓ Verified</span>
+                <span class="maker-location-inline" id="product-location-inline">—</span>
+            </div>
 
 
             <p
@@ -196,6 +211,7 @@
                 <h3 id="manufacturer-name">
                     —
                 </h3>
+                <span id="manufacturer-verified" class="verified-badge" hidden>✓ Verified</span>
 
 
                 <p id="manufacturer-location">
@@ -267,6 +283,7 @@
 <script src="js/api.js"></script>
     <script src="js/product.js"></script>
 
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

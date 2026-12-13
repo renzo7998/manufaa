@@ -18,10 +18,11 @@
     >
 
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/redesign.css">
 </head>
 
 
-<body>
+<body class="manufacturer-dashboard-page">
 
 
     <!-- NAVBAR -->
@@ -42,7 +43,7 @@
             Marketplace
         </a>
 
-        <a href="manufacturer-messages.html">
+        <a href="messages.html">
             Messages
         </a>
         <a href="platform-center.html">Business Center</a>
@@ -149,6 +150,21 @@
 
 </a>
 
+            <div class="dashboard-card">
+                <span>Quote Requests</span>
+                <strong id="manufacturer-quote-count">—</strong>
+            </div>
+
+            <div class="dashboard-card">
+                <span>Response Rate</span>
+                <strong id="manufacturer-response-rate">—</strong>
+            </div>
+
+            <div class="dashboard-card">
+                <span>Manufacturer Rating</span>
+                <strong id="manufacturer-dashboard-rating">—</strong>
+            </div>
+
         </section>
 
 
@@ -172,7 +188,7 @@
 
                 </div>
 
-                <a href="manufacturer-messages.html">
+                <a href="messages.html">
                     View all
                 </a>
 
@@ -226,7 +242,7 @@
                 >
 
                     <strong>
-                        Manage Profile
+                        Edit Profile
                     </strong>
 
                     <span>
@@ -252,7 +268,7 @@
 
 
                 <a
-                    href="manufacturer-messages.html"
+                    href="messages.html"
                     class="quick-card"
                 >
 
@@ -294,6 +310,7 @@
     <script src="js/dashboard-common.js"></script>
     <script src="js/manufacturer-dashboard.js"></script>
 
+<script src="js/nav-active.js"></script>
 </body>
 
 </html>

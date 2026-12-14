@@ -149,7 +149,12 @@ function initChat() {
     });
     renderList();
   }));
-  async function loadList(){const data=await api("/conversations");conversations=data.conversations||[];renderList();window.refreshNavBadge?.();}
+  async function loadList(){
+    const data = await api("/conversations");
+    conversations = Array.isArray(data.conversations) ? data.conversations : [];
+    renderList();
+    window.refreshNavBadge?.();
+  }
   async function openConversation(id){
     const c=conversations.find(x=>Number(x.id)===Number(id)); if(!c) return;
     activeId=Number(id);draft=null;showChat(c.name,c.profileUrl || (isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`),c.image,c);
@@ -204,6 +209,25 @@ function initChat() {
     } catch (err) {
         console.error("Chat initialization failed:", err);
         showEmptyChat();
+        list.replaceChildren();
+        const errorState = document.createElement("div");
+        errorState.className = "conversation-empty conversation-load-error";
+        errorState.setAttribute("role", "alert");
+        errorState.textContent = "Your conversations couldn't be loaded. " +
+          (err && err.message ? err.message : "Please refresh and try again.");
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "conversation-retry";
+        retry.textContent = "Try again";
+        retry.addEventListener("click", function () {
+          retry.disabled = true;
+          loadList().catch(function (retryError) {
+            errorState.textContent = "Still unable to load conversations. " +
+              (retryError && retryError.message ? retryError.message : "Please try again later.");
+          }).finally(function () { retry.disabled = false; });
+        });
+        errorState.appendChild(retry);
+        list.appendChild(errorState);
     }
 })();
 }

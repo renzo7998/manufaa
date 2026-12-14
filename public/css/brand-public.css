@@ -216,3 +216,23 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Migrated from redesign.css */
+/* Keep brand accents consistent on public brand profiles and chat states. */
+body:has(.public-brand) .public-brand{--brand-accent:#d93636}
+body:has(.public-brand) .public-brand .back:hover,
+body:has(.public-brand) .public-brand .brand-avatar,
+body:has(.public-brand) .public-brand .category,
+body:has(.public-brand) .public-brand .brand-links a:hover{color:#d93636}
+body:has(.public-brand) .public-brand .brand-card{background:radial-gradient(circle at top right,#d9363616,transparent 38%),linear-gradient(145deg,#171717,#0b0b0b)}
+body:has(.public-brand) .public-brand .brand-card:before{background:linear-gradient(90deg,#d93636,transparent)}
+body:has(.public-brand) .public-brand .category{border-color:#d9363635;background:#d9363612}
+body:has(.public-brand) .public-brand .brand-links a:hover{border-color:#d93636;background:#d936360c}
+.chat-profile-link:hover h2{color:#d93636}
+.conversation:focus-visible{outline-color:#d93636}
+.conversation.active{background:rgba(217,54,54,.12);border-color:rgba(217,54,54,.3)}
+.signup-btn:hover,#reset-filters{color:#d93636}
+.signup-btn:hover,.search-container button,.apply-filters{background-color:#d93636;border-color:#d93636}
+.filter-group input[type=checkbox]{accent-color:#d93636}
+body:has(.center) .panel button,body:has(.center) .action{background:#d93636}
+body:has(.manufacturer-page) .site-header,body:has(.marketplace-page) .site-header{font-family:var(--font-body)}

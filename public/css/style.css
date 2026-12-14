@@ -827,3 +827,60 @@ footer p {
         font-size: 24px;
     }
 }
+
+/* Migrated from redesign.css */
+/* Homepage reference pass: full discovery bar on desktop, usable menu on mobile. */
+.home-page .navbar{gap:clamp(12px,2vw,28px)}
+.home-page .navbar nav{flex:0 1 auto;gap:clamp(11px,1.8vw,25px);white-space:nowrap}
+.home-page .home-nav-search{display:flex;align-items:center;flex:0 1 265px;min-width:155px;height:40px;padding:3px 5px 3px 13px;border:1px solid #ffffff19;border-radius:9px;background:#171716}
+.home-page .home-nav-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5f3ef;font-size:11px}
+.home-page .home-nav-search input::placeholder{color:#aaa59e}
+.home-page .home-nav-search button{flex:none;width:31px;height:31px;border:0;border-radius:7px;background:transparent;color:#f4f1ec;font-size:22px;cursor:pointer}
+.home-page .home-menu-toggle{display:none}
+.home-page .nav-buttons{flex:none}
+.home-page .home-profile-link{padding:10px 13px;border:1px solid #ffffff25;border-radius:7px;color:#f5f3ef;font-size:11px}
+.home-page .home-profile-link:hover{border-color:#ffffff55;color:#fff}
+.home-page .home-greeting{flex:0 1 auto;max-width:clamp(105px,13vw,175px);overflow:hidden;color:#d3cec8;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.home-page .home-nav-profile{display:none}
+.home-page .home-drawer-head,.home-page .home-drawer-actions{display:none}
+.home-page .navbar nav a.active{color:#fff}
+.site-greeting{display:block;flex:none;max-width:205px;padding:5px 10px 15px;overflow-wrap:anywhere;color:#c4c0bb;font-size:11px;line-height:1.4}
+.site-greeting-name{display:inline;color:#fff;font-weight:700}
+@media(max-width:880px){.site-header .site-nav .site-greeting{width:100%;max-width:none;margin:-10px 0 0;padding:0 12px 15px;overflow-wrap:anywhere;white-space:normal}.site-nav-head{margin-bottom:12px!important}}
+@media(max-width:600px){.home-page .navbar .logo{margin-right:0}.home-page .home-greeting{max-width:min(42vw,175px);font-size:11px}.home-page .home-profile-link{display:none}.home-page .home-nav-profile{display:block}.home-page .nav-buttons .home-logout{padding:8px 9px;font-size:10px}}
+.home-page .join-btn{border-radius:7px;background:#d93636}
+.home-page .join-btn:hover{background:#b92828}
+.home-page .manufacturer-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-page .manufacturer-card{min-width:0}
+.home-page .factory-image{height:clamp(130px,15vw,205px)}
+.home-page .manufacturer-info{min-width:0}
+.home-page .manufacturer-info h3{overflow-wrap:anywhere}
+@media(max-width:1120px){.home-page .navbar{gap:12px}.home-page .navbar nav{gap:11px}.home-page .navbar nav a{font-size:11px}.home-page .home-nav-search{flex-basis:180px}.home-page .nav-buttons .login-btn{padding:9px 10px}.home-page .nav-buttons .join-btn{padding:10px 12px}}
+@media(max-width:900px){.home-page .manufacturer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-page .navbar{position:sticky;z-index:1300;flex-wrap:nowrap;gap:10px}.home-page .navbar nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:1301;flex-direction:column;align-items:stretch;gap:3px;padding:12px 5% 18px;background:#10100f;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff20;box-shadow:0 15px 25px #0007}.home-page .navbar.open nav{display:flex}.home-page .navbar nav a{padding:12px 10px;border-radius:7px;font-size:13px}.home-page .home-menu-toggle{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #ffffff25;border-radius:8px;background:#171716;color:#fff;font-size:20px}.home-page .home-nav-search{display:none}.home-page .navbar .logo{margin-right:auto}.home-page .nav-buttons .login-btn{display:none}.home-page .nav-buttons .join-btn{padding:9px 11px}.home-page .manufacturer-grid{grid-template-columns:1fr}.home-page .factory-image{height:205px}}
+body.brand-dashboard-page .quick-actions .quick-card,body.manufacturer-dashboard-page .quick-actions .quick-card{min-height:112px}
+
+/* Migrated from redesign.css */
+/* The home header uses its existing drawer before its desktop controls run out of room. */
+@media(max-width:880px){
+  .home-page{overflow-x:hidden}
+  .home-page .navbar{position:sticky;top:0;z-index:1300;width:100%;height:62px;min-height:62px;box-sizing:border-box;flex-wrap:nowrap;gap:10px;padding:0 5%}
+  .home-page .navbar .logo{margin-right:0}
+  .home-page .home-menu-toggle{display:grid;place-items:center;flex:none;width:38px;height:38px;margin-left:auto;position:relative;z-index:1304;border:1px solid #ffffff25;border-radius:8px;background:#171716;color:#fff;font-size:20px;cursor:pointer}
+  .home-page .navbar nav{display:flex;position:fixed;inset:0 auto 0 0;z-index:1302;width:min(84vw,340px);height:100dvh;max-height:100dvh;box-sizing:border-box;flex-direction:column;align-items:stretch;gap:7px;padding:16px 18px max(20px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;background:#10100f;border-right:1px solid #ffffff1c;box-shadow:18px 0 40px #0005;transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease}
+  .home-page .navbar.open nav{transform:translateX(0);visibility:visible}
+  .home-page .navbar nav a{padding:12px 10px;border-radius:7px;font-size:13px}
+  .home-page .navbar nav .home-drawer-head{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:15px;padding:0 3px 13px;border-bottom:1px solid #ffffff1c}
+  .home-page .navbar nav .home-greeting{display:block;width:100%;max-width:none;padding:7px 10px 15px;color:#c4c0bb;font-size:12px;line-height:1.4;white-space:normal}
+  .home-page .home-drawer-logo{display:flex;align-items:center;gap:8px;padding:0!important;color:#f5f3ef!important;font:700 18px var(--font-display)!important;text-decoration:none}
+  .home-page .home-drawer-logo .brand-symbol{width:27px;height:27px}
+  .home-page .home-drawer-close{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff24;border-radius:8px;background:#191919;color:#fff;font-size:23px;cursor:pointer}
+  .home-page .home-drawer-actions{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding:16px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid #ffffff1c}
+  .home-page .home-drawer-actions .home-drawer-account{display:block;width:100%;min-height:42px;padding:12px;border:1px solid #ffffff24;border-radius:8px;background:transparent;color:#eee;text-align:left;text-decoration:none;font:500 13px var(--font-body);cursor:pointer}
+  .home-page .home-drawer-actions .home-drawer-primary{border-color:var(--red);background:var(--red);text-align:center}
+  .home-page .navbar .nav-buttons{display:none}
+  .home-page .home-nav-overlay{display:block;position:fixed;inset:0;z-index:1299;border:0;background:#0009;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
+  .home-page .navbar.open+.home-nav-overlay{opacity:1;visibility:visible;pointer-events:auto}
+  body.home-nav-open{overflow:hidden}
+  .home-page .home-nav-search{display:none}
+}

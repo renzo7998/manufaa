@@ -1133,3 +1133,142 @@ body { height:100dvh; min-height:0; overflow:hidden; background:#080909; }
   .messages-page .panel-header h2{color:#171717}
   .messages-page .panel-header span{flex:0 0 23px}
 }
+
+/* Migrated from redesign.css */
+/* Conversation workspace: clear message hierarchy with quiet surfaces. */
+body:has(.messages-page) .chat-header,body:has(.messages-page) .panel-header{background:#faf9f7;border-color:#e7e3dc}
+body:has(.messages-page) .conversation{border-color:transparent;border-bottom-color:#ece8e2}
+body:has(.messages-page) .conversation:hover{background:#f3f1ed}
+body:has(.messages-page) .chat-message.received .chat-message-text{background:#f1efeb;color:#242220}
+body:has(.messages-page) .chat-message.sent .chat-message-text{background:#d93636;color:#fff}
+body:has(.messages-page) .message-form{background:#faf9f7;border-color:#e8e4de}
+body:has(.messages-page) .message-form button{background:var(--red);color:#fff;border:0;border-radius:7px}
+body:has(.messages-page) .conversation-info strong,body:has(.messages-page) .conversation-info b{color:#242220}
+
+/* Migrated from redesign.css */
+/* Messaging workspace: dark, high contrast conversation UI from the supplied reference. */
+body:has(.messages-page){background:#080909;color:#f5f4f2}
+body:has(.messages-page) .messages-page{width:calc(100% - 236px);height:100dvh;min-height:0;max-width:none;margin:0 0 0 236px;padding:18px 24px 20px;display:flex;flex-direction:column;gap:14px}
+body:has(.messages-page) .messages-toolbar{display:flex;flex:0 0 58px;align-items:center;justify-content:space-between;gap:20px;min-width:0}
+body:has(.messages-page) .messages-kicker{display:block;margin-bottom:4px;color:#d94343;font-size:9px;font-weight:700;letter-spacing:.16em}
+body:has(.messages-page) .messages-toolbar h1{color:#f7f5f2;font:600 24px/1.1 var(--font-display);letter-spacing:-.03em}
+body:has(.messages-page) .conversation-search{display:flex;align-items:center;gap:10px;width:min(520px,55%);height:44px;padding:0 14px;border:1px solid #303232;border-radius:10px;background:#151717;color:#f1efec}
+body:has(.messages-page) .conversation-search>span{font-size:23px;line-height:1;color:#b6b6b3}
+body:has(.messages-page) .conversation-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:12px Arial,sans-serif}
+body:has(.messages-page) .conversation-search input::placeholder{color:#a5a6a4}
+body:has(.messages-page) .messages-layout{height:auto;min-height:0;max-height:none;flex:1 1 auto;grid-template-columns:minmax(290px,32%) minmax(0,1fr);border:1px solid #2b2d2d;border-radius:15px;background:#0c0d0d;box-shadow:0 15px 42px #0005}
+body:has(.messages-page) .conversation-panel{background:#101111;border-right:1px solid #2c2e2e}
+body:has(.messages-page) .panel-header{height:68px;padding:0 20px;border-bottom-color:#2c2e2e}
+body:has(.messages-page) .panel-header h2,body:has(.messages-page) .chat-panel h2{color:#f7f5f2}
+body:has(.messages-page) .panel-header>span{background:#262828;color:#ddd}
+body:has(.messages-page) .conversation-filters{display:flex;gap:7px;padding:13px 15px;border-bottom:1px solid #292b2b}
+body:has(.messages-page) .conversation-filter{min-height:31px;padding:7px 13px;border:1px solid #373939;border-radius:999px;background:#191b1b;color:#d2d1ce;font:11px Arial,sans-serif;cursor:pointer}
+body:has(.messages-page) .conversation-filter:hover{border-color:#78706d}
+body:has(.messages-page) .conversation-filter.active{border-color:#c92a2c;background:#c92328;color:#fff}
+body:has(.messages-page) .conversation{min-height:77px;padding:13px 15px;border-bottom:1px solid #252727;color:#f2f1ef}
+body:has(.messages-page) .conversation:hover{background:#1c1e1e}
+body:has(.messages-page) .conversation.active{padding-left:12px;border-left:3px solid #df3033;background:linear-gradient(90deg,#481c1d,#211717 80%)}
+body:has(.messages-page) .conversation-info strong{color:#f5f4f2;font-size:13px}
+body:has(.messages-page) .conversation-info small{color:#b8b8b5;font-size:11px}
+body:has(.messages-page) .conversation-info .conversation-time{color:#898b89;font-size:10px}
+body:has(.messages-page) .conversation-unread{background:#df292e;color:white}
+body:has(.messages-page) .conversation-empty{padding:24px 20px;color:#c2c1bd;font-size:12px;line-height:1.6}
+body:has(.messages-page) .chat-panel,body:has(.messages-page) .chat-content,body:has(.messages-page) .chat-messages{background:#0b0c0c}
+body:has(.messages-page) .chat-header{min-height:78px;padding:14px 20px;border-bottom:1px solid #292b2b;background:#101111}
+body:has(.messages-page) .chat-profile-link:hover h2{color:#fff}
+body:has(.messages-page) .chat-header p{color:#b8b8b5}
+body:has(.messages-page) .chat-messages{padding:22px 24px}
+body:has(.messages-page) .chat-message.received .chat-message-text{background:#202222;color:#f3f2ef}
+body:has(.messages-page) .chat-message.sent .chat-message-text{background:#bd2228;color:#fff}
+
+/* Migrated from redesign.css */
+/* Keep the bubble as one surface; don't paint a red strip behind each text line. */
+body:has(.messages-page) .chat-message.received{background:#202222;color:#f3f2ef}
+body:has(.messages-page) .chat-message.sent{background:#bd2228;color:#fff}
+body:has(.messages-page) .chat-message .chat-message-text{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit}
+body:has(.messages-page) .empty-chat{color:#f4f2ef}
+body:has(.messages-page) .empty-chat h2{color:#f4f2ef}
+body:has(.messages-page) .empty-chat p{color:#b9b8b5}
+body:has(.messages-page) .message-form{border-top:1px solid #2d2f2f;background:#101111}
+body:has(.messages-page) .message-form input[type="text"]{border-color:#393b3b;background:#1a1c1c;color:#fff}
+body:has(.messages-page) .message-form input[type="text"]::placeholder{color:#aaa9a6}
+body:has(.messages-page) .message-form input[type="text"]:focus{border-color:#cf2c30}
+body:has(.messages-page) .message-form button[type="submit"]{background:#c92128;color:white}
+body:has(.messages-page) .attach-image{border:1px solid #414343;background:#202222;color:#eee}
+body:has(.messages-page) .image-preview{background:#171919;border-color:#383a3a}
+@media(max-width:880px){body:has(.messages-page) .messages-page{width:100%;height:calc(100dvh - 62px);margin:0;padding:12px 14px 14px;gap:10px}body:has(.messages-page) .messages-layout{grid-template-columns:minmax(250px,36%) minmax(0,1fr)}}
+@media(max-width:760px){body:has(.messages-page) .messages-page{height:calc(100dvh - 62px);padding:0;gap:0}body:has(.messages-page) .messages-toolbar{flex:0 0 auto;min-height:74px;padding:10px 15px;border-bottom:1px solid #252727}body:has(.messages-page) .messages-toolbar h1{font-size:20px}body:has(.messages-page) .messages-kicker{font-size:8px}body:has(.messages-page) .conversation-search{width:min(58%,320px);height:40px;padding:0 10px}body:has(.messages-page) .conversation-search input{font-size:11px}body:has(.messages-page) .messages-layout{flex:1 1 auto;height:auto;min-height:0;border:0;border-radius:0}body:has(.messages-page) .messages-layout.chat-open .chat-panel{background:#0b0c0c}body:has(.messages-page) .messages-layout.chat-open .chat-header{padding:10px 12px}body:has(.messages-page) .messages-layout.chat-open .chat-back{color:#fff}body:has(.messages-page) .chat-messages{padding:16px 13px}body:has(.messages-page) .messages-page~footer{display:none}}
+
+/* Migrated from redesign.css */
+/* Fill the viewport with conversations and keep search in the dark list header. */
+body:has(.messages-page){background:#080909;color:#f5f5f5}
+body:has(.messages-page) .messages-page{height:calc(100dvh - 68px);min-height:0;margin:0;padding:0}
+body:has(.messages-page) .messages-layout{height:100%;min-height:0;max-height:none;flex:1 1 auto}
+body:has(.messages-page) .conversation-panel{background:#101111;border-color:#292b2b}
+body:has(.messages-page) .panel-header{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;align-items:center;gap:14px;height:auto;min-height:72px;padding:12px 20px;background:#111313;border-color:#292b2b;color:#f5f5f5}
+body:has(.messages-page) .panel-header h2{color:#f5f5f5}
+body:has(.messages-page) .panel-header>span{background:#292b2b;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search{display:flex;width:100%;max-width:none;min-width:0;height:42px;padding:0 12px;background:#191b1b;border-color:#353838;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search input{width:100%;min-width:0;color:#f5f5f5}
+body:has(.messages-page) .panel-header .conversation-search input::placeholder{color:#a4a6a4}
+@media(max-width:880px){
+  body:has(.messages-page) .messages-page{height:calc(100dvh - 62px)}
+  body:has(.messages-page) .messages-layout{height:100%;min-height:0}
+  body:has(.messages-page) .panel-header{grid-template-columns:max-content minmax(0,1fr) auto;min-height:76px;padding:10px 18px;gap:10px}
+  body:has(.messages-page) .panel-header .conversation-search{height:42px}
+}
+@media(max-width:390px){
+  body:has(.messages-page) .panel-header{grid-template-columns:minmax(0,1fr) auto}
+  body:has(.messages-page) .panel-header .conversation-search{grid-column:1/-1}
+}
+
+/* Migrated from redesign.css */
+/* FINAL DESKTOP MESSAGES LAYOUT FIX */
+@media (min-width: 881px) {
+  body:has(.messages-page) .messages-page {
+    box-sizing: border-box;
+    width: calc(100% - 236px);
+    height: 100dvh;
+    min-height: 0;
+    margin: 0 0 0 236px;
+    padding: 18px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  body:has(.messages-page) .messages-layout {
+    width: 100%;
+    max-width: 1600px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    flex: 1 1 auto;
+    margin: 0 auto;
+  }
+}
+
+
+/* Conversation loading errors are distinct from a genuinely empty inbox. */
+.conversation-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px;
+  color: #f0d6d6;
+  line-height: 1.5;
+}
+.conversation-retry {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #c92128;
+  color: #fff;
+  cursor: pointer;
+}
+.conversation-retry:disabled {
+  opacity: .6;
+  cursor: wait;
+}

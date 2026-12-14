@@ -906,3 +906,132 @@ select {
 
 .apply-filters { display:none; }
 @media(max-width:760px) { .apply-filters { display:block; width:100%; margin-top:20px; padding:13px; border:0; border-radius:10px; background:#00a66a; color:#fff; font-weight:700; cursor:pointer; } }
+
+/* Migrated from redesign.css */
+/* Existing discovery pages */
+.marketplace-hero{background:linear-gradient(135deg,#171513,#090909 70%);border-color:#272522}.marketplace-hero .hero-content h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.05em}.marketplace-container{max-width:1420px}.filter-sidebar,.manufacturer-image,.manufacturer-card,.product-card,.results-header{border-radius:var(--radius)}.manufacturer-list{gap:18px}.manufacturer-card{overflow:hidden;border:1px solid #ffffff16;box-shadow:0 8px 28px #0002}.manufacturer-card:hover{transform:translateY(-3px);border-color:#ffffff33}.filter-sidebar input:focus,.search-container input:focus{outline:2px solid #d93636;outline-offset:1px}.sort-manufacturers,.filter-group select{border-radius:8px}
+
+/* Migrated from redesign.css */
+/* Marketplace keeps its darker product-discovery mood with warm contrast and restrained red accents. */
+body:has(.marketplace-container){background:#10100f;color:#f6f4f0}
+body:has(.marketplace-container) .marketplace-hero{padding:76px 6% 66px;background:linear-gradient(90deg,#141312,#0b0b0b);border-bottom:1px solid #ffffff18}
+body:has(.marketplace-container) .marketplace-hero .hero-content h1{font-size:clamp(38px,5vw,58px)}
+body:has(.marketplace-container) .search-container{border-radius:10px;background:#fff;backdrop-filter:none}
+body:has(.marketplace-container) .search-container input{color:#171717}
+body:has(.marketplace-container) .manufacturer-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+body:has(.marketplace-container) .manufacturer-card{background:#191918;border-color:#ffffff1b;border-radius:11px;box-shadow:0 8px 24px #0003}
+body:has(.marketplace-container) .manufacturer-image{border-radius:10px 10px 0 0}
+body:has(.marketplace-container) .manufacturer-card h3{font-family:var(--font-display)}
+body:has(.marketplace-container) .save-manufacturer.is-saved{border-color:#d93636;color:#ff6969}
+
+/* Migrated from redesign.css */
+/* Marketplace now shares the homepage's editorial hero and warm discovery canvas. */
+body:has(.marketplace-container){background:#f2f0eb;color:#171717}
+body:has(.marketplace-container) .marketplace-hero{color:#fff;padding:88px 7% 72px;background:linear-gradient(90deg,#080808e8 0%,#080808ac 48%,#08080820 100%),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1900&q=88') center 38%/cover no-repeat;border-bottom:0}
+body:has(.marketplace-container) .marketplace-hero .hero-content{text-align:left;margin:0;max-width:780px}
+body:has(.marketplace-container) .marketplace-hero .hero-content:before{content:"THE FASHION SOURCING PLATFORM";display:block;margin-bottom:15px;color:#ee7772;font-size:9px;font-weight:700;letter-spacing:.18em}
+body:has(.marketplace-container) .marketplace-hero .hero-content h1{max-width:700px;margin-bottom:14px;font:500 clamp(42px,5.4vw,68px)/1.03 var(--font-display);letter-spacing:-.055em;color:#fff}
+body:has(.marketplace-container) .marketplace-hero .hero-content p{max-width:520px;margin:0 0 24px;color:#e5e1dc;font-size:14px;line-height:1.7}
+body:has(.marketplace-container) .marketplace-container{padding-top:35px;padding-bottom:65px}
+body:has(.marketplace-container) .filter-sidebar{background:#e9e6e0;border:1px solid #dedad2;color:#24211e;box-shadow:0 5px 18px #21160d08}
+body:has(.marketplace-container) .filter-header{background:transparent}
+body:has(.marketplace-container) .filter-header h2,body:has(.marketplace-container) .filter-group h3{color:#211f1d}
+body:has(.marketplace-container) .filter-group{border-color:#d8d4cd}
+body:has(.marketplace-container) .filter-group label{color:#5e5a54}
+body:has(.marketplace-container) .filter-group label:hover{color:#171717}
+body:has(.marketplace-container) .filter-group input[type=checkbox]{accent-color:#d93636}
+body:has(.marketplace-container) .filter-group select,body:has(.marketplace-container) .results-header select{background:#f6f4f0;border:1px solid #d7d2ca;color:#272421}
+body:has(.marketplace-container) .filter-group select option,body:has(.marketplace-container) .results-header select option{background:#f6f4f0;color:#272421}
+body:has(.marketplace-container) #reset-filters{color:#b72c2c}
+body:has(.marketplace-container) .search-container{background:#f6f4f0;border:1px solid #fff;border-radius:9px;box-shadow:0 14px 35px #0004}
+body:has(.marketplace-container) .search-container input{color:#211f1d}
+body:has(.marketplace-container) .search-container input::placeholder{color:#77716a}
+body:has(.marketplace-container) .search-container button{background:#d93636;color:#fff}
+body:has(.marketplace-container) .results-header h2{color:#171615;font:500 25px var(--font-display)}
+body:has(.marketplace-container) #results-count{color:#77716a}
+body:has(.marketplace-container) .manufacturer-card{background:#f8f7f4;border:1px solid #e1ddd6;color:#211f1d;box-shadow:0 5px 18px #21160d0a}
+body:has(.marketplace-container) .manufacturer-card:hover{border-color:#cfc8bf;box-shadow:0 12px 26px #21160d13}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-name h3,body:has(.marketplace-container) .manufacturer-card h3{color:#1d1b19}
+body:has(.marketplace-container) .manufacturer-card p,body:has(.marketplace-container) .manufacturer-card .manufacturer-meta{color:#6c6760}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail{background:#efede8;border:1px solid #e3dfd8;border-radius:7px}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail span{color:#817b73}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail strong{color:#282522}
+body:has(.marketplace-container) .manufacturer-image{background:#e5e1da;border-color:#dedad2;color:#77716a}
+body:has(.marketplace-container) .manufacturer-card .save-manufacturer{background:#f1efeb;border-color:#d8d3cb;color:#33302c}
+body:has(.marketplace-container) .manufacturer-card .save-manufacturer.is-saved{color:#b72c2c;border-color:#d93636}
+body:has(.marketplace-container) .marketplace-footer{background:#090909;color:#aaa59e}
+body:has(.marketplace-container) .marketplace-footer p{color:#918b83}
+body:has(.marketplace-container) .marketplace-footer .footer-logo{color:#fff}
+body:has(.marketplace-container) .no-results{color:#645f58;background:#f8f7f4;border:1px solid #e1ddd6;border-radius:10px}
+@media(max-width:880px){body:has(.messages-page) .site-header,body:has(.saved-page) .site-header{position:sticky;inset:auto;width:100%;height:62px;min-height:62px;padding:0 5%;display:flex;flex-direction:row;align-items:center;gap:12px;background:#10100f;border-right:0;border-bottom:1px solid #ffffff1c}body:has(.messages-page) .site-logo,body:has(.saved-page) .site-logo{padding:0}body:has(.messages-page) .site-toggle,body:has(.saved-page) .site-toggle{display:block!important;visibility:visible;opacity:1;pointer-events:auto}body:has(.messages-page) .site-header .site-nav,body:has(.saved-page) .site-header .site-nav{position:fixed;inset:0 auto 0 0;width:min(84vw,340px);height:100dvh;padding:0 18px 20px;display:flex;transform:translateX(-105%);visibility:hidden;background:#10100f;border-right:1px solid #ffffff1c;z-index:1201}body:has(.messages-page) .site-header.open .site-nav,body:has(.saved-page) .site-header.open .site-nav{transform:translateX(0);visibility:visible}body:has(.messages-page) .site-nav-head,body:has(.saved-page) .site-nav-head{display:flex!important}body:has(.messages-page) .site-header .site-actions,body:has(.saved-page) .site-header .site-actions{display:flex}body:has(.messages-page) .messages-page{width:100%;margin:0;padding:18px 0 0}body:has(.messages-page) .messages-layout{height:calc(100dvh - 145px);min-height:0}body:has(.saved-page) .saved-page{width:92%;margin:0 auto;padding:30px 0 55px}body:has(.messages-page) footer,body:has(.saved-page) footer{margin-left:0}}
+@media(max-width:600px){body:has(.marketplace-container) .marketplace-hero{padding:65px 6% 48px;background-position:58% center}body:has(.marketplace-container) .marketplace-hero .hero-content{text-align:left}body:has(.marketplace-container) .marketplace-hero .hero-content h1{font-size:clamp(37px,10vw,52px)}body:has(.marketplace-container) .marketplace-container{margin:24px auto 45px}body:has(.marketplace-container) .manufacturer-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}body:has(.marketplace-container) .manufacturer-image{height:145px}body:has(.marketplace-container) .manufacturer-info{padding:13px}body:has(.marketplace-container) .manufacturer-name{align-items:flex-start;flex-wrap:wrap}body:has(.marketplace-container) .manufacturer-card .manufacturer-details{gap:5px}body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail{padding:8px 6px}body:has(.marketplace-container) .filter-open{background:#e9e6e0!important;border-color:#d8d4cd!important;color:#282522!important}body:has(.marketplace-container) .filter-sidebar{background:#f1efeb!important}body:has(.marketplace-container) .filter-header{background:#f1efeb!important}}
+
+/* Migrated from redesign.css */
+/* Marketplace page, matched to the home hero and maker-card style. */
+body:has(.marketplace-container){background:#f5f4f1;color:#171615}
+body:has(.marketplace-container) .marketplace-hero{position:relative;display:flex;min-height:300px;align-items:center;justify-content:space-between;gap:36px;padding:52px clamp(34px,6vw,92px);background:linear-gradient(90deg,#090909f2 0%,#090909c9 45%,#09090927 100%),url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1900&q=88') center 46%/cover no-repeat}
+body:has(.marketplace-container) .marketplace-hero .hero-content{max-width:730px}
+body:has(.marketplace-container) .marketplace-hero .hero-content:before{content:none}
+body:has(.marketplace-container) .marketplace-hero .small-heading{margin:0 0 12px;color:#ee7772;font-size:9px;letter-spacing:.19em}
+body:has(.marketplace-container) .marketplace-hero .hero-content h1{max-width:710px;font-size:clamp(38px,4.7vw,60px);line-height:1.02}
+body:has(.marketplace-container) .marketplace-hero .hero-content p:not(.small-heading){max-width:530px;margin:0;color:#e3dfd9;font-size:14px}
+body:has(.marketplace-container) .marketplace-hero-notes{display:flex;flex-direction:column;gap:18px;flex:none;color:#f6f3ed;font-size:12px}
+body:has(.marketplace-container) .marketplace-hero-notes span{display:flex;align-items:center;gap:11px}
+body:has(.marketplace-container) .marketplace-hero-notes b{display:grid;place-items:center;width:28px;height:28px;border:1px solid #ffffff30;border-radius:8px;background:#10100f99;color:#ff6b67;font-size:14px}
+body:has(.marketplace-container) .marketplace-container{width:calc(100% - 236px);max-width:none;margin:0 0 0 236px;padding:26px clamp(20px,3.4vw,48px) 55px;grid-template-columns:220px minmax(0,1fr);gap:20px;background:#f5f4f1}
+body:has(.marketplace-container) .marketplace-toolbar{grid-column:1/-1;display:grid;grid-template-columns:minmax(280px,1fr) auto;align-items:center;gap:13px 22px;padding:0 0 18px;border-bottom:1px solid #dedbd5}
+body:has(.marketplace-container) .search-container{display:flex;width:100%;max-width:none;min-width:0;min-height:48px;margin:0;padding:4px 5px 4px 14px;border:1px solid #ddd9d2;border-radius:9px;background:#fff;box-shadow:0 3px 12px #21160d08}
+body:has(.marketplace-container) .search-container .search-icon{flex:none;color:#77716a;font-size:23px;line-height:1}
+body:has(.marketplace-container) .search-container input{width:100%;padding:10px;color:#211f1d;font-size:12px}
+body:has(.marketplace-container) .search-container input::placeholder{color:#817b73}
+body:has(.marketplace-container) .search-container button{min-height:39px;padding:0 16px;background:#d93636;border-radius:7px;color:#fff;font-size:11px}
+body:has(.marketplace-container) .marketplace-category-nav{display:flex;align-items:center;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+body:has(.marketplace-container) .marketplace-category-nav::-webkit-scrollbar{display:none}
+body:has(.marketplace-container) .marketplace-category-nav>span{padding-right:4px;color:#77716a;font-size:10px;white-space:nowrap}
+body:has(.marketplace-container) .market-category-chip{flex:none;padding:8px 11px;border:1px solid #dedad3;border-radius:999px;background:#f8f7f4;color:#514d47;font-size:10px;white-space:nowrap;cursor:pointer}
+body:has(.marketplace-container) .market-category-chip:hover,body:has(.marketplace-container) .market-category-chip.active{border-color:#d93636;background:#d93636;color:#fff}
+body:has(.marketplace-container) .filter-open{display:none}
+body:has(.marketplace-container) .filter-sidebar{position:sticky;top:22px;align-self:start;width:100%;padding:18px 17px;background:#eae7e1;border:1px solid #dfdbd3;border-radius:11px;color:#24211e;box-shadow:none}
+body:has(.marketplace-container) .filter-header{align-items:center}
+body:has(.marketplace-container) .filter-header h2{font:600 16px var(--font-display)}
+body:has(.marketplace-container) #reset-filters{color:#b72c2c;font-size:11px}
+body:has(.marketplace-container) .filter-group{padding:15px 0;border-top:1px solid #d9d5ce}
+body:has(.marketplace-container) .filter-group h3{margin-bottom:11px;font:600 11px var(--font-display)}
+body:has(.marketplace-container) .filter-group label{display:flex;align-items:center;gap:7px;margin:9px 0;color:#514d47;font-size:11px}
+body:has(.marketplace-container) .filter-group input[type=checkbox]{margin:0;accent-color:#d93636}
+body:has(.marketplace-container) .filter-group select{width:100%;min-height:39px;padding:8px 10px;border:1px solid #d7d2ca;border-radius:7px;background:#f7f6f2;color:#272421;font-size:11px}
+body:has(.marketplace-container) .apply-filters{background:#d93636;border-radius:7px}
+body:has(.marketplace-container) .filter-close{display:none}
+body:has(.marketplace-container) .manufacturer-results{min-width:0}
+body:has(.marketplace-container) .results-header{align-items:center;margin-bottom:14px}
+body:has(.marketplace-container) .results-header h2{margin:0 0 4px;color:#171615;font:600 21px var(--font-display)}
+body:has(.marketplace-container) #results-count{color:#77716a;font-size:11px}
+body:has(.marketplace-container) .results-header select{min-height:39px;padding:8px 30px 8px 11px;border:1px solid #ddd9d2;border-radius:7px;background:#fff;color:#34312d;font-size:11px}
+body:has(.marketplace-container) .manufacturer-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+body:has(.marketplace-container) .manufacturer-card{min-width:0;overflow:hidden;border:1px solid #e4e0d9;border-radius:10px;background:#fff;box-shadow:0 4px 14px #20180f0a}
+body:has(.marketplace-container) .manufacturer-card:hover{transform:translateY(-3px);border-color:#d3cdc4;box-shadow:0 11px 23px #20180f13}
+body:has(.marketplace-container) .manufacturer-image{height:clamp(105px,10vw,145px);overflow:hidden;background:#e8e5df;color:#77716a;font-size:11px}
+body:has(.marketplace-container) .manufacturer-image img{width:100%;height:100%;object-fit:cover}
+body:has(.marketplace-container) .manufacturer-info{padding:11px 12px}
+body:has(.marketplace-container) .manufacturer-name{align-items:flex-start;flex-wrap:wrap;gap:6px}
+body:has(.marketplace-container) .manufacturer-name h3{min-width:0;color:#211f1d;font:600 14px/1.3 var(--font-display);overflow-wrap:anywhere}
+body:has(.marketplace-container) .verified-badge{padding:4px 7px;background:#e6f3eb;border:1px solid #cee5d6;color:#27704f;font-size:9px}
+body:has(.marketplace-container) .manufacturer-location{margin:5px 0 8px;color:#68635d;font-size:10px}
+body:has(.marketplace-container) .manufacturer-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail{min-width:0;padding:6px 7px;background:#f4f2ee;border:1px solid #ebe7e0;border-radius:6px}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail span{color:#837d75;font-size:8px}
+body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail strong{color:#282522;font-size:10px;overflow-wrap:anywhere}
+body:has(.marketplace-container) .manufacturer-extra{gap:6px;margin-bottom:8px;color:#77716a;font-size:9px}
+body:has(.marketplace-container) .manufacturer-extra span:first-child{color:#5e5952}
+body:has(.marketplace-container) .view-manufacturer{min-height:34px;padding:7px 9px;border:1px solid #d93636;border-radius:7px;background:#fff;color:#b72c2c;font-size:10px}
+body:has(.marketplace-container) .view-manufacturer:hover{background:#d93636;color:#fff;border-color:#d93636}
+body:has(.marketplace-container) .manufacturer-card .save-manufacturer{width:100%;min-height:32px;margin-top:6px;padding:6px 8px;border:1px solid #ddd8d0;border-radius:7px;background:#f6f4f0;color:#393530;font-size:10px}
+body:has(.marketplace-container) .manufacturer-card .save-manufacturer.is-saved{border-color:#d93636;color:#b72c2c}
+body:has(.marketplace-container) .no-results{padding:38px 16px;background:#fff;border:1px solid #e4e0d9;border-radius:10px;color:#68635d;text-align:center}
+body:has(.marketplace-container) .marketplace-footer{margin:0 0 0 236px;padding:28px 20px;background:#090909;border-top:1px solid #292725;color:#f3f0ea}
+body:has(.marketplace-container) .marketplace-footer .footer-logo{font:700 18px var(--font-display);letter-spacing:.04em}
+body:has(.marketplace-container) .marketplace-footer p{color:#99938b}
+@media(max-width:1200px){body:has(.marketplace-container) .marketplace-container{grid-template-columns:205px minmax(0,1fr);gap:15px;padding-right:20px;padding-left:20px}body:has(.marketplace-container) .manufacturer-list{grid-template-columns:repeat(2,minmax(0,1fr))}body:has(.marketplace-container) .marketplace-toolbar{grid-template-columns:minmax(260px,1fr)}body:has(.marketplace-container) .marketplace-category-nav{grid-row:2}}
+@media(max-width:880px){body:has(.marketplace-container) .marketplace-hero{min-height:260px;padding:44px 7%}body:has(.marketplace-container) .marketplace-hero-notes{gap:9px;font-size:10px}body:has(.marketplace-container) .marketplace-container{width:92%;margin:0 auto;padding:20px 0 45px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}body:has(.marketplace-container) .marketplace-toolbar{grid-column:1;grid-template-columns:minmax(0,1fr);gap:11px}body:has(.marketplace-container) .marketplace-category-nav{grid-row:auto}body:has(.marketplace-container) .filter-open{display:inline-flex;grid-row:2;align-self:start;justify-self:start;min-height:40px;margin:0;padding:9px 13px;border:1px solid #d7d2ca;border-radius:7px;background:#eae7e1;color:#282522;font-size:11px}body:has(.marketplace-container) .filter-sidebar{position:fixed;z-index:1402;inset:0 0 0 auto;width:min(88vw,360px);height:100dvh;max-height:100dvh;margin:0;padding:18px 20px 24px;overflow-y:auto;border-radius:13px 0 0 13px;background:#f1efeb;transform:translateX(105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;box-shadow:0 0 45px #0003}body:has(.marketplace-container) .filter-sidebar .filter-header{position:sticky;top:-18px;z-index:2;margin:-18px -20px 12px;padding:17px 20px;background:#f1efeb;border-bottom:1px solid #dedad3}body:has(.marketplace-container) body.filters-open .filter-sidebar,body.filters-open:has(.marketplace-container) .filter-sidebar{transform:translateX(0);visibility:visible}body:has(.marketplace-container) .filter-close{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:8px;border:1px solid #d9d4cc;border-radius:7px;background:#fff;color:#333;font-size:22px}body:has(.marketplace-container) .filter-overlay{display:block;position:fixed;inset:0;z-index:1401;border:0;background:#0008;opacity:0;visibility:hidden;transition:.2s}body.filters-open:has(.marketplace-container) .filter-overlay{opacity:1;visibility:visible}body:has(.marketplace-container) .manufacturer-results{grid-row:3}body:has(.marketplace-container) .marketplace-footer{margin-left:0}}
+@media(max-width:600px){body:has(.marketplace-container) .marketplace-hero{min-height:330px;padding:52px 6%;background-position:62% center}body:has(.marketplace-container) .marketplace-hero .hero-content h1{font-size:clamp(37px,10vw,50px)}body:has(.marketplace-container) .marketplace-hero-notes{display:none}body:has(.marketplace-container) .marketplace-container{width:92%;margin:0 auto 24px;padding-top:16px}body:has(.marketplace-container) .search-container{min-height:46px}body:has(.marketplace-container) .search-container input{font-size:11px;padding:8px}body:has(.marketplace-container) .search-container button{min-height:36px;padding:0 11px;font-size:10px}body:has(.marketplace-container) .marketplace-category-nav{gap:5px}body:has(.marketplace-container) .market-category-chip{padding:8px 10px;font-size:9px}body:has(.marketplace-container) .manufacturer-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}body:has(.marketplace-container) .manufacturer-image{height:112px}body:has(.marketplace-container) .manufacturer-info{padding:9px}body:has(.marketplace-container) .manufacturer-name h3{font-size:12px}body:has(.marketplace-container) .verified-badge{font-size:8px;padding:3px 5px}body:has(.marketplace-container) .manufacturer-location{font-size:9px}body:has(.marketplace-container) .manufacturer-details{gap:5px}body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail{padding:6px 5px}body:has(.marketplace-container) .manufacturer-card .manufacturer-details .detail strong{font-size:9px}body:has(.marketplace-container) .manufacturer-extra{font-size:8px}body:has(.marketplace-container) .view-manufacturer,body:has(.marketplace-container) .manufacturer-card .save-manufacturer{font-size:9px}body:has(.marketplace-container) .results-header h2{font-size:18px}body:has(.marketplace-container) .results-header select{max-width:145px;min-height:35px;padding:6px;font-size:9px}body:has(.marketplace-container) .filter-sidebar{background:#f1efeb!important}body:has(.marketplace-container) .filter-sidebar .filter-header{background:#f1efeb!important}}
+@media(max-width:380px){body:has(.marketplace-container) .manufacturer-list{grid-template-columns:1fr}body:has(.marketplace-container) .manufacturer-image{height:150px}}

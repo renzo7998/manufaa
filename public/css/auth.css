@@ -598,3 +598,67 @@ body {
 .show-password:hover {
     color: white;
 }
+
+/* Migrated from redesign.css */
+/* Account entry pages retain their split layout with a warm, editorial form panel. */
+body:has(.auth-container) .auth-page{background:#f2f0eb}
+body:has(.auth-container) .auth-container{overflow:hidden;border:1px solid #e4dfd8;border-radius:14px;background:#fff;box-shadow:0 22px 70px #100b0718}
+body:has(.auth-container) .auth-brand{background:linear-gradient(0deg,#090909e8,#09090935),url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85') center/cover}
+body:has(.auth-container) .auth-form-section{background:#fff;color:#191816}
+body:has(.auth-container) .auth-header h2{font-family:var(--font-display);font-weight:500;color:#171717;letter-spacing:-.035em}
+body:has(.auth-container) .auth-header p,body:has(.auth-container) .signup-text{color:#777}
+body:has(.auth-container) .auth-brand .small-heading{color:#ee6c68}
+body:has(.auth-container) .auth-brand .brand-content h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.05em}
+body:has(.auth-container) .account-type-content{border-color:#e5e1da;background:#faf9f7}
+body:has(.auth-container) .account-type input:checked+.account-type-content{border-color:#d93636;background:#fff5f4}
+body:has(.auth-container) .auth-divider{color:#938e87}
+
+/* Migrated from redesign.css */
+/* Login and account creation: use the dark red MANUFA auth reference without adding unsupported OAuth buttons. */
+body:has(.auth-container){min-height:100vh;background:#070808;color:#f7f5f2}
+body:has(.auth-container) .auth-page{min-height:100vh;padding:0;background:#070808}
+body:has(.auth-container) .auth-container{width:100%;max-width:none;min-height:100vh;grid-template-columns:minmax(0,.96fr) minmax(520px,1.04fr);overflow:hidden;border:0;border-radius:0;background:#080909;box-shadow:none;backdrop-filter:none}
+body:has(.auth-container) .auth-brand{min-height:100vh;padding:clamp(28px,4vw,64px);border:0;border-right:1px solid #ffffff1c;background:linear-gradient(0deg,#050505dc 0%,#05050577 42%,#0505053b 100%),url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1600&q=88') center/cover}
+body:has(.auth-container) .auth-brand .logo{color:#fff;font-size:24px;letter-spacing:1px}
+body:has(.auth-container) .auth-brand .logo:first-letter{color:#e32831}
+body:has(.auth-container) .auth-brand .brand-content{max-width:540px;margin-bottom:0}
+body:has(.auth-container) .auth-brand .small-heading{margin-bottom:17px;color:#ff696a;font-size:9px;letter-spacing:.16em}
+body:has(.auth-container) .auth-brand .brand-content h1{margin-bottom:16px;color:#f9f7f3;font:600 clamp(45px,6.1vw,78px)/.99 var(--font-display);letter-spacing:-.055em}
+body:has(.auth-container) .auth-brand .brand-content h1 span{color:#e42b31}
+body:has(.auth-container) .auth-brand .brand-content p{max-width:390px;color:#e0dcd6;font-size:14px;line-height:1.65}
+body:has(.auth-container) .auth-form-section{position:relative;min-height:100vh;padding:70px clamp(22px,5vw,78px);align-items:center;background:radial-gradient(circle at 88% 4%,#251313 0,transparent 35%),#090a0a;color:#f7f5f2}
+body:has(.auth-container) .auth-home-link{position:absolute;top:27px;right:clamp(22px,4vw,58px);display:inline-flex;align-items:center;gap:8px;color:#e5e2de;text-decoration:none;font-size:12px}
+body:has(.auth-container) .auth-home-link span{font-size:16px}
+body:has(.auth-container) .auth-home-link:hover{color:#ff6a6b}
+body:has(.auth-container) .auth-form-container{width:100%;max-width:500px;padding:clamp(24px,3vw,44px);border:1px solid #473632;border-radius:16px;background:linear-gradient(145deg,#141414f5,#0c0d0df5);box-shadow:0 22px 65px #0008}
+body:has(.auth-container) .auth-header{margin-bottom:28px}
+body:has(.auth-container) .auth-header h2{margin-bottom:8px;color:#f8f6f3;font:600 clamp(27px,3vw,36px)/1.1 var(--font-display);letter-spacing:-.035em}
+body:has(.auth-container) .auth-header p{color:#c1bfbb;font-size:13px}
+body:has(.auth-container) .form-group{margin-bottom:18px}
+body:has(.auth-container) .form-group>label{margin-bottom:8px;color:#e0ddda;font-size:11px;font-weight:600}
+body:has(.auth-container) .form-group input{height:50px;padding:0 14px;border:1px solid #484646!important;border-radius:9px!important;background:#171818!important;color:#fff!important;font-size:13px}
+body:has(.auth-container) .form-group input::placeholder{color:#aaa7a3}
+body:has(.auth-container) .form-group input:focus{border-color:#dd3438!important;box-shadow:0 0 0 3px #dd34382a!important}
+body:has(.auth-container) .password-wrapper input{padding-right:72px}
+body:has(.auth-container) .show-password{right:10px;padding:6px 8px;border:0!important;border-radius:6px!important;background:transparent!important;color:#d5d0cb!important;font-size:10px}
+body:has(.auth-container) .show-password:hover{background:#ffffff12!important;color:#fff!important}
+body:has(.auth-container) .form-options{margin:2px 0 22px;color:#ddd9d4;font-size:11px}
+body:has(.auth-container) .remember{gap:8px;color:#d7d3ce}
+body:has(.auth-container) .remember input,body:has(.auth-container) .terms input{accent-color:#db292e}
+body:has(.auth-container) .form-options a{color:#f0b1ad}
+body:has(.auth-container) .form-options a:hover{color:#fff}
+body:has(.auth-container) .auth-button{min-height:50px;padding:14px;border:0!important;border-radius:8px!important;background:linear-gradient(100deg,#e3262c,#b70f20)!important;color:#fff!important;font-size:13px;font-weight:700}
+body:has(.auth-container) .auth-button:hover{transform:translateY(-1px);box-shadow:0 9px 22px #bb172744}
+body:has(.auth-container) .auth-button:disabled{opacity:.6;cursor:wait}
+body:has(.auth-container) .signup-text{margin-top:22px;color:#cfcbc6;font-size:12px}
+body:has(.auth-container) .signup-text a{margin-left:5px;color:#ff5054;font-weight:700}
+body:has(.auth-container) .signup-text a:hover{color:#ff8b8d}
+body:has(.auth-container) .account-types{gap:10px}
+body:has(.auth-container) .account-type-content{min-height:85px;padding:14px;border:1px solid #494644!important;border-radius:8px!important;background:#171818!important}
+body:has(.auth-container) .account-type-content strong{color:#f7f4f0;font-size:12px}
+body:has(.auth-container) .account-type-content span{color:#bdb9b3;font-size:10px}
+body:has(.auth-container) .account-type input:checked+.account-type-content{border-color:#e04448!important;background:#291718!important;box-shadow:0 0 0 2px #df32331f}
+body:has(.auth-container) .account-type input:focus-visible+.account-type-content{outline:2px solid #f06a6d;outline-offset:2px}
+body:has(.auth-container) .terms{margin:4px 0 18px;color:#cfcbc6;font-size:10px}
+@media(max-width:850px){body:has(.auth-container) .auth-container{grid-template-columns:minmax(0,1fr);min-height:100vh}body:has(.auth-container) .auth-brand{min-height:320px;padding:25px 7% 27px;background-position:center 44%}body:has(.auth-container) .auth-brand .brand-content{margin:35px 0 0}body:has(.auth-container) .auth-brand .brand-content h1{font-size:clamp(38px,8vw,58px)}body:has(.auth-container) .auth-form-section{min-height:auto;padding:52px 6% 42px}body:has(.auth-container) .auth-home-link{top:16px;right:6%}body:has(.auth-container) .auth-form-container{max-width:560px}}
+@media(max-width:500px){body:has(.auth-container) .auth-brand{min-height:270px;padding:20px 22px;background-position:58% center}body:has(.auth-container) .auth-brand .brand-content{margin-top:28px}body:has(.auth-container) .auth-brand .brand-content h1{font-size:39px}body:has(.auth-container) .auth-brand .brand-content p{font-size:11px}body:has(.auth-container) .auth-form-section{padding:50px 15px 30px}body:has(.auth-container) .auth-form-container{padding:22px 18px;border-radius:12px}body:has(.auth-container) .auth-header{margin-bottom:21px}body:has(.auth-container) .auth-header h2{font-size:27px}body:has(.auth-container) .account-types{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body:has(.auth-container) .account-type-content{padding:11px 9px}.auth-brand .logo{font-size:19px!important}}

@@ -767,3 +767,211 @@ footer p {
 #verification-modal[hidden] {
     display: none !important;
 }
+
+/* Migrated from redesign.css */
+/* Product detail: a stronger gallery and sourcing layout, using existing product data. */
+body:has(.product-page) .product-page{width:min(94%,1500px);max-width:1500px;padding:24px 0 76px}
+body:has(.product-page) .product-breadcrumb{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#77716a;font-size:12px}
+body:has(.product-page) .product-breadcrumb a{color:#393530;text-decoration:none}
+body:has(.product-page) .product-breadcrumb a:hover{color:var(--red)}
+body:has(.product-page) .product-breadcrumb span:nth-child(even){color:#b9b3aa}
+body:has(.product-page) .product-main{grid-template-columns:minmax(0,1.02fr) minmax(430px,.98fr);gap:clamp(22px,3vw,44px);align-items:start}
+body:has(.product-page) .product-gallery{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:stretch}
+body:has(.product-page) .main-product-image{grid-column:2;grid-row:1;min-height:clamp(490px,58vw,690px);max-height:690px;border-radius:13px;background:#e6e2dc}
+body:has(.product-page) .main-product-image img{min-height:clamp(490px,58vw,690px);max-height:690px;object-fit:contain;background:#e6e2dc}
+body:has(.product-page) .product-thumbnails{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;margin:0;overflow-y:auto;overflow-x:hidden;padding:0 2px 0 0;max-height:690px}
+body:has(.product-page) .product-thumbnail{flex:0 0 88px;width:78px;height:88px;border:1px solid #d8d3cb;border-radius:9px;background:#e6e2dc;opacity:1}
+body:has(.product-page) .product-thumbnail.active{border:2px solid var(--red)}
+body:has(.product-page) .product-information{position:static;padding:clamp(22px,3vw,38px);border-radius:14px;background:#fff;border:1px solid #e6e1da;box-shadow:0 12px 34px #21160d0b}
+body:has(.product-page) .product-kicker{display:block;margin:0 0 8px;color:#a33a38;font-size:9px;font-weight:700;letter-spacing:.16em}
+body:has(.product-page) .product-information .product-category{display:inline-flex;margin:0 0 12px;padding:6px 9px;border-radius:999px;background:#f4efea;color:#756d63;font-size:10px;letter-spacing:.08em}
+body:has(.product-page) .product-information h1{max-width:700px;margin:0 0 14px;font:600 clamp(30px,3.2vw,46px)/1.02 var(--font-display);letter-spacing:-.035em}
+body:has(.product-page) .product-maker-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 20px;color:#77716a;font-size:12px}
+body:has(.product-page) .product-maker-line strong{color:#262320;font-size:13px}
+body:has(.product-page) .product-maker-line .verified-badge{margin:0}
+body:has(.product-page) .maker-location-inline{padding-left:9px;border-left:1px solid #ddd7cf;color:#5d5852}
+body:has(.product-page) .product-description{max-width:680px;margin:0 0 22px;color:#625d56;font-size:14px;line-height:1.7}
+body:has(.product-page) .product-details{gap:8px;margin:0 0 22px}
+body:has(.product-page) .product-details .detail{min-width:0;padding:13px 12px;background:#f7f5f2;border:1px solid #ebe7e1;border-radius:8px}
+body:has(.product-page) .detail span{margin-bottom:6px;color:#77716a;font-size:8px;letter-spacing:.08em}
+body:has(.product-page) .detail strong{color:#201e1c;font-size:13px;overflow-wrap:anywhere}
+body:has(.product-page) .manufacturer-box{position:relative;margin-top:4px;padding:18px 18px 16px;border:1px solid #e9e5df;border-radius:10px;background:#fbfaf8}
+body:has(.product-page) .manufacturer-box>span:first-child{margin-bottom:7px;color:#8b847b;font-size:9px}
+body:has(.product-page) .manufacturer-box h3{margin:0 0 5px;color:#211f1d;font-size:17px;font-weight:650}
+body:has(.product-page) .manufacturer-box .verified-badge{display:inline-flex;width:max-content;margin:0 0 8px;padding:4px 8px;border-radius:999px;background:#def3e5;color:#176c3a;font-size:10px;font-weight:600}
+body:has(.product-page) .manufacturer-box p{margin:0 0 9px;color:#6f6961;font-size:11px}
+body:has(.product-page) .manufacturer-box a{color:#292623;font-size:11px;font-weight:650;text-decoration:none}
+body:has(.product-page) .product-actions{margin-top:12px}
+body:has(.product-page) #message-button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:13px 16px;border:0;border-radius:8px;background:linear-gradient(100deg,#df292d,#ad101c);color:#fff;font-size:13px;font-weight:650;text-decoration:none}
+body:has(.product-page) #message-button:hover{background:#a91920}
+body:has(.product-page) .product-description-section{max-width:none;margin-top:28px;padding:27px 30px;border:1px solid #e6e1da;border-radius:12px;background:#fff}
+body:has(.product-page) .product-description-section h2{margin-bottom:10px;font:600 24px/1.2 var(--font-display)}
+body:has(.product-page) #full-description{max-width:850px;font-size:13px;line-height:1.8}
+@media(max-width:900px){body:has(.product-page) .product-main{grid-template-columns:minmax(0,1fr);gap:20px}body:has(.product-page) .product-gallery{grid-template-columns:66px minmax(0,1fr)}body:has(.product-page) .main-product-image,body:has(.product-page) .main-product-image img{min-height:clamp(380px,72vw,580px);max-height:580px}body:has(.product-page) .product-thumbnails{max-height:580px}body:has(.product-page) .product-thumbnail{flex-basis:75px;width:64px;height:75px}}
+@media(max-width:600px){body:has(.product-page) .product-page{width:94%;padding:16px 0 42px}body:has(.product-page) .product-breadcrumb{gap:7px;margin-bottom:12px;font-size:10px}body:has(.product-page) .product-gallery{grid-template-columns:58px minmax(0,1fr);gap:8px}body:has(.product-page) .main-product-image,body:has(.product-page) .main-product-image img{min-height:380px;max-height:480px;border-radius:10px}body:has(.product-page) .product-thumbnail{flex-basis:66px;width:56px;height:66px}body:has(.product-page) .product-information{padding:19px 16px}body:has(.product-page) .product-details{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body:has(.product-page) .product-details .detail{padding:10px 8px}body:has(.product-page) .detail strong{font-size:11px}body:has(.product-page) .product-description-section{padding:20px 17px}}
+
+/* Migrated from redesign.css */
+/* Manufacturer public profile — business information stays API-driven. */
+body:has(.profile-hero){background:#f3f1ed;color:#171717}
+body:has(.profile-hero) .profile-container{width:min(90%,1320px);max-width:none;padding:35px 0 80px}
+body:has(.profile-hero) .profile-hero{padding:clamp(24px,4vw,48px);background:#fff;border:1px solid #e7e3dc;border-radius:14px;box-shadow:0 8px 28px #21160d09}
+body:has(.profile-hero) .profile-image{border-radius:12px;background:#e6e2db;overflow:hidden}
+body:has(.profile-hero) .profile-main-info h1{font:500 clamp(28px,4vw,45px) var(--font-display);color:#171717}
+body:has(.profile-hero) .profile-description,body:has(.profile-hero) .profile-location{color:#777}
+body:has(.profile-hero) .profile-stats{margin:17px 0 30px;gap:13px}
+body:has(.profile-hero) .profile-stat,body:has(.profile-hero) .profile-section,body:has(.profile-hero) .product-card{background:#fff;border:1px solid #e7e3dc;border-radius:11px;color:#242220}
+body:has(.profile-hero) .profile-stat span,body:has(.profile-hero) .profile-section p{color:#777}
+body:has(.profile-hero) .contact-button{background:var(--red);border-radius:8px}
+
+/* Migrated from redesign.css */
+/* Public manufacturer details and product grids. */
+body:has(.profile-hero) .profile-card,body:has(.profile-hero) .profile-section,body:has(.profile-hero) .review-card{background:#fff;color:#211f1d;border:1px solid #e7e3dc;border-radius:12px;box-shadow:0 5px 22px #21160d08}
+body:has(.profile-hero) .profile-card h2,body:has(.profile-hero) .profile-section h2,body:has(.profile-hero) .product-card h3{font-family:var(--font-display);color:#211f1d}
+body:has(.profile-hero) .profile-stat strong{color:#171717}
+body:has(.profile-hero) .profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(.profile-hero) .product-card{overflow:hidden}
+body:has(.profile-hero) .product-image,body:has(.profile-hero) .product-image img{background:#e9e6df}
+body:has(.profile-hero) .contact-button,body:has(.profile-hero) .verification-action{background:var(--red);border-color:var(--red);color:#fff;border-radius:8px}
+body:has(.profile-hero) .verified-badge{color:#28704f;background:#e8f4ec;border-color:#cae6d4}
+
+/* Migrated from redesign.css */
+/* Public manufacturer profile: warm editorial layout with real profile data. */
+body:has(.public-manufacturer-profile){min-height:100vh;background:#f7f6f4;color:#171717}
+body:has(.public-manufacturer-profile) .profile-container{width:100%;max-width:none;margin:0 auto;background:#f8f7f5}
+body:has(.public-manufacturer-profile) .profile-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:24px;min-height:230px;padding:30px clamp(24px,4vw,58px);overflow:hidden;border:0;border-radius:0;background:radial-gradient(ellipse at 74% 45%,#302724 0,transparent 38%),linear-gradient(105deg,#101111 0%,#171514 58%,#090a0a 100%);color:#fff}
+body:has(.public-manufacturer-profile) .profile-hero:after{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(90deg,#080909 0%,#080909c9 50%,#08090942 100%),repeating-linear-gradient(130deg,transparent 0 86px,#ffffff08 87px 89px)}
+body:has(.public-manufacturer-profile) .profile-image{width:136px;height:136px;overflow:hidden;border:1px solid #ffffff70;border-radius:50%;background:#090909;color:#aaa}
+body:has(.public-manufacturer-profile) .profile-image img{object-fit:cover}
+body:has(.public-manufacturer-profile) .manufacturer-profile-initial{display:grid;width:100%;height:100%;place-items:center;color:#fff;font:700 48px var(--font-display)}
+body:has(.public-manufacturer-profile) .profile-main-info{min-width:0;display:block}
+body:has(.public-manufacturer-profile) .profile-main-info{padding-right:220px}
+body:has(.public-manufacturer-profile) .profile-name{gap:10px;margin:0 0 7px}
+body:has(.public-manufacturer-profile) .profile-name h1{color:#fff;font:700 clamp(26px,3.1vw,38px)/1.1 var(--font-display);letter-spacing:-.04em}
+body:has(.public-manufacturer-profile) .verified-badge{padding:6px 11px;background:#1b704b;color:#fff;border:0;font-size:10px;letter-spacing:.02em}
+body:has(.public-manufacturer-profile) .profile-location{margin:0 0 6px;color:#e3e0dd;font-size:13px}
+body:has(.public-manufacturer-profile) .profile-rating{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:#f5f4f2;font-size:12px}
+body:has(.public-manufacturer-profile) .profile-rating span{margin:0;color:#eee;font-size:12px}
+body:has(.public-manufacturer-profile) .profile-rating .profile-stars{color:#ff9b2f;letter-spacing:.08em}
+body:has(.public-manufacturer-profile) .profile-description{max-width:650px;margin:0 0 13px;color:#d1ceca;font-size:13px;line-height:1.5}
+body:has(.public-manufacturer-profile) .profile-hero-facts{display:flex;flex-wrap:wrap;gap:0;color:#c5c2bf;font-size:10px}
+body:has(.public-manufacturer-profile) .profile-hero-facts>span{display:flex;flex-direction:column;gap:4px;padding:0 18px;border-left:1px solid #ffffff32}
+body:has(.public-manufacturer-profile) .profile-hero-facts>span:first-child{padding-left:0;border-left:0}
+body:has(.public-manufacturer-profile) .profile-hero-facts strong{color:#fff;font-size:12px}
+body:has(.public-manufacturer-profile) .profile-hero-actions{position:absolute;right:clamp(24px,4vw,58px);bottom:30px;display:flex;gap:9px}
+body:has(.public-manufacturer-profile) .contact-button{min-height:40px;padding:10px 17px;border-radius:8px;background:linear-gradient(105deg,#e42a31,#b70d20);font-size:11px}
+body:has(.public-manufacturer-profile) .contact-button:hover{background:#bc1925}
+body:has(.public-manufacturer-profile) .save-profile-button{min-height:40px;padding:9px 16px;border:1px solid #ffffff8a;border-radius:8px;background:#101111;color:#fff;font-size:11px;cursor:pointer}
+body:has(.public-manufacturer-profile) .save-profile-button.is-saved{border-color:#ed6a6d;color:#ff777a}
+body:has(.public-manufacturer-profile) .profile-tabs{position:sticky;top:64px;z-index:20;display:flex;gap:28px;padding:0 clamp(24px,3.2vw,48px);border-bottom:1px solid #e5e2df;background:#faf9f8}
+body:has(.public-manufacturer-profile) .profile-tabs a{position:relative;padding:16px 0 13px;color:#444;font-size:12px;font-weight:600}
+body:has(.public-manufacturer-profile) .profile-tabs a:hover,body:has(.public-manufacturer-profile) .profile-tabs a.active{color:#171717}
+body:has(.public-manufacturer-profile) .profile-tabs a.active:after{position:absolute;right:0;bottom:-1px;left:0;height:2px;content:"";background:#d62830}
+body:has(.public-manufacturer-profile) .profile-content-layout{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:26px;max-width:1440px;margin:0 auto;padding:20px clamp(20px,3.2vw,48px) 44px}
+body:has(.public-manufacturer-profile) .profile-content-main{min-width:0}
+body:has(.public-manufacturer-profile) .profile-section{min-width:0;margin:0 0 18px;padding:18px;scroll-margin-top:130px}
+body:has(.public-manufacturer-profile) .profile-section h2,body:has(.public-manufacturer-profile) .section-title h2{margin:0 0 10px;color:#171717;font:700 18px/1.2 var(--font-display);letter-spacing:-.025em}
+body:has(.public-manufacturer-profile) .profile-about-section p{max-width:860px;color:#55514e;font-size:12px;line-height:1.7}
+body:has(.public-manufacturer-profile) .section-title{display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:0;margin:0 0 11px}
+body:has(.public-manufacturer-profile) .section-title>span{color:#777;font-size:10px}
+body:has(.public-manufacturer-profile) .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body:has(.public-manufacturer-profile) .product-card{overflow:hidden;border:1px solid #e5e2df;border-radius:10px;background:#fff;color:#171717;box-shadow:0 3px 12px #19120b08}
+body:has(.public-manufacturer-profile) .product-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #19120b12}
+body:has(.public-manufacturer-profile) .product-image{height:150px;border-radius:0;background:#e9e6e2}
+body:has(.public-manufacturer-profile) .product-content{padding:11px 12px 13px}
+body:has(.public-manufacturer-profile) .product-category{margin-bottom:4px;color:#827a73;font-size:9px;letter-spacing:.05em}
+body:has(.public-manufacturer-profile) .product-content h3{margin-bottom:5px;color:#171717;font-size:13px}
+body:has(.public-manufacturer-profile) .product-content p{margin-bottom:8px;color:#68635e;font-size:10px}
+body:has(.public-manufacturer-profile) .product-details{gap:10px;margin-bottom:8px}
+body:has(.public-manufacturer-profile) .product-details span{color:#827a73;font-size:8px}
+body:has(.public-manufacturer-profile) .product-details strong{color:#302d2a;font-size:10px}
+body:has(.public-manufacturer-profile) .production-type{padding:5px 7px;background:#f3f1ee;color:#57514c;font-size:9px}
+body:has(.public-manufacturer-profile) .specialty-list{gap:7px}
+body:has(.public-manufacturer-profile) .specialty-list span{padding:7px 10px;border:1px solid #e5e2df;background:#f1efed;color:#514d49;font-size:10px}
+body:has(.public-manufacturer-profile) .manufacturer-reviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body:has(.public-manufacturer-profile) .manufacturer-review-card{padding:13px;border:1px solid #e6e3e0;border-radius:9px;background:#fff}
+body:has(.public-manufacturer-profile) .manufacturer-review-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+body:has(.public-manufacturer-profile) .manufacturer-review-heading strong{color:#24211e;font-size:11px}
+body:has(.public-manufacturer-profile) .manufacturer-review-stars{color:#f09029;font-size:12px;letter-spacing:.04em}
+body:has(.public-manufacturer-profile) .manufacturer-review-card p,.reviews-empty{color:#5e5954;font-size:11px;line-height:1.55}
+body:has(.public-manufacturer-profile) .profile-sidebar{display:flex;flex-direction:column;gap:12px}
+body:has(.public-manufacturer-profile) .profile-side-card{padding:16px;border:1px solid #e6e3e0;border-radius:11px;background:#fff;box-shadow:0 5px 18px #16100a08}
+body:has(.public-manufacturer-profile) .profile-side-card h2{margin:0 0 13px;color:#171717;font:700 15px/1.2 var(--font-display)}
+body:has(.public-manufacturer-profile) .profile-side-card dl{display:grid;gap:12px;margin:0 0 15px}
+body:has(.public-manufacturer-profile) .profile-side-card dl>div{display:grid;grid-template-columns:1fr;gap:3px}
+body:has(.public-manufacturer-profile) .profile-side-card dt{color:#77716b;font-size:9px}
+body:has(.public-manufacturer-profile) .profile-side-card dd{margin:0;color:#262320;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+body:has(.public-manufacturer-profile) .manufacturer-social-links{display:grid;gap:8px;margin:0 0 14px}
+body:has(.public-manufacturer-profile) .manufacturer-social-links[hidden]{display:none}
+body:has(.public-manufacturer-profile) .manufacturer-social-heading{margin:0 0 1px;color:#77716b;font:700 9px/1.3 var(--font-body);letter-spacing:.08em;text-transform:uppercase}
+body:has(.public-manufacturer-profile) .manufacturer-social-link{display:flex;min-width:0;min-height:40px;align-items:center;gap:9px;padding:7px 10px;border:1px solid #e7e3dd;border-radius:8px;background:#faf9f7;color:#2a2724;font-size:11px;font-weight:600;text-decoration:none;transition:border-color .18s ease,background .18s ease}
+body:has(.public-manufacturer-profile) .manufacturer-social-link:hover{border-color:#d93636;background:#fff;color:#a92529}
+body:has(.public-manufacturer-profile) .manufacturer-social-icon{display:grid;width:25px;height:25px;flex:none;place-items:center;border-radius:7px;background:#f1e8e6;color:#bd2d31;font-size:15px}
+body:has(.public-manufacturer-profile) .manufacturer-social-arrow{margin-left:auto;color:#8a837b;font-size:15px}
+body:has(.public-manufacturer-profile) .side-contact-button{width:100%}
+body:has(.public-manufacturer-profile) .verification-details-card p{margin:0 0 12px;color:#5c5752;font-size:10px;line-height:1.5}
+body:has(.public-manufacturer-profile) .verification-status-label{display:inline-flex;padding:6px 9px;border-radius:20px;background:#f0efed;color:#6a625d;font-size:9px;font-weight:700}
+body:has(.public-manufacturer-profile) .verification-status-label.is-verified{background:#edf5ef;color:#276a48}
+body:has(.public-manufacturer-profile) .profile-container~footer{margin-top:0;background:#080909;color:#aaa}
+@media(max-width:900px){body:has(.public-manufacturer-profile) .profile-content-layout{grid-template-columns:minmax(0,1fr) 250px;gap:16px}body:has(.public-manufacturer-profile) .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:has(.public-manufacturer-profile) .profile-main-info{padding-right:0}body:has(.public-manufacturer-profile) .profile-hero-actions{position:static;margin-top:14px}}
+@media(max-width:700px){body:has(.public-manufacturer-profile) .profile-hero{grid-template-columns:76px minmax(0,1fr);gap:14px;min-height:0;padding:24px 20px}body:has(.public-manufacturer-profile) .profile-image{width:76px;height:76px}body:has(.public-manufacturer-profile) .profile-name{align-items:flex-start}body:has(.public-manufacturer-profile) .profile-name h1{font-size:24px}body:has(.public-manufacturer-profile) .profile-description{font-size:11px}body:has(.public-manufacturer-profile) .profile-hero-facts{gap:9px}body:has(.public-manufacturer-profile) .profile-hero-facts>span{padding:0 9px;font-size:8px}body:has(.public-manufacturer-profile) .profile-hero-facts strong{font-size:10px}body:has(.public-manufacturer-profile) .profile-tabs{top:62px;gap:22px;padding:0 20px;overflow-x:auto}body:has(.public-manufacturer-profile) .profile-tabs a{flex:none;font-size:11px}body:has(.public-manufacturer-profile) .profile-content-layout{grid-template-columns:minmax(0,1fr);padding:18px 18px 30px}body:has(.public-manufacturer-profile) .profile-sidebar{grid-row:1}body:has(.public-manufacturer-profile) .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:has(.public-manufacturer-profile) .product-image{height:130px}body:has(.public-manufacturer-profile) .manufacturer-reviews{grid-template-columns:1fr}}
+@media(max-width:430px){body:has(.public-manufacturer-profile) .profile-hero{grid-template-columns:58px minmax(0,1fr);gap:11px;padding:20px 14px}body:has(.public-manufacturer-profile) .profile-image{width:58px;height:58px}body:has(.public-manufacturer-profile) .profile-name h1{font-size:20px}body:has(.public-manufacturer-profile) .profile-content-layout{padding-right:13px;padding-left:13px}body:has(.public-manufacturer-profile) .product-grid{grid-template-columns:1fr}body:has(.public-manufacturer-profile) .product-image{height:190px}body:has(.public-manufacturer-profile) .profile-hero-facts>span{padding:0 7px}body:has(.public-manufacturer-profile) .profile-hero-actions{flex-wrap:wrap}}
+
+/* Migrated from redesign.css */
+/* Prevent long names, descriptions, and prices from stretching profile cards. */
+body:has(.public-manufacturer-profile) .profile-content-layout,
+body:has(.public-manufacturer-profile) .profile-content-layout>* ,
+body:has(.public-manufacturer-profile) .profile-content-main,
+body:has(.public-manufacturer-profile) .profile-sidebar,
+body:has(.public-manufacturer-profile) .profile-section,
+body:has(.public-manufacturer-profile) .product-card,
+body:has(.public-manufacturer-profile) .product-content,
+body:has(.public-manufacturer-profile) .profile-side-card,
+body:has(.public-manufacturer-profile) .manufacturer-review-card{min-width:0}
+body:has(.public-manufacturer-profile) .profile-name h1,
+body:has(.public-manufacturer-profile) .profile-description,
+body:has(.public-manufacturer-profile) .profile-hero-facts strong,
+body:has(.public-manufacturer-profile) .product-content h3,
+body:has(.public-manufacturer-profile) .product-content p,
+body:has(.public-manufacturer-profile) .product-details strong,
+body:has(.public-manufacturer-profile) .profile-side-card dd,
+body:has(.public-manufacturer-profile) .manufacturer-review-heading strong,
+body:has(.public-manufacturer-profile) .manufacturer-review-card p{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+body:has(.public-manufacturer-profile) .profile-name h1{flex:0 1 auto}
+body:has(.public-manufacturer-profile) .profile-hero-facts{min-width:0}
+body:has(.public-manufacturer-profile) .product-card{width:100%}
+body:has(.public-manufacturer-profile) .product-details{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
+body:has(.public-manufacturer-profile) .product-details>div{min-width:0;max-width:100%}
+body:has(.public-manufacturer-profile) .manufacturer-review-heading{min-width:0;align-items:flex-start}
+body:has(.public-manufacturer-profile) .manufacturer-review-heading strong{flex:1 1 auto}
+body:has(.public-manufacturer-profile) .manufacturer-review-stars{flex:0 0 auto}
+body:has(.public-manufacturer-profile) .contact-facts-card dl{min-width:0}
+body:has(.public-manufacturer-profile) .profile-hero-actions{flex-wrap:wrap}
+
+/* Migrated from redesign.css */
+/* Public manufacturer profile content stays clear of the shared left rail. */
+@media(max-width:1080px) and (min-width:881px){body:has(.public-manufacturer-profile) .profile-content-layout{grid-template-columns:minmax(0,1fr) 250px;gap:16px;padding-right:20px;padding-left:20px}body:has(.public-manufacturer-profile) .profile-hero{padding-left:24px}}
+
+/* Migrated from redesign.css */
+/* Reuse the shared account navigation as the public profile's desktop rail. */
+body:has(.public-manufacturer-profile) .site-header{position:fixed;inset:0 auto 0 0;z-index:1300;width:244px;height:100dvh;min-height:100dvh;padding:20px 14px 16px;display:flex;flex-direction:column;align-items:stretch;gap:16px;background:#0a0b0b;border-right:1px solid #282a2a;backdrop-filter:none}
+body:has(.public-manufacturer-profile) .site-logo{padding:4px 10px 15px;color:#f5f3f0;font-size:19px}
+body:has(.public-manufacturer-profile) .site-logo span{display:grid;width:27px;height:27px;place-items:center;border-radius:5px;background:#df292e;color:#fff;font-size:14px}
+body:has(.public-manufacturer-profile) .site-toggle,body:has(.public-manufacturer-profile) .site-nav-head{display:none!important}
+body:has(.public-manufacturer-profile) .site-nav{position:static;inset:auto;width:100%;height:auto;min-height:0;margin:0;padding:0;display:flex;flex:1;flex-direction:column;align-items:stretch;gap:5px;overflow:visible;transform:none;visibility:visible;background:transparent;border:0}
+body:has(.public-manufacturer-profile) .site-nav>a{min-height:42px;padding:11px 12px;border:1px solid transparent;border-radius:8px;color:#d1cfcc;font-size:12px;white-space:normal}
+body:has(.public-manufacturer-profile) .site-nav>a:hover{background:#181a1a;color:#fff}
+body:has(.public-manufacturer-profile) .site-nav>a.active{position:relative;border-color:#452526;background:linear-gradient(100deg,#561d20,#251718);color:#fff}
+body:has(.public-manufacturer-profile) .site-nav>a.active:before{position:absolute;top:8px;bottom:8px;left:0;width:3px;border-radius:4px;background:#e22e33;content:""}
+body:has(.public-manufacturer-profile) .site-actions{display:flex;width:auto;min-height:0;margin:auto 0 0;padding:14px 0 0;flex-direction:column;align-items:stretch;gap:8px;border:0;border-top:1px solid #282a2a;background:transparent}
+body:has(.public-manufacturer-profile) .site-actions .site-btn{width:100%;padding:10px 12px;border-radius:8px;color:#ccc9c5;font-size:11px;text-align:left}
+body:has(.public-manufacturer-profile) .profile-container{width:calc(100% - 244px);margin:0 0 0 244px}
+body:has(.public-manufacturer-profile) .profile-container{padding-top:0}
+body:has(.public-manufacturer-profile) .profile-hero{min-height:230px;padding-right:30px;padding-left:36px}
+body:has(.public-manufacturer-profile) .profile-tabs{top:0;padding-right:30px;padding-left:30px}
+body:has(.public-manufacturer-profile) .profile-content-layout{max-width:none;padding-right:30px;padding-left:30px}
+body:has(.public-manufacturer-profile) .profile-container~footer{width:calc(100% - 244px);margin-left:244px}
+@media(max-width:880px){body:has(.public-manufacturer-profile) .site-header{position:sticky;inset:auto;width:100%;height:62px;min-height:62px;padding:0 5%;flex-direction:row;align-items:center;gap:12px;border-right:0;border-bottom:1px solid #ffffff1c}body:has(.public-manufacturer-profile) .site-logo{padding:0}body:has(.public-manufacturer-profile) .site-toggle{display:block!important;visibility:visible;opacity:1;pointer-events:auto}body:has(.public-manufacturer-profile) .site-nav-head{display:flex!important}body:has(.public-manufacturer-profile) .site-header .site-nav{position:fixed;inset:0 auto 0 0;width:min(82vw,340px);height:100dvh;padding:0 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;background:#101010;border-right:1px solid #ffffff1c;z-index:1201}body:has(.public-manufacturer-profile) .site-header.open .site-nav{transform:translateX(0);visibility:visible}body:has(.public-manufacturer-profile) .site-header .site-nav>a{min-height:0;padding:14px}body:has(.public-manufacturer-profile) .site-header .site-actions{display:flex;position:static;width:100%;height:auto;min-height:0;margin:auto 0 0;padding:16px 0 max(8px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:10px;transform:none;visibility:visible;background:transparent;border:0;border-top:1px solid #ffffff1c;z-index:auto}body:has(.public-manufacturer-profile) .site-header .site-actions .site-btn{display:block;width:100%;text-align:center}body:has(.public-manufacturer-profile) .site-header.open~.site-nav-overlay{display:block!important}body:has(.public-manufacturer-profile) .profile-container{width:100%;margin:0}body:has(.public-manufacturer-profile) .profile-tabs{top:62px;padding-right:20px;padding-left:20px}body:has(.public-manufacturer-profile) .profile-hero{padding:24px 20px}body:has(.public-manufacturer-profile) .profile-content-layout{padding:18px 18px 30px}body:has(.public-manufacturer-profile) .profile-container~footer{width:100%;margin-left:0}}
+body:has(.public-manufacturer-profile) .profile-tabs a.active{color:#171717!important;background:transparent!important;border:0!important;border-radius:0!important}
+body:has(.messages-page) .messages-page .panel-header{background:#f5f4f1;border-color:#e6e2dc;color:#171717}
+body:has(.messages-page) .messages-page .panel-header h2{color:#171717}
+body:has(.messages-page) .messages-page .panel-header>span{background:#262828;color:#f5f4f1}

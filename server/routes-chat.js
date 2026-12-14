@@ -63,43 +63,67 @@ router.get("/", async (req, res) => {
     (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id
         AND sender_id != ? AND read_at IS NULL) AS unread`;
 
-  const rows = isBrand
-    ? await db.prepare(
-        `SELECT c.id, c.manufacturer_id, mp.name AS other_name,
-                mp.profile_image AS other_image, (vs.status='approved') AS other_verified, NULL AS brand_id, ${common}
-         FROM conversations c
-         JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
-         LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id
-         WHERE c.brand_user_id = ? AND ${HAS_MESSAGES}
-         ORDER BY last_at DESC, c.id DESC`
-      ).all(userId, userId)
-    : await db.prepare(
-        `SELECT c.id, c.manufacturer_id,
-                CASE WHEN other_user.account_type = 'manufacturer' THEN sender_mp.name ELSE COALESCE(bp.data::jsonb ->> 'brandName', other_user.name) END AS other_name,
-                CASE WHEN other_user.account_type = 'manufacturer' THEN COALESCE(sender_mp.profile_image, '') ELSE COALESCE(bp.data::jsonb ->> 'profileImage', bp.data::jsonb ->> 'logo', bp.data::jsonb ->> 'brandLogo', '') END AS other_image,
-                CASE WHEN other_user.account_type = 'manufacturer' THEN (sender_vs.status='approved') ELSE false END AS other_verified,
-                bp.id AS brand_id, other_user.account_type AS other_type,
-                CASE WHEN other_user.account_type = 'manufacturer' THEN 'manufacturer.html?id=' || sender_mp.id ELSE 'brand-public.html?id=' || COALESCE(bp.id, other_user.id) END AS other_profile_url,
-                ${common}
-         FROM conversations c
-         JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
-         JOIN users other_user ON other_user.id = c.brand_user_id
-         LEFT JOIN brand_profiles bp ON bp.user_id = c.brand_user_id
-         LEFT JOIN manufacturer_profiles sender_mp ON sender_mp.user_id = other_user.id
-         LEFT JOIN verification_submissions sender_vs ON sender_vs.manufacturer_id = sender_mp.id
-         WHERE mp.user_id = ? AND other_user.id != ? AND ${HAS_MESSAGES}
-         UNION ALL
-         SELECT c.id, c.manufacturer_id, target_mp.name AS other_name,
-                COALESCE(target_mp.profile_image, '') AS other_image,
-                (target_vs.status='approved') AS other_verified, NULL AS brand_id,
-                'manufacturer' AS other_type, 'manufacturer.html?id=' || target_mp.id AS other_profile_url,
-                ${common}
-         FROM conversations c
-         JOIN manufacturer_profiles target_mp ON target_mp.id = c.manufacturer_id
-         LEFT JOIN verification_submissions target_vs ON target_vs.manufacturer_id = target_mp.id
-         WHERE c.brand_user_id = ? AND target_mp.user_id != ? AND ${HAS_MESSAGES}
-         ORDER BY last_at DESC, id DESC`
-      ).all(userId, userId, userId, userId, userId, userId);
+  let rows;
+
+  if (isBrand) {
+    rows = await db.prepare(
+      `SELECT c.id, c.manufacturer_id, mp.name AS other_name,
+              mp.profile_image AS other_image, (vs.status='approved') AS other_verified,
+              NULL AS brand_id,
+              (SELECT text FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_text,
+              (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_at,
+              (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id
+                 AND sender_id != ? AND read_at IS NULL) AS unread
+       FROM conversations c
+       JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
+       LEFT JOIN verification_submissions vs ON vs.manufacturer_id = mp.id
+       WHERE c.brand_user_id = ? AND ${HAS_MESSAGES}
+       ORDER BY last_at DESC, c.id DESC`
+    ).all(userId, userId);
+  } else {
+    // Conversations where this manufacturer is the recipient of a brand message.
+    const incoming = await db.prepare(
+      `SELECT c.id, c.manufacturer_id,
+              COALESCE(bp.data::jsonb ->> 'brandName', other_user.name) AS other_name,
+              COALESCE(bp.data::jsonb ->> 'profileImage',
+                       bp.data::jsonb ->> 'logo',
+                       bp.data::jsonb ->> 'brandLogo', '') AS other_image,
+              false AS other_verified, bp.id AS brand_id, 'brand' AS other_type,
+              'brand-public.html?id=' || COALESCE(bp.id, other_user.id) AS other_profile_url,
+              (SELECT text FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_text,
+              (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_at,
+              (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id
+                 AND sender_id != ? AND read_at IS NULL) AS unread
+       FROM conversations c
+       JOIN manufacturer_profiles own_mp ON own_mp.id = c.manufacturer_id
+       JOIN users other_user ON other_user.id = c.brand_user_id
+       LEFT JOIN brand_profiles bp ON bp.user_id = other_user.id
+       WHERE own_mp.user_id = ? AND other_user.id != ? AND ${HAS_MESSAGES}`
+    ).all(userId, userId, userId);
+
+    // Conversations this manufacturer initiated with another manufacturer.
+    const outgoing = await db.prepare(
+      `SELECT c.id, c.manufacturer_id, target_mp.name AS other_name,
+              COALESCE(target_mp.profile_image, '') AS other_image,
+              (target_vs.status='approved') AS other_verified,
+              NULL AS brand_id, 'manufacturer' AS other_type,
+              'manufacturer.html?id=' || target_mp.id AS other_profile_url,
+              (SELECT text FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_text,
+              (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_at,
+              (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id
+                 AND sender_id != ? AND read_at IS NULL) AS unread
+       FROM conversations c
+       JOIN manufacturer_profiles target_mp ON target_mp.id = c.manufacturer_id
+       LEFT JOIN verification_submissions target_vs ON target_vs.manufacturer_id = target_mp.id
+       WHERE c.brand_user_id = ? AND target_mp.user_id != ? AND ${HAS_MESSAGES}`
+    ).all(userId, userId, userId);
+
+    rows = incoming.concat(outgoing).sort((a, b) => {
+      const aTime = String(a.last_at || "");
+      const bTime = String(b.last_at || "");
+      return bTime.localeCompare(aTime) || Number(b.id) - Number(a.id);
+    });
+  }
 
   res.json({
     conversations: rows.map((r) => ({

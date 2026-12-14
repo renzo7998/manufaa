@@ -445,3 +445,62 @@ body {
     }
 
 }
+
+/* Migrated from redesign.css */
+/* Brand profile setup: keep all original fields and save endpoint, with a clear editorial form layout. */
+body:has(#brand-profile-form){background:#efede9;color:#211f1c}
+body:has(#brand-profile-form) .profile-page{width:calc(100% - 236px);max-width:none;margin:0 0 0 236px;padding:34px clamp(18px,4vw,54px) 68px}
+body:has(#brand-profile-form) .profile-container{max-width:1360px}
+body:has(#brand-profile-form) .profile-header{max-width:none;margin:0 0 20px;padding:30px clamp(23px,4vw,52px);position:relative;overflow:hidden;border:1px solid #2e2c29;border-radius:12px;background:linear-gradient(105deg,#090909 0%,#111110 60%,#211414 100%);text-align:left}
+body:has(#brand-profile-form) .profile-header:after{content:"";position:absolute;right:6%;top:-120px;width:270px;height:270px;border:1px solid #ed3b3e38;border-radius:50%;box-shadow:0 0 0 28px #ed3b3e0c,0 0 0 58px #ffffff08;pointer-events:none}
+body:has(#brand-profile-form) .profile-header .small-heading{margin:0 0 10px;color:#ec4d50;font-size:9px;letter-spacing:.18em}
+body:has(#brand-profile-form) .profile-header h1{max-width:760px;margin:0 0 10px;color:#f8f6f3;font:500 clamp(31px,4vw,48px)/1.05 var(--font-display);letter-spacing:-.045em}
+body:has(#brand-profile-form) .profile-header p{max-width:640px;color:#c4c0bb;font-size:13px;line-height:1.65}
+body:has(#brand-profile-form) .profile-setup-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.72fr);align-items:start;gap:18px}
+body:has(#brand-profile-form) #brand-profile-form{min-width:0}
+body:has(#brand-profile-form) .profile-section{padding:23px 25px;margin:0 0 13px;border:1px solid #e2ded7;border-radius:10px;background:#fff;box-shadow:0 5px 18px #21160d08}
+body:has(#brand-profile-form) .profile-section .section-heading{margin-bottom:19px;padding-bottom:14px;border-bottom:1px solid #eeeae4}
+body:has(#brand-profile-form) .profile-section .section-heading h2{margin:0 0 5px;color:#221f1c;font:600 18px/1.2 var(--font-display)}
+body:has(#brand-profile-form) .profile-section .section-heading p{color:#706a63;font-size:11px}
+body:has(#brand-profile-form) .form-grid{gap:14px}
+body:has(#brand-profile-form) .tiktok-field{grid-column:1/-1}
+body:has(#brand-profile-form) .form-group{margin-bottom:16px}
+body:has(#brand-profile-form) .form-grid .form-group{margin-bottom:0}
+body:has(#brand-profile-form) .form-group label{margin-bottom:7px;color:#46413c;font-size:11px;font-weight:600}
+body:has(#brand-profile-form) .form-group input,body:has(#brand-profile-form) .form-group select,body:has(#brand-profile-form) .form-group textarea{border:1px solid #ddd8d0;border-radius:7px;background:#fff;color:#211f1c;font:12px Arial,sans-serif}
+body:has(#brand-profile-form) .form-group input,body:has(#brand-profile-form) .form-group select{height:44px;padding:0 12px}
+body:has(#brand-profile-form) .form-group textarea{min-height:116px;padding:12px;line-height:1.6}
+body:has(#brand-profile-form) .form-group input::placeholder,body:has(#brand-profile-form) .form-group textarea::placeholder{color:#8b857d}
+body:has(#brand-profile-form) .form-group select option{background:#fff;color:#211f1c}
+body:has(#brand-profile-form) .form-group input:focus,body:has(#brand-profile-form) .form-group select:focus,body:has(#brand-profile-form) .form-group textarea:focus{border-color:#c83a3d;background:#fff;box-shadow:0 0 0 3px #c83a3d18}
+body:has(#brand-profile-form) .profile-actions{margin-top:4px;padding:16px 18px;border:1px solid #dfdbd4;border-radius:9px;background:#fff}
+body:has(#brand-profile-form) .profile-actions p{color:#68625b;font-size:10px}
+body:has(#brand-profile-form) .save-button{padding:13px 18px;border:0;border-radius:7px;background:linear-gradient(100deg,#d6272c,#a91320);color:#fff;font-size:11px}
+body:has(#brand-profile-form) .save-button:hover{transform:translateY(-1px);box-shadow:0 7px 17px #a9132033}
+body:has(#brand-profile-form) .save-button:disabled{opacity:.65;cursor:wait}
+body:has(#brand-profile-form) .profile-setup-aside{min-width:0}
+body:has(#brand-profile-form) .setup-guide-card{position:sticky;top:20px;padding:23px;border:1px solid #302e2c;border-radius:10px;background:#111212;color:#fff;box-shadow:0 8px 25px #0002}
+body:has(#brand-profile-form) .setup-guide-icon{display:grid;place-items:center;width:43px;height:43px;margin-bottom:22px;border-radius:10px;background:#301819;color:#ed3439;font:700 22px Arial,sans-serif}
+body:has(#brand-profile-form) .setup-guide-card .small-heading{margin:0 0 10px;color:#ed5356;font-size:8px;letter-spacing:.14em}
+body:has(#brand-profile-form) .setup-guide-card h2{margin:0 0 10px;color:#f7f5f2;font:500 24px/1.12 var(--font-display);letter-spacing:-.025em}
+body:has(#brand-profile-form) .setup-guide-card>p:not(.small-heading){margin:0;color:#bebbb6;font-size:11px;line-height:1.6}
+body:has(#brand-profile-form) .setup-checklist{margin-top:21px;border-top:1px solid #ffffff20}
+body:has(#brand-profile-form) .setup-checklist p{position:relative;display:grid;grid-template-columns:27px 1fr;column-gap:9px;margin:0;padding:15px 0;border-bottom:1px solid #ffffff1a}
+body:has(#brand-profile-form) .setup-checklist p>span{grid-row:span 2;color:#ed5a5c;font:500 12px var(--font-display)}
+body:has(#brand-profile-form) .setup-checklist b{color:#f3f1ee;font-size:11px}
+body:has(#brand-profile-form) .setup-checklist small{margin-top:4px;color:#aaa7a2;font-size:9px;line-height:1.5}
+body:has(#brand-profile-form) .setup-note{display:flex;gap:9px;margin-top:17px;color:#c1bdb8;font-size:9px;line-height:1.5}
+body:has(#brand-profile-form) .setup-note span{color:#64c583;font-weight:700}
+body:has(#brand-profile-form) .site-header{position:fixed;inset:0 auto 0 0;z-index:1300;width:236px;height:100dvh;min-height:100dvh;padding:22px 16px;display:flex;flex-direction:column;align-items:stretch;gap:20px;background:#10100f;border-right:1px solid #292827;backdrop-filter:none}
+body:has(#brand-profile-form) .site-logo{padding:3px 10px 17px;color:#f4f2ef;font-size:19px}
+body:has(#brand-profile-form) .site-nav{display:flex;position:static;inset:auto;width:100%;height:auto;padding:0;flex:1;flex-direction:column;align-items:stretch;gap:5px;overflow:visible;transform:none;visibility:visible;background:transparent;border:0}
+body:has(#brand-profile-form) .site-nav a{min-height:42px;padding:11px 12px;border-radius:8px;color:#b7b4b0;font-size:12px}
+body:has(#brand-profile-form) .site-nav a:hover,body:has(#brand-profile-form) .site-nav a.active{color:#fff;background:#29201f}
+body:has(#brand-profile-form) .site-nav a.active:before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--red);border-radius:3px}
+body:has(#brand-profile-form) .site-actions{display:flex;position:static;width:auto;height:auto;min-height:0;margin:auto 0 0;padding:14px 0 0;flex-direction:column;align-items:stretch;gap:8px;border:0;border-top:1px solid #ffffff1c;background:transparent}
+body:has(#brand-profile-form) .site-actions .site-btn{width:100%;padding:10px 12px;border-radius:8px;color:#b7b4b0;font-size:12px;text-align:left}
+body:has(#brand-profile-form) .site-toggle,body:has(#brand-profile-form) .site-nav-head{display:none!important}
+body:has(#brand-profile-form) footer{margin-left:236px}
+@media(max-width:900px){body:has(#brand-profile-form) .profile-setup-layout{grid-template-columns:minmax(0,1fr)}body:has(#brand-profile-form) .setup-guide-card{position:static}body:has(#brand-profile-form) .setup-checklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}body:has(#brand-profile-form) .setup-checklist p{border-bottom:0}}
+@media(max-width:880px){body:has(#brand-profile-form) .site-header{position:sticky;inset:auto;width:100%;height:62px;min-height:62px;padding:0 5%;display:flex;flex-direction:row;align-items:center;gap:12px;background:#10100f;border-right:0;border-bottom:1px solid #ffffff1c}body:has(#brand-profile-form) .site-logo{padding:0}body:has(#brand-profile-form) .site-toggle{display:block!important;visibility:visible;opacity:1;pointer-events:auto}body:has(#brand-profile-form) .site-header .site-nav{position:fixed;inset:0 auto 0 0;width:min(84vw,340px);height:100dvh;padding:0 18px 20px;display:flex;transform:translateX(-105%);visibility:hidden;background:#10100f;border-right:1px solid #ffffff1c;z-index:1201}body:has(#brand-profile-form) .site-header.open .site-nav{transform:translateX(0);visibility:visible}body:has(#brand-profile-form) .site-nav-head{display:flex!important}body:has(#brand-profile-form) .site-header .site-actions{display:flex}body:has(#brand-profile-form) .site-header.open~.site-nav-overlay{display:block!important}body:has(#brand-profile-form) .profile-page{width:100%;margin:0;padding:22px 5% 46px}body:has(#brand-profile-form) footer{margin-left:0}}
+@media(max-width:600px){body:has(#brand-profile-form) .profile-page{padding:17px 4% 36px}body:has(#brand-profile-form) .profile-header{padding:22px 19px}body:has(#brand-profile-form) .profile-header h1{font-size:32px}body:has(#brand-profile-form) .profile-header p{font-size:11px}body:has(#brand-profile-form) .profile-section{padding:18px 15px}body:has(#brand-profile-form) .form-grid{grid-template-columns:minmax(0,1fr);gap:0}body:has(#brand-profile-form) .form-grid .form-group{margin-bottom:15px}body:has(#brand-profile-form) .profile-actions{align-items:stretch;flex-direction:column;gap:12px;padding:14px}body:has(#brand-profile-form) .save-button{width:100%}body:has(#brand-profile-form) .setup-guide-card{padding:19px}body:has(#brand-profile-form) .setup-checklist{grid-template-columns:minmax(0,1fr);gap:0}}

@@ -348,6 +348,41 @@ nav.appendChild(drawerHead);
         drawerHead.appendChild(close);
         nav.appendChild(drawerHead);
 
+        // Working mobile drawer controls for the homepage (the shared app
+        // header is generated separately on all other pages).
+        var homeHeader = document.querySelector(".home-page .navbar");
+        var homeToggle = document.getElementById("home-menu-toggle");
+        var homeOverlay = document.createElement("button");
+        homeOverlay.type = "button";
+        homeOverlay.className = "home-nav-overlay";
+        homeOverlay.setAttribute("aria-label", "Close navigation");
+        document.body.appendChild(homeOverlay);
+
+        function closeHomeMenu() {
+            homeHeader && homeHeader.classList.remove("menu-open");
+            homeToggle && homeToggle.setAttribute("aria-expanded", "false");
+        }
+        function openHomeMenu() {
+            if (!homeHeader) return;
+            homeHeader.classList.add("menu-open");
+            homeToggle && homeToggle.setAttribute("aria-expanded", "true");
+        }
+        homeToggle && homeToggle.addEventListener("click", function () {
+            if (homeHeader && homeHeader.classList.contains("menu-open")) closeHomeMenu();
+            else openHomeMenu();
+        });
+        homeOverlay.addEventListener("click", closeHomeMenu);
+        close.addEventListener("click", closeHomeMenu);
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeHomeMenu();
+        });
+        nav.addEventListener("click", function (event) {
+            if (event.target.closest("a")) closeHomeMenu();
+        });
+        window.addEventListener("resize", function () {
+            if (window.matchMedia("(min-width: 761px)").matches) closeHomeMenu();
+        });
+
         var drawerActions = element("div", "home-drawer-actions");
         if (role) {
             var drawerProfile = element("a", "home-drawer-account", "Profile");

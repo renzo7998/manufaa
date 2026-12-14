@@ -1073,3 +1073,29 @@ footer {
     }
 
 }
+
+/* Migrated from redesign.css */
+/* Product pages use an editorial gallery and an ivory detail panel. */
+body:has(.product-page){background:#f1efeb;color:#171717}
+body:has(.product-page) .product-page{width:min(90%,1440px);padding:44px 0 90px}
+body:has(.product-page) .product-main{grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:clamp(28px,5vw,76px)}
+body:has(.product-page) .main-product-image{border-radius:12px;background:#ddd9d2}
+body:has(.product-page) .product-thumbnail{border-color:#d8d4ce;background:#e5e1da}
+body:has(.product-page) .product-thumbnail.active{border-color:var(--red)}
+body:has(.product-page) .product-information{position:sticky;top:95px;padding:28px;background:#fff;border:1px solid #e5e1da;border-radius:12px;box-shadow:0 8px 30px #21160d0a}
+body:has(.product-page) .product-information h1{font:500 clamp(29px,3.2vw,42px)/1.08 var(--font-display);color:#171717}
+body:has(.product-page) .product-category,body:has(.product-page) .section-label{color:#a23c3c}
+body:has(.product-page) .product-description{color:#777}
+body:has(.product-page) .detail{background:#f8f7f5;border-color:#ebe8e3;border-radius:8px}
+body:has(.product-page) .detail span{color:#86817b}
+body:has(.product-page) .detail strong{color:#242220}
+body:has(.product-page) .manufacturer-box{border-color:#e9e5df}
+body:has(.product-page) .manufacturer-box>span{color:#88827c}
+body:has(.product-page) .manufacturer-box h3{color:#211f1d}
+body:has(.product-page) .manufacturer-box p{color:#777}
+body:has(.product-page) #quote-button,body:has(.product-page) #message-button{border:0;background:var(--red);color:#fff;border-radius:8px}
+body:has(.product-page) #quote-button:hover,body:has(.product-page) #message-button:hover{background:#b92828}
+body:has(.product-page) #save-product-button{border-color:#ddd7d0;color:#333}
+body:has(.product-page) .product-description-section{border-color:#ddd9d2}
+body:has(.product-page) .product-description-section h2{color:#171717}
+body:has(.product-page) #full-description{color:#6e6963}

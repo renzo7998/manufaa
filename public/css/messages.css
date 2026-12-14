@@ -1272,3 +1272,18 @@ body:has(.messages-page) .panel-header .conversation-search input::placeholder{c
   opacity: .6;
   cursor: wait;
 }
+
+/* Swipe a conversation to reveal its own delete action. */
+.conversation-row{position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.045);touch-action:pan-y}
+.conversation-row .conversation{position:relative;z-index:1;width:100%;box-sizing:border-box;border:0;background:var(--conversation-background, #111);transition:transform .2s ease,background .2s ease}
+.conversation-row .conversation:hover{background:#191919}
+.conversation-row .conversation.active{background:linear-gradient(90deg,#481c1d,#211717 80%)}
+.conversation-row.revealed .conversation{transform:translateX(-84px)}
+.conversation-delete{position:absolute;inset:0 0 0 auto;width:84px;border:0;background:#c92128;color:#fff;font:600 12px var(--font-body,Arial,sans-serif);cursor:pointer}
+.conversation-delete[hidden]{display:none}
+.chat-message.sent{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chat-message .message-actions{display:none;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff2b}
+.chat-message.actions-open .message-actions{display:flex}
+.chat-message .message-actions button{min-width:56px;padding:6px 10px;border:1px solid #ffffff35;border-radius:6px;background:transparent;color:#fff;text-align:center;font:600 11px var(--font-body,Arial,sans-serif);cursor:pointer}
+.chat-message .message-actions button:hover{background:#ffffff15}
+.chat-message .message-actions button.danger{border-color:#ff777166;color:#ff9995}

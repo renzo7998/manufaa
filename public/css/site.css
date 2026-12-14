@@ -1509,7 +1509,9 @@ body:has(.auth-container) .google-auth-status:not(:empty){margin-top:9px}
 }
 
 /* Homepage has its own header markup and receives its own working drawer. */
+.home-page .navbar nav#home-navigation .home-public-page-link{display:none}
 @media (max-width: 760px) {
+  .home-page .navbar nav#home-navigation .home-public-page-link{display:flex!important}
   .home-page .navbar {
     position: sticky !important;
     top: 0 !important;

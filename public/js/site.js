@@ -132,6 +132,7 @@
                 { label: "Home", href: "index.html", match: ["index.html", "", "manufacturer-dashboard.html"] },
                 { label: "My Products", href: "manufacturer-products.html", match: ["manufacturer-products.html"] },
                 { label: "Messages", href: "messages.html", match: ["messages.html", "manufacturer-messages.html"], badge: true },
+                { label: "Public Page", href: "manufacturer-profile.html", match: ["manufacturer.html"], manufacturerPublic: true },
                 { label: "Saved", href: "saved.html", match: ["saved.html"] }
             ],
             actions: [{ label: "Edit Profile", href: "manufacturer-profile.html" }]
@@ -242,6 +243,7 @@ nav.appendChild(drawerHead);
 
             var link = element("a", "", item.label);
             link.href = item.href;
+            if (item.manufacturerPublic) link.classList.add("site-public-page-link");
 
             if (item.match.indexOf(file) !== -1) {
                 link.classList.add("active");
@@ -323,6 +325,7 @@ nav.appendChild(drawerHead);
         } else {
             document.body.insertBefore(header, document.body.firstChild);
         }
+        if (role === "manufacturer") wireManufacturerPublicPageLinks(header);
         if (header._manufaOverlay) document.body.appendChild(header._manufaOverlay);
     }
 
@@ -418,6 +421,7 @@ nav.appendChild(drawerHead);
         config.links.forEach(function (item) {
             var link = element("a", "", item.label);
             link.href = item.href;
+            if (item.manufacturerPublic) link.classList.add("home-public-page-link");
             if (item.match.indexOf(file) !== -1) link.classList.add("active");
             if (item.badge) {
                 var badge = element("span", "nav-badge", "0");
@@ -428,6 +432,7 @@ nav.appendChild(drawerHead);
             nav.appendChild(link);
         });
         nav.appendChild(drawerActions);
+        if (role === "manufacturer") wireManufacturerPublicPageLinks(nav);
 
         actions.replaceChildren();
         if (role) {
@@ -467,6 +472,16 @@ nav.appendChild(drawerHead);
             footerCta.href = "messages.html";
             footerCta.textContent = "Open messages ↗";
         }
+    }
+
+    function wireManufacturerPublicPageLinks(root) {
+        var links = root.querySelectorAll(".site-public-page-link, .home-public-page-link");
+        if (!links.length || typeof api !== "function") return;
+        api("/manufacturers/me").then(function (data) {
+            if (!data.profile || !data.profile.id) return;
+            var href = "manufacturer.html?id=" + encodeURIComponent(data.profile.id);
+            links.forEach(function (link) { link.href = href; });
+        }).catch(function (error) { console.warn("Could not load manufacturer public page link:", error.message); });
     }
 
 

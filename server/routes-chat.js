@@ -9,6 +9,16 @@ const imageColumnReady = db.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS
   console.error("Could not ensure messages.image_url column:", err.message);
   throw err;
 });
+const conversationDeleteTableReady = db.query(`
+  CREATE TABLE IF NOT EXISTS conversation_deletions (
+    conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (conversation_id, user_id)
+  )`).catch(err => {
+  console.error("Could not ensure conversation deletion table:", err.message);
+  throw err;
+});
 
 const router = express.Router();
 router.use(requireAuth);
@@ -45,6 +55,7 @@ async function addMessage(conversation, senderId, text) {
     .run(conversation.id, senderId, text);
   const row = await db.prepare("SELECT * FROM messages WHERE id = ?").get(result.lastInsertRowid);
   const message = messageToApi(row);
+  await restoreConversation(conversation);
 
   // Push to both people (sender's other open tabs too)
   notifyUser(conversation.brand_user_id, "message", message);
@@ -52,8 +63,15 @@ async function addMessage(conversation, senderId, text) {
   return message;
 }
 
+async function restoreConversation(conversation) {
+  await conversationDeleteTableReady;
+  await db.prepare("DELETE FROM conversation_deletions WHERE conversation_id = ? AND user_id IN (?, ?)")
+    .run(conversation.id, conversation.brand_user_id, conversation.manufacturer_user_id);
+}
+
 /* ---------- list my conversations ---------- */
 router.get("/", async (req, res) => {
+  await conversationDeleteTableReady;
   const userId = req.user.id;
   const isBrand = req.user.accountType === "brand";
 
@@ -78,18 +96,27 @@ router.get("/", async (req, res) => {
        JOIN manufacturer_profiles mp ON mp.id = c.manufacturer_id
        LEFT JOIN verification_submissions vs ON vs.manufacturer_id = mp.id
        WHERE c.brand_user_id = ? AND ${HAS_MESSAGES}
+         AND NOT EXISTS (SELECT 1 FROM conversation_deletions cd WHERE cd.conversation_id = c.id AND cd.user_id = ?)
        ORDER BY last_at DESC, c.id DESC`
-    ).all(userId, userId);
+    ).all(userId, userId, userId);
   } else {
-    // Conversations where this manufacturer is the recipient of a brand message.
+    // Conversations where this manufacturer is the recipient of a message from another account.
     const incoming = await db.prepare(
       `SELECT c.id, c.manufacturer_id,
-              COALESCE(bp.data::jsonb ->> 'brandName', other_user.name) AS other_name,
-              COALESCE(bp.data::jsonb ->> 'profileImage',
-                       bp.data::jsonb ->> 'logo',
-                       bp.data::jsonb ->> 'brandLogo', '') AS other_image,
-              false AS other_verified, bp.id AS brand_id, 'brand' AS other_type,
-              'brand-public.html?id=' || COALESCE(bp.id, other_user.id) AS other_profile_url,
+              CASE WHEN other_user.account_type = 'manufacturer'
+                   THEN COALESCE(other_mp.name, other_user.name)
+                   ELSE COALESCE(bp.data::jsonb ->> 'brandName', other_user.name) END AS other_name,
+              CASE WHEN other_user.account_type = 'manufacturer'
+                   THEN COALESCE(other_mp.profile_image, '')
+                   ELSE COALESCE(bp.data::jsonb ->> 'profileImage', bp.data::jsonb ->> 'logo', bp.data::jsonb ->> 'brandLogo', '') END AS other_image,
+              CASE WHEN other_user.account_type = 'manufacturer'
+                   THEN COALESCE((SELECT status FROM verification_submissions WHERE manufacturer_id = other_mp.id ORDER BY created_at DESC, id DESC LIMIT 1) = 'approved', false)
+                   ELSE false END AS other_verified,
+              CASE WHEN other_user.account_type = 'brand' THEN bp.id ELSE NULL END AS brand_id,
+              other_user.account_type AS other_type,
+              CASE WHEN other_user.account_type = 'manufacturer'
+                   THEN 'manufacturer.html?id=' || COALESCE(other_mp.id, other_user.id)
+                   ELSE 'brand-public.html?id=' || COALESCE(bp.id, other_user.id) END AS other_profile_url,
               (SELECT text FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_text,
               (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY id DESC LIMIT 1) AS last_at,
               (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id
@@ -98,8 +125,10 @@ router.get("/", async (req, res) => {
        JOIN manufacturer_profiles own_mp ON own_mp.id = c.manufacturer_id
        JOIN users other_user ON other_user.id = c.brand_user_id
        LEFT JOIN brand_profiles bp ON bp.user_id = other_user.id
-       WHERE own_mp.user_id = ? AND other_user.id != ? AND ${HAS_MESSAGES}`
-    ).all(userId, userId, userId);
+       LEFT JOIN manufacturer_profiles other_mp ON other_mp.user_id = other_user.id
+       WHERE own_mp.user_id = ? AND other_user.id != ? AND ${HAS_MESSAGES}
+         AND NOT EXISTS (SELECT 1 FROM conversation_deletions cd WHERE cd.conversation_id = c.id AND cd.user_id = ?)`
+    ).all(userId, userId, userId, userId);
 
     // Conversations this manufacturer initiated with another manufacturer.
     const outgoing = await db.prepare(
@@ -115,8 +144,9 @@ router.get("/", async (req, res) => {
        FROM conversations c
        JOIN manufacturer_profiles target_mp ON target_mp.id = c.manufacturer_id
        LEFT JOIN verification_submissions target_vs ON target_vs.manufacturer_id = target_mp.id
-       WHERE c.brand_user_id = ? AND target_mp.user_id != ? AND ${HAS_MESSAGES}`
-    ).all(userId, userId, userId);
+       WHERE c.brand_user_id = ? AND target_mp.user_id != ? AND ${HAS_MESSAGES}
+         AND NOT EXISTS (SELECT 1 FROM conversation_deletions cd WHERE cd.conversation_id = c.id AND cd.user_id = ?)`
+    ).all(userId, userId, userId, userId);
 
     rows = incoming.concat(outgoing).sort((a, b) => {
       const aTime = String(a.last_at || "");
@@ -140,6 +170,16 @@ router.get("/", async (req, res) => {
       unread: r.unread,
     })),
   });
+});
+
+/* ---------- hide a conversation from this user's list ---------- */
+router.delete("/:id", async (req, res) => {
+  await conversationDeleteTableReady;
+  const conversation = await conversationFor(Number(req.params.id), req.user.id);
+  if (!conversation) return res.status(404).json({ error: "Conversation not found." });
+  await db.prepare("INSERT INTO conversation_deletions (conversation_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
+    .run(conversation.id, req.user.id);
+  res.status(204).end();
 });
 
 /* ---------- brands and manufacturers can open a manufacturer conversation ---------- */
@@ -223,6 +263,35 @@ router.get("/:id/messages", async (req, res) => {
   res.json({ messages: rows.map(messageToApi) });
 });
 
+/* ---------- edit or delete one of the current user's messages ---------- */
+router.patch("/:id/messages/:messageId", async (req, res) => {
+  const conversation = await conversationFor(Number(req.params.id), req.user.id);
+  if (!conversation) return res.status(404).json({ error: "Conversation not found." });
+  const text = cleanText(req.body.text);
+  if (!text) return res.status(400).json({ error: "A message cannot be empty." });
+  const existing = await db.prepare("SELECT * FROM messages WHERE id = ? AND conversation_id = ?")
+    .get(Number(req.params.messageId), conversation.id);
+  if (!existing || Number(existing.sender_id) !== Number(req.user.id)) return res.status(404).json({ error: "Message not found." });
+  await db.prepare("UPDATE messages SET text = ? WHERE id = ?").run(text, existing.id);
+  const updated = messageToApi(await db.prepare("SELECT * FROM messages WHERE id = ?").get(existing.id));
+  notifyUser(conversation.brand_user_id, "message-updated", updated);
+  notifyUser(conversation.manufacturer_user_id, "message-updated", updated);
+  res.json({ message: updated });
+});
+
+router.delete("/:id/messages/:messageId", async (req, res) => {
+  const conversation = await conversationFor(Number(req.params.id), req.user.id);
+  if (!conversation) return res.status(404).json({ error: "Conversation not found." });
+  const existing = await db.prepare("SELECT id, sender_id FROM messages WHERE id = ? AND conversation_id = ?")
+    .get(Number(req.params.messageId), conversation.id);
+  if (!existing || Number(existing.sender_id) !== Number(req.user.id)) return res.status(404).json({ error: "Message not found." });
+  await db.prepare("DELETE FROM messages WHERE id = ?").run(existing.id);
+  const payload = { conversationId: conversation.id, id: existing.id };
+  notifyUser(conversation.brand_user_id, "message-deleted", payload);
+  notifyUser(conversation.manufacturer_user_id, "message-deleted", payload);
+  res.json({ deleted: true });
+});
+
 /* ---------- send a message ---------- */
 router.post("/:id/messages", async (req, res) => {
   const conversation = await conversationFor(Number(req.params.id), req.user.id);
@@ -240,6 +309,7 @@ router.post("/:id/messages", async (req, res) => {
     .run(conversation.id, req.user.id, text, imageUrl);
   const row = await db.prepare("SELECT * FROM messages WHERE id = ?").get(result.lastInsertRowid);
   const message = messageToApi(row);
+  await restoreConversation(conversation);
   notifyUser(conversation.brand_user_id, "message", message);
   notifyUser(conversation.manufacturer_user_id, "message", message);
   res.status(201).json({ message });

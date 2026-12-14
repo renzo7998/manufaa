@@ -11,10 +11,12 @@ function initChat() {
   const empty = $("#empty-chat"), content = $("#chat-content");
   const title = $("#chat-manufacturer, #chat-brand"), status = $("#chat-status");
   const messages = $("#chat-messages"), form = $("#message-form"), input = $("#message-input");
+  const sendButton = form?.querySelector('button[type="submit"]');
   const imageInput = $("#chat-image-input"), attach = $("#attach-image"), preview = $("#image-preview");
   const back = $("#chat-back"), profileLink = $("#chat-profile-link"), headerAvatar = $("#chat-header-avatar");
   if (!list || !form) return;
   let conversations = [], activeId = null, draft = null, shown = new Set(), selectedImage = null;
+  let editingMessage = null;
   let conversationFilter = "all";
   const conversationSearch = $("#conversation-search");
 
@@ -41,6 +43,30 @@ function initChat() {
     document.querySelector(".messages-layout")?.classList.toggle("list-open", !open && mobile());
   }
   function clearPreview() { selectedImage = null; imageInput.value = ""; preview.hidden = true; preview.replaceChildren(); }
+  function cancelMessageEdit(restoreDraft = true) {
+    if (!editingMessage) return;
+    const previousDraft = editingMessage.previousDraft;
+    editingMessage = null;
+    input.value = restoreDraft ? previousDraft : "";
+    input.placeholder = "Write a message...";
+    if (sendButton) sendButton.textContent = "Send";
+    form.classList.remove("editing-message");
+    if (attach) attach.disabled = false;
+    if (imageInput) imageInput.disabled = false;
+  }
+  function startMessageEdit(message) {
+    cancelMessageEdit(false);
+    closeMessageMenu();
+    editingMessage = { message, conversationId: activeId, previousDraft: input.value };
+    input.value = message.text || "";
+    input.placeholder = "Edit your message...";
+    if (sendButton) sendButton.textContent = "Save";
+    form.classList.add("editing-message");
+    if (attach) attach.disabled = true;
+    if (imageInput) imageInput.disabled = true;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
   async function imagePreview(file) {
     if (!file) return;
     try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); imageInput.value = ""; return; }
@@ -68,6 +94,7 @@ function initChat() {
     }
     const node = document.createElement("div");
     node.className = "chat-message " + (Number(message.senderId) === Number(currentUser.id) ? "sent" : "received");
+    node.dataset.messageId = message.id;
     if (imageUrl) node.classList.add("has-image");
     if (imageUrl && !text) node.classList.add("image-only");
     if (text) { const t=document.createElement("p"); t.className="chat-message-text"; t.textContent=text; node.appendChild(t); }
@@ -81,8 +108,52 @@ function initChat() {
       img.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openImage(); } });
       node.appendChild(img);
     }
+    if (Number(message.senderId) === Number(currentUser.id)) installMessageActions(node, message);
     messages.appendChild(node); messages.scrollTop=messages.scrollHeight;
   }
+  let messageActionsNode = null, longPressTimer = null;
+  function closeMessageMenu() { messageActionsNode?.classList.remove("actions-open"); messageActionsNode = null; }
+  function installMessageActions(node, message) {
+    let startX = 0, startY = 0, pointerHeld = false;
+    function openMenu() {
+      closeMessageMenu();
+      if (node.querySelector(".message-actions")) { node.classList.add("actions-open"); messageActionsNode = node; return; }
+      const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("role", "group"); actions.setAttribute("aria-label", "Message actions");
+      if (String(message.text || "").trim()) {
+        const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
+        edit.addEventListener("click", () => startMessageEdit(message)); actions.appendChild(edit);
+      }
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete"; remove.className = "danger";
+      remove.addEventListener("click", async () => {
+        closeMessageMenu();
+        if (!window.confirm("Delete this message?")) return;
+        try { await api(`/conversations/${activeId}/messages/${message.id}`, { method: "DELETE" }); removeMessage(message.id); await loadList(); }
+        catch (error) { alert(error.message || "Could not delete message."); }
+      }); actions.appendChild(remove);
+      node.appendChild(actions);
+      node.classList.add("actions-open"); messageActionsNode = node;
+    }
+    node.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.target.closest(".message-actions")) return;
+      pointerHeld = true; startX = event.clientX; startY = event.clientY;
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => { if (pointerHeld) openMenu(); }, 550);
+    });
+    node.addEventListener("pointermove", event => {
+      if (Math.abs(event.clientX - startX) > 12 || Math.abs(event.clientY - startY) > 12) clearTimeout(longPressTimer);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(type => node.addEventListener(type, () => { pointerHeld = false; clearTimeout(longPressTimer); }));
+    node.addEventListener("contextmenu", event => { event.preventDefault(); openMenu(); });
+  }
+  function removeMessage(id) {
+    messages.querySelector(`[data-message-id="${CSS.escape(String(id))}"]`)?.remove(); shown.delete(id);
+  }
+  document.addEventListener("pointerdown", event => {
+    if (editingMessage && !form.contains(event.target)) cancelMessageEdit(true);
+  });
+  document.addEventListener("keydown", event => {
+    if (editingMessage && event.key === "Escape") cancelMessageEdit(true);
+  });
   function showChat(person, profileUrl, image, conversation) {
     layout?.classList.remove("no-chat-selected");
     empty.style.display="none"; content.style.display="flex";
@@ -125,6 +196,9 @@ function initChat() {
     });
     if(!visibleEntries.length){const e=document.createElement("div");e.className="conversation-empty";e.textContent=entries.length?(conversationFilter==="unread"?"No unread conversations.":"No conversations match your search."):isBrand?"No conversations yet. Find a manufacturer and tap Contact Manufacturer.":"No conversations yet. Brands and manufacturers can message you here.";list.append(e);return;}
     visibleEntries.forEach(entry=>{
+      const row=document.createElement("div");row.className="conversation-row";row.dataset.id=entry.id;
+      const remove=document.createElement("button");remove.type="button";remove.className="conversation-delete";remove.textContent="Delete";remove.setAttribute("aria-label",`Delete conversation with ${entry.name||"this person"}`);remove.hidden=entry.id==="draft";
+      remove.addEventListener("click",async event=>{event.stopPropagation();if(!window.confirm(`Delete your conversation with ${entry.name||"this person"}?`))return;try{await api(`/conversations/${entry.id}`,{method:"DELETE"});conversations=conversations.filter(c=>Number(c.id)!==Number(entry.id));if(Number(activeId)===Number(entry.id))showEmptyChat();renderList();}catch(error){alert(error.message||"Could not delete conversation.");}});
       const item=document.createElement("button");item.type="button";item.className="conversation";item.dataset.id=entry.id;
       if(entry.id===activeId || (entry.id==="draft"&&activeId===null&&draft))item.classList.add("active");
       const avatar=document.createElement("img");avatar.className="conversation-avatar";avatar.alt="";avatar.src=entry.image||"";
@@ -136,7 +210,7 @@ function initChat() {
       if(entry.verified){const verified=document.createElement("span");verified.className="chat-verified-badge";verified.textContent="✓ Verified";name.append(" ",verified);}
       info.append(name,last,meta);item.append(avatar,info);
       if(entry.unread){const badge=document.createElement("span");badge.className="conversation-unread";badge.textContent=entry.unread;item.append(badge);}
-      list.append(item);
+      row.append(remove,item); list.append(row);
     });
   }
   conversationSearch?.addEventListener("input",renderList);
@@ -163,14 +237,47 @@ function initChat() {
     await loadList();setMobileChat(true);
   }
   function openDraft(person){activeId=null;draft=person;showChat(person.name,person.profileUrl || `manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
-  list.addEventListener("click",e=>{const item=e.target.closest(".conversation");if(!item)return;if(item.dataset.id==="draft"){openDraft(draft);return;}openConversation(Number(item.dataset.id)).catch(err=>alert(err.message));});
+  let listTouchStart = null, ignoreListClick = false;
+  list.addEventListener("pointerdown", event => {
+    const row=event.target.closest(".conversation-row");
+    if(!row||event.target.closest(".conversation-delete")||(event.pointerType==="mouse"&&event.button!==0))return;
+    listTouchStart={row,x:event.clientX,y:event.clientY,pointerId:event.pointerId};
+  });
+  document.addEventListener("pointerup", event => {
+    if(!listTouchStart||event.pointerId!==listTouchStart.pointerId)return;
+    const dx=event.clientX-listTouchStart.x,dy=event.clientY-listTouchStart.y,row=listTouchStart.row;listTouchStart=null;
+    if(Math.abs(dy)>55||Math.abs(dx)<45)return;
+    event.preventDefault();ignoreListClick=true;
+    document.querySelectorAll(".conversation-row.revealed").forEach(other=>{if(other!==row)other.classList.remove("revealed")});
+    if(dx<0)row.classList.add("revealed");else row.classList.remove("revealed");
+    setTimeout(()=>{ignoreListClick=false;},250);
+  });
+  document.addEventListener("pointercancel",()=>{listTouchStart=null;});
+  list.addEventListener("click",e=>{if(ignoreListClick)return;const item=e.target.closest(".conversation");if(!item)return;if(item.dataset.id==="draft"){openDraft(draft);return;}openConversation(Number(item.dataset.id)).catch(err=>alert(err.message));});
   back?.addEventListener("click",()=>setMobileChat(false));
   let touchStartX=0;messages?.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
   messages?.addEventListener("touchend",e=>{if(e.changedTouches[0].screenX-touchStartX>90)setMobileChat(false);},{passive:true});
   form.addEventListener("submit",async e=>{
-    e.preventDefault();const text=input.value.trim();if(!text&&!selectedImage)return;
+    e.preventDefault();const text=input.value.trim();
+    if (editingMessage) {
+      if (!text) { alert("A message cannot be empty."); input.focus(); return; }
+      const edit = editingMessage;
+      if (text === edit.message.text) { cancelMessageEdit(false); return; }
+      if (sendButton) sendButton.disabled = true;
+      try {
+        const result = await api(`/conversations/${edit.conversationId}/messages/${edit.message.id}`, { method: "PATCH", body: { text } });
+        edit.message.text = result.message.text;
+        const paragraph = messages.querySelector(`[data-message-id="${CSS.escape(String(edit.message.id))}"] .chat-message-text`);
+        if (paragraph) paragraph.textContent = result.message.text;
+        cancelMessageEdit(false);
+        await loadList();
+      } catch (error) { alert(error.message || "Could not edit message."); }
+      finally { if (sendButton) sendButton.disabled = false; }
+      return;
+    }
+    if(!text&&!selectedImage)return;
     if(activeId===null&&draft&&!text){alert("Send a text message first to start this conversation.");return;}
-    const sendButton=form.querySelector('button[type="submit"]');if(sendButton)sendButton.disabled=true;
+    if(sendButton)sendButton.disabled=true;
     try{
       if(activeId===null&&draft){const data=await api("/conversations/start",{method:"POST",body:{manufacturerId:draft.id,text}});activeId=data.conversationId;draft=null;messages.replaceChildren();shown=new Set();bubble(data.message);await loadList();}
       else if(activeId!==null&&text){const data=await api(`/conversations/${activeId}/messages`,{method:"POST",body:{text}});bubble(data.message);}
@@ -179,7 +286,7 @@ function initChat() {
     }catch(err){alert(err.message||"Could not send message.");}
     finally{if(sendButton)sendButton.disabled=false;}
   });
-  if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});}
+  if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});socket.on("message-updated",message=>{if(Number(message.conversationId)!==Number(activeId))return;const node=messages.querySelector(`[data-message-id="${CSS.escape(String(message.id))}"]`),paragraph=node?.querySelector(".chat-message-text");if(paragraph)paragraph.textContent=message.text||"";});socket.on("message-deleted",payload=>{if(Number(payload.conversationId)===Number(activeId))removeMessage(payload.id);loadList().catch(()=>{});});}
 (async () => {
     try {
         await loadList();

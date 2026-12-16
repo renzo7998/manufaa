@@ -136,7 +136,13 @@ manufacturers.get("/", async (req, res) => {
     WHERE manufacturer_id=mp.id
     ORDER BY created_at DESC, id DESC
     LIMIT 1
-) vs ON TRUE WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY (vs.status='approved') DESC,mp.created_at DESC LIMIT 200`).all(...params);
+) vs ON TRUE WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")}
+    ORDER BY
+      COALESCE((u.last_login_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'), FALSE) DESC,
+      u.last_login_at::timestamp DESC NULLS LAST,
+      (vs.status='approved') DESC,
+      mp.created_at DESC
+    LIMIT 200`).all(...params);
   res.json({ manufacturers: rows.map((r) => manufacturerToApi(r, false)) });
 });
 

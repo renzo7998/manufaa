@@ -1731,3 +1731,81 @@ body:has(.auth-container) .google-auth-status:not(:empty){margin-top:9px}
     font-weight: 800;
   }
 }
+
+/* Consistent drawer identity, spacing, and route indication across the app. */
+@media (min-width: 881px) {
+  body:has(main.dashboard) .site-brand-row,
+  body:has(.products-page) .site-brand-row,
+  body:has(.marketplace-container) .site-brand-row,
+  body:has(.messages-page) .site-brand-row,
+  body:has(.saved-page) .site-brand-row {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%;
+  }
+  body:has(main.dashboard) .site-top-greeting,
+  body:has(.products-page) .site-top-greeting,
+  body:has(.marketplace-container) .site-top-greeting,
+  body:has(.messages-page) .site-top-greeting,
+  body:has(.saved-page) .site-top-greeting {
+    display: block; max-width: 100%; padding: 0; color: #cbc8c3;
+    font-size: 14px; line-height: 1.5; text-align: left;
+  }
+}
+
+.site-nav a.active,
+.site-nav a[aria-current="page"],
+#home-navigation > a.active,
+#home-navigation > a[aria-current="page"] {
+  color: #fff !important;
+  background: rgba(201, 33, 40, .18) !important;
+  border-color: rgba(201, 33, 40, .38) !important;
+}
+
+@media (max-width: 880px) {
+  .site-nav-head { min-height: 68px !important; margin-bottom: 0 !important; border-bottom: 0 !important; }
+  .site-drawer-brand {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+    justify-content: center !important; gap: 8px !important; min-width: 0;
+  }
+  .site-nav-title { font-size: 17px !important; }
+  .site-drawer-greeting {
+    display: block !important; color: #cbc8c3 !important; font-size: 14px !important;
+    font-weight: 500 !important; line-height: 1.5 !important; overflow-wrap: anywhere;
+  }
+  .site-drawer-greeting .site-greeting-name,
+  .home-greeting-name { color: #fff !important; font-weight: 800 !important; }
+  .site-nav-close, .home-drawer-close {
+    width: 42px !important; height: 42px !important; flex: 0 0 42px !important;
+    border-radius: 10px !important; font-size: 25px !important;
+  }
+  .site-nav > a, .home-page .navbar nav#home-navigation > a {
+    min-height: 54px !important; padding: 14px 16px !important; border: 1px solid transparent !important;
+    border-radius: 9px !important; font-size: 15px !important; text-decoration: none !important;
+  }
+  .site-nav > a.active, .site-nav > a[aria-current="page"],
+  .home-page .navbar nav#home-navigation > a.active,
+  .home-page .navbar nav#home-navigation > a[aria-current="page"] {
+    position: relative !important; border-color: rgba(201, 33, 40, .3) !important;
+    background: rgba(201, 33, 40, .16) !important; color: #fff !important;
+  }
+  .site-nav > a.active::before, .site-nav > a[aria-current="page"]::before,
+  .home-page .navbar nav#home-navigation > a.active::before,
+  .home-page .navbar nav#home-navigation > a[aria-current="page"]::before {
+    position: absolute; top: 20%; bottom: 20%; left: 0; width: 3px; border-radius: 3px;
+    background: #d93636; content: "";
+  }
+  .site-actions .site-btn, .home-page .home-drawer-account {
+    min-height: 50px !important; padding: 12px 16px !important; border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 10px !important; background: transparent !important; color: #e7e5e1 !important;
+    font-size: 15px !important; text-align: left !important; text-decoration: none !important;
+  }
+  .site-actions .site-btn-primary, .home-page .home-drawer-primary { background: #c92128 !important; }
+  .home-page .home-drawer-head {
+    min-height: 68px !important; margin: 0 -18px !important; padding: 0 18px !important; border-bottom: 0 !important;
+  }
+  .home-page .home-greeting {
+    display: block !important; flex: 0 0 auto !important; margin: 0 -18px 12px !important;
+    padding: 0 18px 12px !important; border-bottom: 1px solid rgba(255,255,255,.14) !important;
+    color: #cbc8c3 !important; font-size: 14px !important; line-height: 1.5 !important;
+  }
+  .home-page .home-drawer-actions { padding-top: 20px !important; border-top: 1px solid rgba(255,255,255,.14) !important; }
+}

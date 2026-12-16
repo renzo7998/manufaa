@@ -57,7 +57,9 @@ async function api(path, options = {}) {
         // Session expired or invalid: send the user back to login
         clearSession();
         if (!location.pathname.endsWith("login.html")) {
-            location.href = "login.html";
+            const page = location.pathname.split("/").pop() || "index.html";
+            const next = page + location.search + location.hash;
+            location.href = "login.html?next=" + encodeURIComponent(next);
         }
     }
 

@@ -177,8 +177,8 @@ router.delete("/:id", async (req, res) => {
   await conversationDeleteTableReady;
   const conversation = await conversationFor(Number(req.params.id), req.user.id);
   if (!conversation) return res.status(404).json({ error: "Conversation not found." });
-  await db.prepare("INSERT INTO conversation_deletions (conversation_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
-    .run(conversation.id, req.user.id);
+  // Use query() here because this table has no id column for the adapter to RETURN.
+  await db.query("INSERT INTO conversation_deletions (conversation_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING", [conversation.id, req.user.id]);
   res.status(204).end();
 });
 

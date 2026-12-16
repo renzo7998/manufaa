@@ -214,6 +214,22 @@ async function displayProducts() {
         const card = document.createElement("div");
         card.className = "managed-product-card";
         card.dataset.id = product.id;
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+        card.setAttribute("aria-label", "View " + product.name);
+        const openProduct = function () {
+            window.location.href = "product.html?id=" + encodeURIComponent(product.id);
+        };
+        card.addEventListener("click", function (event) {
+            if (event.target.closest("button, a")) return;
+            openProduct();
+        });
+        card.addEventListener("keydown", function (event) {
+            if ((event.key === "Enter" || event.key === " ") && event.target === card) {
+                event.preventDefault();
+                openProduct();
+            }
+        });
 
         const imageBox = document.createElement("div");
         imageBox.className = "managed-product-image";
@@ -258,6 +274,11 @@ async function displayProducts() {
 
         });
 
+        const viewLink = document.createElement("a");
+        viewLink.className = "managed-product-view";
+        viewLink.href = "product.html?id=" + encodeURIComponent(product.id);
+        viewLink.textContent = "View product";
+        actions.appendChild(viewLink);
         actions.appendChild(deleteButton);
         info.appendChild(actions);
 

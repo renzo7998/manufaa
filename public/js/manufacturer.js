@@ -377,7 +377,7 @@ if (socialLinksContainer) {
         const arrow = document.createElement("span");
         arrow.className = "manufacturer-social-arrow";
         arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "↗";
+        arrow.textContent = "↗︎";
 
         link.append(icon, label, arrow);
         socialLinksContainer.appendChild(link);

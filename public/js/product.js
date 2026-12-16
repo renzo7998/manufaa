@@ -366,13 +366,9 @@ if (product) {
     const makerInline = document.querySelector("#product-maker-inline");
     const makerVerifiedInline = document.querySelector("#product-maker-verified");
     const locationInline = document.querySelector("#product-location-inline");
-    const breadcrumbCategory = document.querySelector("#breadcrumb-category");
-    const breadcrumbName = document.querySelector("#breadcrumb-name");
     if (makerInline) makerInline.textContent = product.manufacturerName;
     if (makerVerifiedInline) makerVerifiedInline.hidden = !product.manufacturer.verified;
     if (locationInline) locationInline.textContent = product.manufacturer.location || "Location not available";
-    if (breadcrumbCategory) breadcrumbCategory.textContent = product.category || "Products";
-    if (breadcrumbName) breadcrumbName.textContent = product.name;
     const manufacturerVerified = document.querySelector("#manufacturer-verified");
     if (manufacturerVerified) manufacturerVerified.hidden = !product.manufacturer.verified;
 

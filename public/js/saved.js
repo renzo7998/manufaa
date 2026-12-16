@@ -82,7 +82,7 @@ function renderSavedManufacturers() {
                 ${categories.length ? `<p class="saved-categories">${categories.map(category => `<span>${escapeHtml(category)}</span>`).join("")}</p>` : ""}
                 <div class="saved-actions">
                     <a href="manufacturer.html?id=${encodeURIComponent(manufacturer.id)}" class="view-button">View Profile <span>→</span></a>
-                    <a href="messages.html?with=${encodeURIComponent(manufacturer.id)}" class="message-saved">Message <span>↗</span></a>
+                    <a href="messages.html?with=${encodeURIComponent(manufacturer.id)}" class="message-saved">Message <span>↗︎</span></a>
                 </div>
             </div>`;
 

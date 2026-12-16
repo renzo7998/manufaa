@@ -388,7 +388,7 @@ nav.appendChild(drawerHead);
 
         var drawerActions = element("div", "home-drawer-actions");
         if (role) {
-            var drawerProfile = element("a", "home-drawer-account", "Profile");
+            var drawerProfile = element("a", "home-drawer-account", "Edit Profile");
             drawerProfile.href = config.actions[0].href;
             drawerActions.appendChild(drawerProfile);
 
@@ -411,8 +411,9 @@ nav.appendChild(drawerHead);
 
         var greeting = document.getElementById("home-greeting");
         if (role && !greeting) {
-            greeting = element("span", "home-greeting", "Welcome back, " + (user.name || ""));
+            greeting = element("span", "home-greeting", "Welcome back, ");
             greeting.id = "home-greeting";
+            greeting.appendChild(element("strong", "home-greeting-name", user.name || ""));
             drawerHead.insertAdjacentElement("afterend", greeting);
         }
 
@@ -422,7 +423,10 @@ nav.appendChild(drawerHead);
             var link = element("a", "", item.label);
             link.href = item.href;
             if (item.manufacturerPublic) link.classList.add("home-public-page-link");
-            if (item.match.indexOf(file) !== -1) link.classList.add("active");
+            if (item.match.indexOf(file) !== -1) {
+                link.classList.add("active");
+                link.setAttribute("aria-current", "page");
+            }
             if (item.badge) {
                 var badge = element("span", "nav-badge", "0");
                 badge.id = "nav-unread-badge";
@@ -470,7 +474,7 @@ nav.appendChild(drawerHead);
         var footerCta = document.querySelector(".home-footer .footer-cta");
         if (footerCta) {
             footerCta.href = "messages.html";
-            footerCta.textContent = "Open messages ↗";
+            footerCta.textContent = "Open messages ↗︎";
         }
     }
 

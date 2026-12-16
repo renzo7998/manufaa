@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MANUFA | Control Centre</title>
+<title>MANUFA | Admin Center</title>
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/admin.css">
 
@@ -10,30 +10,44 @@
 <body>
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
-    <a class="brandmark" href="index.html"><span class="brand-icon">M</span><span>MANUFA<small>CONTROL CENTRE</small></span></a>
+    <div class="brand-row"><a class="brandmark" href="index.html"><span class="brand-icon" aria-hidden="true">M</span><span>MANUFA</span></a><button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button></div>
+    <div class="sidebar-heading"><strong>Admin Center</strong><span>Platform Administration</span></div>
     <div class="side-label">WORKSPACE</div>
-    <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
-    <button class="nav-item" data-view="users"><span>♙</span> User management</button>
-    <button class="nav-item" data-view="manufacturers"><span>◇</span> Manufacturers <i id="pendingBadge"></i></button>
-    <button class="nav-item" data-view="listings"><span>▦</span> Product listings</button>
-    <button class="nav-item" data-view="quotes"><span>⇄</span> Quote requests</button>
-    <button class="nav-item" data-view="activity"><span>◷</span> Platform activity</button>
-    <div class="sidebar-bottom"><div class="admin-chip"><div class="avatar">A</div><div><b>Platform admin</b><small>Administrator</small></div></div><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button class="nav-item active" data-view="overview" data-page-title="Dashboard" aria-current="page"><span aria-hidden="true">⌂</span> Dashboard</button>
+      <button class="nav-item" data-view="users" data-user-type="" data-page-title="User Management"><span aria-hidden="true">♙</span> User Management</button>
+      <button class="nav-item" data-view="users" data-user-type="brand" data-page-title="Brands"><span aria-hidden="true">◈</span> Brands</button>
+      <button class="nav-item" data-view="users" data-user-type="manufacturer" data-page-title="Manufacturers"><span aria-hidden="true">◇</span> Manufacturers</button>
+      <button class="nav-item" data-view="manufacturers" data-page-title="Verification Queue"><span aria-hidden="true">✓</span> Verification Queue <span class="nav-count" id="pendingBadge" hidden>0</span></button>
+      <button class="nav-item" data-view="listings" data-page-title="Product Management"><span aria-hidden="true">▦</span> Product Management</button>
+      <button class="nav-item" data-view="quotes" data-page-title="Quote Requests"><span aria-hidden="true">⇄</span> Quote Requests</button>
+      <button class="nav-item" data-view="activity" data-page-title="Activity Log"><span aria-hidden="true">◷</span> Activity Log</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="admin-chip"><div class="avatar" id="adminAvatar">A</div><div><b id="adminName">Admin</b><small>Administrator</small></div></div>
+      <button class="logout" onclick="logout()"><span aria-hidden="true">↪</span> Sign out</button>
+    </div>
   </aside>
   <main class="main-area">
-    <header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">MANUFA / ADMINISTRATION</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="live-dot">Platform overview</span><button class="icon-btn" id="refreshBtn" title="Refresh data">↻</button></div></header>
+    <header class="topbar">
+      <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open admin menu" aria-expanded="false">☰</button>
+      <span class="topbar-page-title" id="pageTitle">Dashboard</span>
+      <form class="global-search" id="globalSearchForm" role="search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Search users, brands, manufacturers…" aria-label="Search users, brands, and manufacturers"><button type="submit" aria-label="Search">⌕</button></form>
+      <div class="top-actions"><span class="live-dot">Admin workspace</span><div class="top-admin"><span class="top-avatar" id="topAdminAvatar">A</span><span id="topAdminName">Admin</span></div><button class="icon-btn" id="refreshBtn" type="button" title="Refresh data" aria-label="Refresh data">↻</button></div>
+    </header>
     <div class="content">
       <div id="errorBox" class="error-box hidden"></div>
       <section class="view active" id="view-overview">
-        <div class="welcome-row"><div><h2>Your marketplace at a glance.</h2><p>Monitor growth, manage members and keep MANUFA running smoothly.</p></div><span class="date-pill" id="todayLabel"></span></div>
+        <div class="welcome-row"><div><div class="eyebrow">MANUFA / ADMINISTRATION</div><h2>Your marketplace at a glance.</h2><p>Monitor growth, manage members and keep MANUFA running smoothly.</p></div><span class="date-pill" id="todayLabel"></span></div>
         <div class="stats-grid" id="statsGrid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
         <div class="grid-two">
-          <article class="panel chart-panel"><div class="panel-head"><div><h3>Registration growth</h3><p>New accounts over the last 30 days</p></div><span class="tag">LAST 30 DAYS</span></div><div id="growthChart" class="chart-area"><div class="empty-state">Loading registration data…</div></div></article>
+          <article class="panel chart-panel"><div class="panel-head"><div><h3>Platform overview</h3><p>New user registrations, daily</p></div><span class="tag">LAST 30 DAYS</span></div><div class="chart-legend"><span><i></i> Users</span></div><div id="growthChart" class="chart-area"><div class="empty-state">Loading registration data…</div></div></article>
           <article class="panel split-panel"><div class="panel-head"><div><h3>Marketplace mix</h3><p>Registered account types</p></div></div><div id="accountMix" class="mix-area"></div></article>
         </div>
-        <div class="grid-two lower-grid"><article class="panel"><div class="panel-head"><div><h3>Recent activity</h3><p>Latest events across MANUFA</p></div><button class="text-btn" data-jump="activity">View all →</button></div><div id="recentActivity"></div></article><article class="panel"><div class="panel-head"><div><h3>Needs your attention</h3><p>Items waiting for admin action</p></div></div><div id="attention"></div></article></div>
+        <div class="grid-two lower-grid"><article class="panel"><div class="panel-head"><div><h3>Recent activity</h3><p>Latest events across MANUFA</p></div><button class="text-btn" data-jump="activity">View all <span aria-hidden="true">→</span></button></div><div id="recentActivity"></div></article><article class="panel"><div class="panel-head"><div><h3>Moderation queue</h3><p>Pending manufacturer verification</p></div><button class="text-btn" data-jump="manufacturers">View queue <span aria-hidden="true">→</span></button></div><div id="moderationQueue"></div></article></div>
+        <section class="panel quick-panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Go directly to a management section</p></div></div><div class="quick-actions"><button class="quick-action" data-jump="users"><span aria-hidden="true">♙</span> Manage users</button><button class="quick-action" data-jump="manufacturers"><span aria-hidden="true">✓</span> Review verifications</button><button class="quick-action" data-jump="listings"><span aria-hidden="true">▦</span> Manage products</button><button class="quick-action" data-jump="activity"><span aria-hidden="true">◷</span> View activity</button></div></section>
       </section>
-      <section class="view" id="view-users"><div class="section-intro"><div><h2>People on MANUFA</h2><p>Search accounts, check account status and manage access.</p></div></div><div class="panel"><div class="toolbar"><input id="userSearch" placeholder="Search by name or email…"><select id="userType"><option value="">All account types</option><option value="brand">Brands</option><option value="manufacturer">Manufacturers</option></select><button class="primary-btn" id="userSearchBtn">Search users</button></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>TYPE</th><th>EMAIL STATUS</th><th>LAST SIGN-IN</th><th>ACCOUNT</th><th></th></tr></thead><tbody id="usersTable"></tbody></table></div></div></section>
+      <section class="view" id="view-users"><div class="section-intro"><div><h2>People on MANUFA</h2><p>Search accounts, check account status and manage access.</p></div><span class="tag" id="userResultCount"></span></div><div class="panel"><div class="toolbar"><label class="field-search"><span aria-hidden="true">⌕</span><input id="userSearch" placeholder="Search by name or email…" aria-label="Search user names or emails"></label><select id="userType" aria-label="Filter account type"><option value="">All account types</option><option value="brand">Brands</option><option value="manufacturer">Manufacturers</option></select><button class="primary-btn" id="userSearchBtn" type="button">Search users</button></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>TYPE</th><th>EMAIL STATUS</th><th>LAST SIGN-IN</th><th>ACCOUNT</th><th>ACTIONS</th></tr></thead><tbody id="usersTable"></tbody></table></div></div></section>
       <section class="view" id="view-manufacturers"><div class="section-intro"><div><h2>Manufacturer verification</h2><p>Review submitted business information and approve trusted manufacturers.</p></div></div><div class="panel"><div class="panel-head"><div><h3>Verification submissions</h3><p>Newest submissions appear first.</p></div><span class="tag" id="verificationCount">0 SUBMISSIONS</span></div><div id="verificationList"></div></div></section>
       <section class="view" id="view-listings"><div class="section-intro"><div><h2>Product listings</h2><p>Review products published by manufacturers on the marketplace.</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>MANUFACTURER</th><th>CATEGORY</th><th>PRICE</th><th>MOQ</th><th>DATE</th><th></th></tr></thead><tbody id="productsTable"></tbody></table></div></div></section>
       <section class="view" id="view-quotes"><div class="section-intro"><div><h2>Quote requests</h2><p>Track sourcing activity between brands and manufacturers.</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>PROJECT</th><th>BRAND</th><th>MANUFACTURER</th><th>QUANTITY</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="quotesTable"></tbody></table></div></div></section>

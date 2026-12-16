@@ -1,7 +1,7 @@
 function redirectAfterAuth(user) {
     const requested = new URLSearchParams(window.location.search).get("next");
     const allowedNext = [
-        "marketplace.html", "index.html", "brand-dashboard.html", "manufacturer-dashboard.html",
+        "marketplace.html", "index.html", "admin.html", "brand-dashboard.html", "manufacturer-dashboard.html",
         "manufacturer-products.html", "messages.html", "manufacturer-messages.html",
         "saved.html", "brand-profile.html", "manufacturer-profile.html"
     ];

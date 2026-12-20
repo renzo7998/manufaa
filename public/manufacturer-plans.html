@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plans &amp; Verification | MANUFA</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <main class="manufacturer-plans-page">
+    <div class="plans-container">
+      <header class="plans-heading">
+        <p class="plans-eyebrow">MANUFA ACCOUNT</p>
+        <h1>Plans &amp; Verification</h1>
+        <p>Manage your manufacturer plan, verification application, and payments.</p>
+      </header>
+
+      <section class="plans-section current-plan-section" aria-labelledby="current-plan-heading">
+        <div class="plans-section-heading"><div><p class="plans-eyebrow">YOUR ACCOUNT</p><h2 id="current-plan-heading">Current plan</h2></div><span id="plan-page-status" class="plans-status" role="status">Loading plan details…</span></div>
+        <div id="current-plan-card" class="current-plan-card"><div class="plans-loading">Loading your plan…</div></div>
+      </section>
+
+      <section class="plans-section" aria-labelledby="available-plans-heading">
+        <div class="plans-section-heading"><div><p class="plans-eyebrow">CHOOSE WHAT FITS</p><h2 id="available-plans-heading">Available plans</h2></div><p class="plans-note">No automatic renewals. Pay securely when you choose a plan.</p></div>
+        <div class="plan-cards">
+          <article class="plan-card" data-plan-card="starter">
+            <div class="plan-card-top"><div><p class="plan-kicker">STARTER</p><h3>Starter</h3></div><span class="plan-mark" aria-hidden="true">S</span></div>
+            <p class="plan-price"><strong data-plan-price="starter">Loading…</strong> <span data-plan-period="starter"></span></p>
+            <ul><li>Create a manufacturer business profile</li><li>Upload up to 5 products</li><li>Receive brand enquiries and chat</li><li>Browse the marketplace</li><li>Send and receive quote requests</li><li>Appear in manufacturer search</li></ul>
+            <button type="button" class="plan-action secondary-plan-action" data-plan-action="starter">Current plan</button>
+          </article>
+          <article class="plan-card plan-card-featured" data-plan-card="verified">
+            <div class="plan-card-top"><div><p class="plan-kicker">TRUST &amp; VISIBILITY</p><h3>Verified</h3></div><span class="plan-mark" aria-hidden="true">✓</span></div>
+            <p class="plan-price"><strong data-plan-price="verified">Loading…</strong> <span data-plan-period="verified"></span></p>
+            <ul><li>Everything in Starter</li><li>Business identity and contact review</li><li>Documentation and production evidence review</li><li>MANUFA Verified badge after approval</li><li>Verified public manufacturer profile</li><li>Priority manufacturer search placement</li><li>Downloadable verification certificate</li></ul>
+            <p class="plan-disclosure">Payment covers review and does not guarantee approval. The badge is granted only after admin review.</p>
+            <button type="button" class="plan-action" data-plan-action="verified">Apply for verification</button>
+          </article>
+          <article class="plan-card" data-plan-card="premium">
+            <div class="plan-card-top"><div><p class="plan-kicker">GROW YOUR REACH</p><h3>Premium</h3></div><span class="plan-mark" aria-hidden="true">P</span></div>
+            <p class="plan-price"><strong data-plan-price="premium">Loading…</strong> <span data-plan-period="premium"></span></p>
+            <ul><li>Everything in Verified</li><li>Premium manufacturer badge while both plans are active</li><li>Featured marketplace placement</li><li>Priority recommendations</li><li>Upload up to 25 products</li></ul>
+            <p class="plan-disclosure">Profile analytics, product insights, featured product promotion and priority support are planned and are not included in the current Premium service.</p>
+            <p class="plan-disclosure">Premium requires approved, active verification. Premium does not replace verification.</p>
+            <button type="button" class="plan-action" data-plan-action="premium">Upgrade to Premium</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="plans-section verification-section" aria-labelledby="verification-heading">
+        <div class="plans-section-heading"><div><p class="plans-eyebrow">BUSINESS TRUST</p><h2 id="verification-heading">Verification center</h2></div></div>
+        <div id="verification-summary-card" class="verification-summary-card"><div class="plans-loading">Loading verification status…</div></div>
+      </section>
+
+      <section class="plans-section" aria-labelledby="payment-history-heading">
+        <div class="plans-section-heading"><div><p class="plans-eyebrow">YOUR TRANSACTIONS</p><h2 id="payment-history-heading">Payment history</h2></div></div>
+        <div class="table-scroll"><table class="plans-table"><thead><tr><th>PLAN</th><th>AMOUNT</th><th>REFERENCE</th><th>DATE</th><th>PAYMENT</th><th>SUBSCRIPTION</th><th>VALID UNTIL</th></tr></thead><tbody id="payment-history"><tr><td colspan="7" class="plans-loading">Loading payment history…</td></tr></tbody></table></div>
+      </section>
+      <div id="plans-feedback" class="plans-feedback" role="status"></div>
+    </div>
+  </main>
+  <div id="plans-modal" class="plans-modal" hidden>
+    <button type="button" class="plans-modal-backdrop" data-close-plans-modal aria-label="Close plan dialog"></button>
+    <section class="plans-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="plans-modal-title" aria-describedby="plans-modal-description" tabindex="-1">
+      <header class="plans-modal-heading">
+        <div><p class="plans-eyebrow">MANUFA PLANS</p><h2 id="plans-modal-title">Choose a plan</h2><p id="plans-modal-description"></p></div>
+        <button type="button" class="quiet-button plans-modal-close" id="plans-modal-close" aria-label="Close">×</button>
+      </header>
+      <div id="plans-modal-verified" hidden>
+        <form id="verification-application" class="verification-application">
+          <div class="application-grid">
+            <label class="plans-field">Business registration number<input name="businessRegistration" maxlength="120" required placeholder="CAC or other registration number"></label>
+            <label class="plans-field">Business contact phone<input name="businessPhone" maxlength="40" required autocomplete="tel" placeholder="Business phone number"></label>
+            <label class="plans-field plans-field-wide">Workshop/factory address<input name="factoryAddress" maxlength="300" required autocomplete="street-address" placeholder="Street address and area"></label>
+            <label class="plans-field">Production capacity<input name="productionCapacity" maxlength="160" required placeholder="e.g. 2,000 pieces per month"></label>
+            <label class="plans-field">Manufacturing experience<input name="experience" maxlength="160" required placeholder="Years of manufacturing experience"></label>
+            <label class="plans-field plans-field-wide">Supporting business documents<input name="businessDocuments" type="file" accept=".pdf,image/png,image/jpeg,image/webp" multiple><small>PDF, PNG, JPG or WEBP. Files are reviewed privately by MANUFA.</small></label>
+            <label class="plans-field plans-field-wide">Owner/director identity evidence<input name="identityDocuments" type="file" accept=".pdf,image/png,image/jpeg,image/webp" multiple><small>Upload identity evidence for the business owner or a director.</small></label>
+            <label class="plans-field plans-field-wide">Production facility photos<input name="facilityPhotos" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Show your workshop, equipment, or production process.</small></label>
+            <label class="plans-field plans-field-wide">Additional information<textarea name="notes" rows="4" maxlength="2000" placeholder="Anything else the review team should know"></textarea></label>
+          </div>
+          <div id="verification-form-feedback" class="plans-feedback" role="status"></div>
+          <div class="application-actions"><button type="button" class="quiet-button" id="save-verification-draft">Save application</button><button type="submit" class="plan-action">Continue to secure payment</button></div>
+        </form>
+      </div>
+      <div id="plans-modal-verification-status" class="plans-modal-plan-details" hidden>
+        <p id="verification-process-message"></p>
+        <div class="application-actions"><button type="button" class="quiet-button" data-close-plans-modal>Close</button><button type="button" class="plan-action" id="renew-verified-plan" hidden>Renew verification plan</button></div>
+      </div>
+      <div id="plans-modal-premium" class="plans-modal-plan-details" hidden>
+        <p class="plan-price"><strong data-plan-price="premium">Loading…</strong> <span data-plan-period="premium"></span></p>
+        <p>Premium includes featured marketplace placement, priority recommendations, a Premium badge, and up to 25 products. Approved, active verification is required and remains separately managed.</p>
+        <p id="premium-process-message" class="plan-disclosure"></p>
+        <div class="application-actions"><button type="button" class="quiet-button" data-close-plans-modal>Close</button><button type="button" class="quiet-button" id="apply-for-premium-verification" hidden>Continue to verification</button><button type="button" class="plan-action" id="confirm-premium-checkout">Continue to secure checkout</button></div>
+      </div>
+      <div id="plans-modal-starter" class="plans-modal-plan-details" hidden>
+        <p class="plan-price">Free <span>₦0 forever</span></p>
+        <p>Starter gives you a manufacturer profile, up to 5 products, marketplace search visibility, and access to enquiries, chat, and quote requests.</p>
+        <div class="application-actions"><button type="button" class="quiet-button" data-close-plans-modal>Close</button><a class="plan-action plans-modal-link" href="manufacturer-products.html">View my products</a></div>
+      </div>
+    </section>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/manufacturer-plans.js"></script>
+</body>
+</html>

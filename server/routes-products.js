@@ -2,6 +2,7 @@ const express = require("express");
 const db = require("./db");
 const { requireAuth, requireRole } = require("./auth");
 const { saveImage, deleteUpload } = require("./uploads");
+const manufacturerPlans = require("./routes-manufacturer-plans");
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.get("/", async (req, res) => {
   if (req.query.q) { clauses.push("(LOWER(p.name) LIKE ? OR LOWER(p.description) LIKE ?)"); const q="%"+text(req.query.q,80).toLowerCase()+"%"; params.push(q,q); }
   if (req.query.maxPrice && Number.isFinite(Number(req.query.maxPrice))) { clauses.push("p.price<=?"); params.push(Number(req.query.maxPrice)); }
   if (req.query.maxMoq && Number.isFinite(Number(req.query.maxMoq))) { clauses.push("p.moq<=?"); params.push(Number(req.query.maxMoq)); }
-  const rows = await db.prepare(`SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY p.id DESC LIMIT 200`).all(...params);
+  const rows = await db.prepare(`SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")} ORDER BY (EXISTS(SELECT 1 FROM verification_submissions v WHERE v.manufacturer_id=mp.id AND v.status='approved' AND (v.expires_at IS NULL OR v.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) AND EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) DESC, u.last_login_at::timestamp DESC NULLS LAST, p.id DESC LIMIT 200`).all(...params);
   res.json({ products: rows.map(productToApi) });
 });
 
@@ -58,7 +59,10 @@ router.get("/:id", async (req, res) => {
   const row = await db.prepare("SELECT p.* FROM products p JOIN manufacturer_profiles mp ON mp.id=p.manufacturer_id JOIN users u ON u.id=mp.user_id WHERE p.id = ? AND u.deleted_at IS NULL").get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Product not found." });
 
-  const maker = await db.prepare("SELECT mp.id, mp.user_id, mp.name, mp.city, mp.country, (vs.status='approved') AS verified FROM manufacturer_profiles mp LEFT JOIN verification_submissions vs ON vs.manufacturer_id=mp.id WHERE mp.id = ?")
+  const maker = await db.prepare(`SELECT mp.id, mp.user_id, mp.name, mp.city, mp.country,
+    (vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) AS verified,
+    (vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AND EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) AS premium
+    FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status,expires_at FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC,id DESC LIMIT 1) vs ON TRUE WHERE mp.id = ?`)
     .get(row.manufacturer_id);
 
   res.json({
@@ -68,6 +72,7 @@ router.get("/:id", async (req, res) => {
         userId: maker.user_id,
         name: maker.name,
         verified: !!maker.verified,
+        premium: !!maker.premium,
         location: `${maker.city}, ${maker.country}`,
       },
     }),
@@ -99,6 +104,12 @@ router.post("/", requireAuth, requireRole("manufacturer"), async (req, res) => {
   if (incoming.length > 6) {
     return res.status(400).json({ error: "You can upload a maximum of 6 images." });
   }
+
+  const planState=await manufacturerPlans.planState(profile.id);
+  const entitlements=manufacturerPlans.featureAccess(planState);
+  const productCount=await db.prepare("SELECT COUNT(*) AS product_count FROM products WHERE manufacturer_id=?").get(profile.id);
+  const productLimit=entitlements.productLimit;
+  if (Number(productCount.product_count) >= productLimit) return res.status(403).json({ error: `Your ${entitlements.plan==="premium"&&planState.verified?"Premium":"Starter"} plan allows up to ${productLimit} products. Upgrade to Premium for a larger catalog.` });
 
   const saved = [];
   try {

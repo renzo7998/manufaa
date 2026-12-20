@@ -114,18 +114,34 @@ function renderUsers(rows) {
 function renderVerifications(rows) {
   $('#verificationCount').textContent = `${rows.length} SUBMISSIONS`;
   $('#verificationList').innerHTML = rows.length ? rows.map((item) => {
+    const status = item.effective_status || item.status;
     let evidence = [];
     try { evidence = JSON.parse(item.evidence || '[]'); } catch {}
 
-    const actions = item.status === 'pending'
-      ? `<div class="verification-actions"><input id="admin-note-${item.id}" placeholder="Optional note to manufacturer" aria-label="Optional note to manufacturer"><button class="primary-btn" onclick="reviewVerification(${item.id},'approved')">Approve</button><button class="small-btn danger" onclick="reviewVerification(${item.id},'rejected')">Reject</button></div>`
-      : item.status === 'approved'
+    const docs = Array.isArray(item.documents) ? item.documents : [];
+    const actions = status === 'pending'
+      ? `<div class="verification-actions"><input id="admin-note-${item.id}" placeholder="Reason or feedback (required for other actions)" aria-label="Review note to manufacturer"><button class="primary-btn" onclick="reviewVerification(${item.id},'approved')">Approve</button><button class="small-btn" onclick="reviewVerification(${item.id},'additional_info_required')">Request information</button><button class="small-btn danger" onclick="reviewVerification(${item.id},'rejected')">Reject</button></div>`
+      : status === 'approved'
         ? `<div class="verification-actions"><input id="admin-note-${item.id}" placeholder="Reason for revocation" aria-label="Reason for revocation"><button class="small-btn danger" onclick="reviewVerification(${item.id},'revoked')">Revoke verification</button></div>`
         : '';
 
-    return `<article class="verification-card"><div class="verification-top"><div><b>${escapeHtml(item.manufacturer_name)}</b><div class="verification-meta">${escapeHtml(item.email)} · Submitted ${dateFmt(item.created_at)}</div></div>${badge(item.status, item.status === 'approved' ? 'good' : item.status === 'rejected' || item.status === 'revoked' ? 'bad' : 'warn')}</div>
-      <div class="verification-detail">Business registration: ${escapeHtml(item.business_registration || 'Not supplied')}<br>${escapeHtml(item.notes || 'No additional notes.')}<br>Business: ${escapeHtml([item.manufacturer_city, item.manufacturer_country].filter(Boolean).join(', ') || 'Location not supplied')} · ${Number(item.manufacturer_years || 0)} years · MOQ ${formatCount(item.manufacturer_moq)}<br>Profile: ${escapeHtml(item.manufacturer_description || 'No profile description supplied.')}${evidence.length ? '<br>Evidence: ' + evidence.map(escapeHtml).join(' · ') : ''}${item.admin_notes ? '<br>Admin note: ' + escapeHtml(item.admin_notes) : ''}</div>${actions}</article>`;
+    return `<article class="verification-card"><div class="verification-top"><div><b>${escapeHtml(item.manufacturer_name)}</b><div class="verification-meta">${escapeHtml(item.email)} · Submitted ${dateFmt(item.created_at)}</div></div>${badge(status, status === 'approved' ? 'good' : status === 'rejected' || status === 'revoked' ? 'bad' : 'warn')}</div>
+      <div class="verification-detail">Business registration: ${escapeHtml(item.business_registration || 'Not supplied')}<br>Business phone: ${escapeHtml(item.business_phone || 'Not supplied')}<br>Workshop address: ${escapeHtml(item.factory_address || 'Not supplied')}<br>Capacity: ${escapeHtml(item.production_capacity || 'Not supplied')} · Experience: ${escapeHtml(item.experience || 'Not supplied')}<br>${escapeHtml(item.notes || 'No additional notes.')}<br>Business: ${escapeHtml([item.manufacturer_city, item.manufacturer_country].filter(Boolean).join(', ') || 'Location not supplied')} · ${Number(item.manufacturer_years || 0)} years · MOQ ${formatCount(item.manufacturer_moq)}<br>Profile: ${escapeHtml(item.manufacturer_description || 'No profile description supplied.')}${evidence.length ? '<br>Evidence: ' + evidence.map(escapeHtml).join(' · ') : ''}<br>Payment: ${escapeHtml(item.payment_status || 'legacy')} · Submitted ${dateFmt(item.created_at)}${item.admin_notes ? '<br>Admin note: ' + escapeHtml(item.admin_notes) : ''}${docs.length ? `<br>Documents: ${docs.map(doc=>`<a href="#" onclick="downloadVerificationDocument(${Number(doc.id)});return false">${escapeHtml(doc.name)} (${escapeHtml(doc.type)})</a>`).join(' · ')}`:''}${Array.isArray(item.review_history)&&item.review_history.length?`<br>Review history: ${item.review_history.map(record=>`${escapeHtml(record.status)} · ${dateFmt(record.at)}${record.notes?`: ${escapeHtml(record.notes)}`:""}`).join(' | ')}`:""}</div>${actions}</article>`;
   }).join('') : empty('No verification applications have been submitted.');
+}
+
+function renderPayments(rows) {
+  $('#paymentsTable').innerHTML = rows.length ? rows.map((p) => `<tr><td><b>${escapeHtml(p.manufacturer_name)}</b><span class="subtext">${escapeHtml(p.email)}</span></td><td>${escapeHtml(p.plan_code)}</td><td>${money(Number(p.amount_kobo)/100)}</td><td>${escapeHtml(p.reference)}</td><td>${badge(p.status,p.status==='success'?'good':p.status==='failed'?'bad':'warn')}</td><td>${dateFmt(p.paid_at)}</td><td>${dateFmt(p.ends_at)}</td></tr>`).join('') : `<tr><td colspan="7">${empty('No plan payments yet.')}</td></tr>`;
+}
+
+async function downloadVerificationDocument(id) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/manufacturer-plans/documents/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!response.ok) throw new Error('Could not download this verification document.');
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = `manufacturer-evidence-${id}`; anchor.click(); URL.revokeObjectURL(url);
+  } catch (error) { showError(error.message); }
 }
 
 function renderProducts(rows) {
@@ -164,6 +180,7 @@ async function loadDashboard() {
     renderModerationQueue(data.verifications || []);
     renderUsers(data.users || []);
     renderVerifications(data.verifications || []);
+    renderPayments(data.payments || []);
     renderProducts(data.products || []);
     renderQuotes(data.quotes || []);
     $('#todayLabel').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -190,6 +207,7 @@ async function reviewVerification(id, status) {
   const adminNotes = $(`#admin-note-${id}`)?.value || '';
   if (status === 'revoked' && !adminNotes.trim()) { showError('Enter a reason before revoking verification.'); return; }
   try {
+    if (['revoked','rejected','additional_info_required'].includes(status) && !adminNotes.trim()) { showError('Add a reason or feedback for this decision.'); return; }
     await api(`/platform/admin/verifications/${id}`, { method: 'PATCH', body: { status, adminNotes } });
     await loadDashboard();
   } catch (error) { showError(error.message); }
@@ -223,7 +241,7 @@ async function removeProduct(id) {
   catch (error) { showError(error.message); }
 }
 
-const viewTitles = { overview: 'Dashboard', users: 'User Management', manufacturers: 'Verification Queue', listings: 'Product Management', quotes: 'Quote Requests', activity: 'Activity Log' };
+const viewTitles = { overview: 'Dashboard', users: 'User Management', manufacturers: 'Verification Queue', payments: 'Plans & Payments', listings: 'Product Management', quotes: 'Quote Requests', activity: 'Activity Log' };
 function openView(name, trigger = null) {
   document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
   document.querySelectorAll('.nav-item').forEach((item) => {

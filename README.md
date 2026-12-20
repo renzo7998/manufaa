@@ -21,6 +21,8 @@
 DATABASE_URL="your-Neon-connection-string"
 JWT_SECRET="your-long-random-secret"
 MANUFA_ADMIN_EMAILS="your-registered-admin-email@example.com"
+PAYSTACK_SECRET_KEY="your-Paystack-secret-key"
+APP_PUBLIC_URL="https://manufaa.pages.dev"
 NODE_ENV="development"
 ```
 Use the actual values from your existing private `.env`; do not replace a working Neon connection string with the example text. Keep `.env` private.
@@ -49,3 +51,13 @@ If any test fails, stop and send the terminal error text (remove passwords, toke
 Before deploying this update to an existing Neon database, run `server/migrations/002_manufacturer_verification_revoked.sql` once. It only updates the allowed status constraint on `verification_submissions`; it does not drop tables or delete application records. Fresh database installations use the updated `server/postgres-schema.sql`.
 
 The unified messaging entry point is `public/messages.html` for both brands and manufacturers. The legacy `manufacturer-messages.html` URL redirects to it, preserving existing bookmarks and query parameters. The duplicate legacy backend snapshot previously stored under `public/server/` and unused manufacturer-only chat assets were removed; the active backend remains under the root `server/` directory.
+
+## Manufacturer plans and verification
+
+Before deploying plans and verification to an existing Neon database, run `server/migrations/005_manufacturer_plans_verification_payments.sql` once in the Neon SQL editor. It adds columns and new tables only. Do not rerun the SQLite migration. Fresh databases should use `server/postgres-schema.sql`.
+
+The Neon database configured for this workspace has already received migration 005; do not apply it again to that database.
+
+Set `PAYSTACK_SECRET_KEY` in the backend environment (local `.env` and Render). Keep it private; never put it in Cloudflare Pages variables or browser code. Set `APP_PUBLIC_URL` to the deployed frontend origin. In the Paystack dashboard, configure the webhook URL as `https://<your-render-backend>/api/manufacturer-plans/payments/webhook`. Paystack checkout is initialized and verified by the backend; use Paystack test keys and test cards first. No automatic recurring charges are enabled. Verification documents are stored as private PostgreSQL binary data and can only be downloaded by their manufacturer or a configured administrator.
+
+Premium currently activates featured manufacturer ordering and the 25-product limit while the paid Premium period and verification are both active. Profile analytics, product performance insights, featured product promotion, and priority support are explicitly marked as planned; they are not presented as current Premium benefits.

@@ -1,14 +1,14 @@
 function redirectAfterAuth(user) {
     const requested = new URLSearchParams(window.location.search).get("next");
     const allowedNext = [
-        "marketplace.html", "index.html", "admin.html", "brand-dashboard.html", "manufacturer-dashboard.html",
+        "marketplace.html", "index.html", "admin.html", "brand-dashboard.html", "manufacturer-dashboard.html", "manufacturer-plans.html",
         "manufacturer-products.html", "messages.html", "manufacturer-messages.html",
         "saved.html", "brand-profile.html", "manufacturer-profile.html"
     ];
     if (requested && allowedNext.includes(requested.split("?")[0])) {
         const destination = requested.split("?")[0];
         const isBrandDestination = ["brand-dashboard.html", "brand-profile.html"].includes(destination);
-        const isManufacturerDestination = ["manufacturer-dashboard.html", "manufacturer-products.html", "manufacturer-messages.html", "manufacturer-profile.html"].includes(destination);
+        const isManufacturerDestination = ["manufacturer-dashboard.html", "manufacturer-products.html", "manufacturer-messages.html", "manufacturer-profile.html", "manufacturer-plans.html"].includes(destination);
         if ((!isBrandDestination || user.accountType === "brand") && (!isManufacturerDestination || user.accountType === "manufacturer")) {
             window.location.href = requested;
             return;

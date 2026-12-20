@@ -37,7 +37,7 @@ const PORT = process.env.PORT || 3000;
 // It must be registered before the general JSON parser below.
 app.use("/api/products", express.json({ limit: "16mb" }), require("./routes-products"));
 
-app.use(express.json({ limit: "5mb" }));
+app.use(express.json({ limit: "20mb", verify(req, res, buffer) { req.rawBody = Buffer.from(buffer); } }));
 
 const profiles = require("./routes-profiles");
 const chat = require("./routes-chat");
@@ -45,6 +45,7 @@ const chat = require("./routes-chat");
 app.use("/api/auth", require("./routes-auth"));
 app.use("/api/auth/google", require("./routes-google-auth"));
 app.use("/api/platform", require("./routes-platform"));
+app.use("/api/manufacturer-plans", require("./routes-manufacturer-plans"));
 app.use("/api/manufacturers", profiles.manufacturers);
 app.use("/api/brands", profiles.brands);
 app.use("/api/saved", require("./routes-saved"));

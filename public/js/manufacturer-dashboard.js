@@ -81,6 +81,25 @@ api("/manufacturers/me")
     })
     .catch(function () {});
 
+api("/manufacturer-plans/me")
+    .then(function (data) {
+        const name=document.querySelector("#manufacturer-plan-name");
+        const detail=document.querySelector("#manufacturer-plan-detail");
+        if(!name||!detail)return;
+        const plan=(data.currentPlan||"starter").replace(/^./,letter=>letter.toUpperCase());
+        name.textContent=plan;
+        const verification=data.verification?.status;
+        const expiration=data.subscription?.ends_at||data.verification?.expiresAt;
+        const expiryText=expiration?new Date(String(expiration).replace(" ","T")+"Z").toLocaleDateString():"No expiry";
+        const days=data.remainingDays==null?"":` · ${data.remainingDays} days left`;
+        const status=data.currentPlan==="starter"?(data.subscriptionStatus==="expired"?"Expired · Starter restored":"Free plan"):data.subscriptionStatus==="active"?(verification==="pending"&&data.currentPlan==="verified"?"Paid · verification under review":"Active"):data.subscriptionStatus;
+        detail.textContent=`${status} · Expires ${expiryText}${days} →`;
+    })
+    .catch(function () {
+        const detail=document.querySelector("#manufacturer-plan-detail");
+        if(detail)detail.textContent="View plan status and features →";
+    });
+
 
 /* =========================
    RECENT CONVERSATIONS

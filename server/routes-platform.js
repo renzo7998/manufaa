@@ -8,6 +8,8 @@ const router = express.Router();
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
 const makeToken = () => crypto.randomBytes(32).toString("hex");
 const clean = (v, max=2000) => String(v == null ? "" : v).trim().slice(0,max);
+const plansNow = () => new Date().toISOString().slice(0,19).replace("T"," ");
+const plansAddDays = (value, days) => new Date(new Date(String(value).replace(" ","T")+(String(value).includes("Z")?"":"Z")).getTime()+days*86400000).toISOString().slice(0,19).replace("T"," ");
 async function notify(userId, type, title, body, link) {
   await db.prepare("INSERT INTO notifications(user_id,type,title,body,link) VALUES(?,?,?,?,?)")
     .run(userId,type,title,body,link || null);
@@ -100,59 +102,7 @@ router.get("/verification/me", requireAuth, requireRole("manufacturer"), async (
 
 // Manufacturer verification submission.
 router.post("/verification", requireAuth, requireRole("manufacturer"), async (req, res) => {
-  const registration = clean(req.body.businessRegistration, 120);
-  const notes = clean(req.body.notes, 1500);
-  const evidence = Array.isArray(req.body.evidence)
-    ? req.body.evidence.map(x => clean(x, 500)).filter(Boolean).slice(0, 10)
-    : [];
-  if (!registration || !notes) {
-    return res.status(400).json({ error: "Enter your CAC/business registration number and additional business information." });
-  }
-
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
-    const profileResult = await client.query(
-      "SELECT id, verified FROM manufacturer_profiles WHERE user_id=$1 FOR UPDATE",
-      [req.user.id]
-    );
-    const profile = profileResult.rows[0];
-    if (!profile) {
-      await client.query("ROLLBACK");
-      return res.status(400).json({ error: "Complete your manufacturer profile first." });
-    }
-    const existingResult = await client.query(
-      "SELECT id, status FROM verification_submissions WHERE manufacturer_id=$1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE",
-      [profile.id]
-    );
-    const existing = existingResult.rows[0];
-    if (existing && existing.status === "approved") {
-      await client.query("ROLLBACK");
-      return res.status(409).json({ error: "Your manufacturer profile is already verified." });
-    }
-    if (existing && existing.status === "pending") {
-      await client.query("ROLLBACK");
-      return res.status(409).json({ error: "Your application is already pending review." });
-    }
-    if (existing) {
-      await client.query(`UPDATE verification_submissions
-        SET business_registration=$1, evidence=$2, notes=$3, status='pending',
-            admin_notes=NULL, created_at=NOW(), reviewed_at=NULL WHERE id=$4`,
-      [registration, JSON.stringify(evidence), notes, existing.id]);
-    } else {
-      await client.query(`INSERT INTO verification_submissions
-        (manufacturer_id,business_registration,evidence,notes) VALUES($1,$2,$3,$4)`,
-      [profile.id, registration, JSON.stringify(evidence), notes]);
-    }
-    await client.query("COMMIT");
-    return res.status(201).json({ ok: true, status: "pending" });
-  } catch (error) {
-    await client.query("ROLLBACK");
-    console.error("Verification submission error:", error);
-    return res.status(500).json({ error: "Could not submit your verification application." });
-  } finally {
-    client.release();
-  }
+  res.status(410).json({error:"Verification applications now require a saved application and confirmed payment. Use the Plans & Verification page."});
 });
 
 // Brand quote request creation and participant-only access.
@@ -249,7 +199,8 @@ const registrations = await db.prepare(`
     UNION ALL SELECT 'account_deleted' type, 'Account deactivated' title, COALESCE(target_name,'Account') || ' · ' || COALESCE(target_email,'') detail, created_at at FROM admin_activity_logs WHERE action='account_deleted'
   ) ORDER BY at DESC LIMIT 15`).all();
   res.json({stats,registrations,activity,
-    verifications:await db.prepare(`SELECT v.*,m.name manufacturer_name,m.description manufacturer_description,m.city manufacturer_city,m.country manufacturer_country,m.years manufacturer_years,m.categories manufacturer_categories,m.moq manufacturer_moq,m.price manufacturer_price,m.profile_image manufacturer_image,u.email FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
+    verifications:await db.prepare(`SELECT v.*,CASE WHEN v.status='approved' AND v.expires_at IS NOT NULL AND v.expires_at::timestamp <= (NOW() AT TIME ZONE 'UTC') THEN 'expired' ELSE v.status END AS effective_status,m.name manufacturer_name,m.description manufacturer_description,m.city manufacturer_city,m.country manufacturer_country,m.years manufacturer_years,m.categories manufacturer_categories,m.moq manufacturer_moq,m.price manufacturer_price,m.profile_image manufacturer_image,u.email,(SELECT json_agg(json_build_object('id',d.id,'name',d.file_name,'type',d.document_type,'size',d.size_bytes)) FROM manufacturer_verification_documents d WHERE d.submission_id=v.id AND d.is_current=1) documents,(SELECT json_agg(json_build_object('id',rh.id,'status',rh.new_status,'notes',rh.notes,'at',rh.created_at) ORDER BY rh.created_at DESC) FROM verification_review_history rh WHERE rh.submission_id=v.id) review_history FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
+    payments:await db.prepare(`SELECT p.id,p.user_id,p.manufacturer_id,p.plan_code,p.amount_kobo,p.currency,p.reference,p.status,p.created_at,p.paid_at,m.name manufacturer_name,u.email,s.ends_at FROM manufacturer_payments p JOIN manufacturer_profiles m ON m.id=p.manufacturer_id JOIN users u ON u.id=p.user_id LEFT JOIN manufacturer_subscriptions s ON s.payment_id=p.id ORDER BY p.created_at DESC LIMIT 250`).all(),
     users:await db.prepare("SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at,deleted_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100").all(),
     products:await db.prepare(`SELECT p.id,p.name,p.category,p.price,p.moq,p.created_at,m.name manufacturer_name,u.email FROM products p JOIN manufacturer_profiles m ON m.id=p.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY p.created_at DESC LIMIT 100`).all(),
     quotes:await db.prepare(`SELECT q.id,q.product_type,q.quantity,q.status,q.created_at,u.name brand_name,u.email,m.name manufacturer_name FROM quote_requests q JOIN users u ON u.id=q.brand_user_id JOIN manufacturer_profiles m ON m.id=q.manufacturer_id ORDER BY q.created_at DESC LIMIT 100`).all()
@@ -320,7 +271,7 @@ router.patch("/admin/verifications/:id", requireAuth, adminOnly, async (req, res
     return res.status(400).json({ error: "Invalid verification ID." });
   }
 
-  if (!["approved", "rejected", "revoked"].includes(status)) {
+  if (!["approved", "rejected", "revoked", "additional_info_required"].includes(status)) {
     return res.status(400).json({ error: "Invalid review decision." });
   }
 
@@ -364,20 +315,47 @@ if (Number(latest.rows[0]?.id) !== Number(item.id)) {
       });
     }
 
-    if ((status === "approved" || status === "rejected") && item.status !== "pending") {
+    if ((status === "approved" || status === "rejected" || status === "additional_info_required") && item.status !== "pending") {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "Only pending applications can be approved or rejected." });
     }
-    if (status === "revoked" && !notes) {
+    if ((status === "revoked" || status === "rejected" || status === "additional_info_required") && !notes) {
       await client.query("ROLLBACK");
-      return res.status(400).json({ error: "A reason is required to revoke verification." });
+      return res.status(400).json({ error: "Add a reason or feedback for this review decision." });
     }
+
+    if (status === "approved" && item.payment_status !== "legacy" && item.payment_status !== "paid") {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "A successful verification payment is required before approval." });
+    }
+
+    let verifiedUntil=null;
+    let paidPaymentId=item.payment_id;
+    if(status==="approved"&&paidPaymentId){
+      const paidSubscription=await client.query("SELECT status,starts_at,ends_at FROM manufacturer_subscriptions WHERE payment_id=$1 AND plan_code='verified' FOR UPDATE",[paidPaymentId]);
+      const paidPlan=paidSubscription.rows[0];
+      if(paidPlan?.status==="active"&&paidPlan.ends_at){
+        if(new Date(String(paidPlan.ends_at).replace(" ","T")+"Z")<=new Date()){
+          await client.query("ROLLBACK");
+          return res.status(409).json({error:"The paid verification period has expired. Renew the plan before approving this application."});
+        }
+        verifiedUntil=paidPlan.ends_at;
+      }else if(paidPlan?.status==="pending_review"){
+        const start=plansNow();
+        verifiedUntil=plansAddDays(start,365);
+        await client.query("UPDATE manufacturer_subscriptions SET status='active',starts_at=$1,ends_at=$2,updated_at=$1 WHERE payment_id=$3 AND plan_code='verified'",[start,verifiedUntil,paidPaymentId]);
+      }
+    }
+    if(status==="approved"&&!verifiedUntil)verifiedUntil=plansAddDays(plansNow(),365);
 
     await client.query(`
       UPDATE verification_submissions
-      SET status = $1, admin_notes = $2, reviewed_at = NOW()
+      SET status = $1, admin_notes = $2, reviewed_at = NOW(), updated_at = NOW(),
+          expires_at = CASE WHEN $1='approved' THEN $4 ELSE expires_at END
       WHERE id = $3
-    `, [status, notes, id]);
+    `, [status, notes, id, verifiedUntil]);
+
+    await client.query(`INSERT INTO verification_review_history(submission_id,admin_user_id,previous_status,new_status,notes) VALUES($1,$2,$3,$4,$5)`,[id,req.user.id,item.status,status,notes||null]);
 
     await client.query(`
       UPDATE manufacturer_profiles
@@ -385,17 +363,21 @@ if (Number(latest.rows[0]?.id) !== Number(item.id)) {
       WHERE id = $2
     `, [status === "approved" ? 1 : 0, item.manufacturer_id]);
 
+    if (status === "rejected") {
+      if (paidPaymentId) await client.query("UPDATE manufacturer_subscriptions SET status='rejected',updated_at=NOW() WHERE payment_id=$1 AND plan_code='verified'",[paidPaymentId]);
+    }
+
     const title = status === "approved"
       ? "Manufacturer verified"
       : status === "revoked"
         ? "Verification revoked"
-        : "Verification update";
+        : status === "additional_info_required" ? "More information needed" : "Verification update";
 
     const body = status === "approved"
       ? "Your manufacturer profile is now verified."
       : status === "revoked"
         ? `Your manufacturer verification has been revoked. ${notes}`
-        : `Your verification was not approved. ${notes}`;
+        : status === "additional_info_required" ? `Please update your verification application. ${notes}` : `Your verification was not approved. ${notes}`;
 
     await client.query(`
       INSERT INTO notifications(user_id, type, title, body, link)

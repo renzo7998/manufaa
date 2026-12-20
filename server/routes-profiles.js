@@ -68,6 +68,8 @@ function parseCategories(raw) {
 // includeAddress is false for anything other than the owner: the page
 // promises the exact address is not shown publicly.
 function manufacturerToApi(row, includeAddress, includeSocials = false) {
+  const verificationExpiry = row.verification_expires_at ? new Date(String(row.verification_expires_at).replace(" ", "T") + "Z") : null;
+  const verificationActive = row.verification_status === "approved" && (!verificationExpiry || verificationExpiry > new Date());
   const profile = {
     id: row.id,
     userId: row.user_id,
@@ -81,7 +83,9 @@ function manufacturerToApi(row, includeAddress, includeSocials = false) {
     city: row.city,
     location: `${row.city}, ${row.country}`,
     profileImage: row.profile_image || "",
-    verified: row.verification_status === "approved",
+    verified: verificationActive,
+    verificationStatus: row.verification_status === "approved" && !verificationActive ? "expired" : row.verification_status || "not_applied",
+    premium: !!row.premium_active && verificationActive,
     rating: row.rating,
     responseRate: row.response_rate,
   };
@@ -129,18 +133,22 @@ manufacturers.get("/", async (req, res) => {
   if(req.query.q){clauses.push("(LOWER(mp.name) LIKE ? OR LOWER(mp.description) LIKE ?)");const q="%"+text(req.query.q,80).toLowerCase()+"%";params.push(q,q);}
   if(req.query.city){clauses.push("LOWER(mp.city)=LOWER(?)");params.push(text(req.query.city,80));}
   if(req.query.category){clauses.push("LOWER(mp.categories) LIKE ?");params.push("%"+text(req.query.category,40).toLowerCase()+"%");}
-  if(req.query.verified==="true") clauses.push("vs.status='approved'");
-  const rows=await db.prepare(`SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (
-    SELECT status
+  if(req.query.verified==="true") clauses.push("vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC'))");
+  const rows=await db.prepare(`SELECT mp.*, vs.status AS verification_status,vs.expires_at AS verification_expires_at,
+    (vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AND EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) AS premium_active,
+    (vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AND EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='verified' AND s.status='active' AND s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC') AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) AS verified_plan_active FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (
+    SELECT status,expires_at
     FROM verification_submissions
     WHERE manufacturer_id=mp.id
     ORDER BY created_at DESC, id DESC
     LIMIT 1
 ) vs ON TRUE WHERE u.deleted_at IS NULL AND ${clauses.join(" AND ")}
     ORDER BY
+      premium_active DESC,
+      verified_plan_active DESC,
       COALESCE((u.last_login_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'), FALSE) DESC,
       u.last_login_at::timestamp DESC NULLS LAST,
-      (vs.status='approved') DESC,
+      (vs.status='approved' AND (vs.expires_at IS NULL OR vs.expires_at::timestamp > (NOW() AT TIME ZONE 'UTC'))) DESC,
       mp.created_at DESC
     LIMIT 200`).all(...params);
   res.json({ manufacturers: rows.map((r) => manufacturerToApi(r, false)) });
@@ -148,7 +156,7 @@ manufacturers.get("/", async (req, res) => {
 
 // The logged-in manufacturer's own profile (must come before "/:id")
 manufacturers.get("/me", requireAuth, requireRole("manufacturer"), async (req, res) => {
-  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status,vs.expires_at AS verification_expires_at,EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AS premium_active FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status,expires_at FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
   res.json({ profile: row ? manufacturerToApi(row, true) : null });
 });
@@ -179,7 +187,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
     return res.status(400).json({ error: "Enter a valid Instagram or TikTok username or profile link." });
   }
 
-  const existing = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
+  const existing = await db.prepare("SELECT mp.*, vs.status AS verification_status,vs.expires_at AS verification_expires_at,EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AS premium_active FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status,expires_at FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   let imagePath;
@@ -211,7 +219,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
           moq, price, country, city, address, imagePath, instagram, tiktok);
   }
 
-  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status,vs.expires_at AS verification_expires_at,EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AS premium_active FROM manufacturer_profiles mp LEFT JOIN LATERAL (SELECT status,expires_at FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.user_id = ?")
     .get(req.user.id);
 
   res.json({
@@ -223,7 +231,7 @@ manufacturers.put("/me", requireAuth, requireRole("manufacturer"), async (req, r
 
 // Public: one manufacturer's profile page
 manufacturers.get("/:id", async (req, res) => {
-  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (SELECT status FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.id = ? AND u.deleted_at IS NULL")
+  const row = await db.prepare("SELECT mp.*, vs.status AS verification_status,vs.expires_at AS verification_expires_at,EXISTS(SELECT 1 FROM manufacturer_subscriptions s WHERE s.manufacturer_id=mp.id AND s.plan_code='premium' AND s.status='active' AND (s.starts_at IS NULL OR s.starts_at::timestamp <= (NOW() AT TIME ZONE 'UTC')) AND s.ends_at::timestamp > (NOW() AT TIME ZONE 'UTC')) AS premium_active FROM manufacturer_profiles mp JOIN users u ON u.id=mp.user_id LEFT JOIN LATERAL (SELECT status,expires_at FROM verification_submissions WHERE manufacturer_id=mp.id ORDER BY created_at DESC, id DESC LIMIT 1) vs ON TRUE WHERE mp.id = ? AND u.deleted_at IS NULL")
     .get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "Manufacturer not found." });
   res.json({ profile: manufacturerToApi(row, false, true) });

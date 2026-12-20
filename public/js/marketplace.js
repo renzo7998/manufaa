@@ -285,6 +285,7 @@ function displayManufacturers(list) {
                         ? `<span class="verified-badge">✓ Verified</span>`
                         : ""
                     }
+                    ${manufacturer.premium ? `<span class="premium-badge">Premium</span>` : ""}
 
                 </div>
 

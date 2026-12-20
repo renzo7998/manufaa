@@ -98,8 +98,8 @@
 
     var publicPages = ["index.html", "login.html", "signup.html"];
     var brandOnlyPages = ["brand-dashboard.html", "brand-profile.html"];
-    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html"];
-    var protectedPages = ["marketplace.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
+    var manufacturerOnlyPages = ["manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-plans.html"];
+    var protectedPages = ["marketplace.html", "product.html", "brand-dashboard.html", "brand-profile.html", "saved.html", "messages.html", "manufacturer-dashboard.html", "manufacturer-profile.html", "manufacturer-products.html", "manufacturer-plans.html", "manufacturer-messages.html", "requests.html", "request-details.html", "contact.html"];
 
     // Block direct navigation to app pages unless a session exists.
     // Role checks keep brands and manufacturers in their own workspaces.
@@ -133,7 +133,8 @@
                 { label: "My Products", href: "manufacturer-products.html", match: ["manufacturer-products.html"] },
                 { label: "Messages", href: "messages.html", match: ["messages.html", "manufacturer-messages.html"], badge: true },
                 { label: "Public Page", href: "manufacturer-profile.html", match: ["manufacturer.html"], manufacturerPublic: true },
-                { label: "Saved", href: "saved.html", match: ["saved.html"] }
+                { label: "Saved", href: "saved.html", match: ["saved.html"] },
+                { label: "Plans & Verification", href: "manufacturer-plans.html", match: ["manufacturer-plans.html"], navSection: "ACCOUNT", icon: "verified" }
             ],
             actions: [{ label: "Edit Profile", href: "manufacturer-profile.html" }]
         },
@@ -152,6 +153,16 @@
         if (className) node.className = className;
         if (text) node.textContent = text;
         return node;
+    }
+
+    function appendNavContent(link, item) {
+        if (item.icon === "verified") {
+            var icon = element("span", "site-nav-link-icon");
+            icon.setAttribute("aria-hidden", "true");
+            icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.4-2.8 7.8-7 10-4.2-2.2-7-5.6-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>';
+            link.appendChild(icon);
+        }
+        link.appendChild(document.createTextNode(item.label));
     }
 
     function buildHeader() {
@@ -240,8 +251,9 @@ nav.appendChild(drawerHead);
 
 
         config.links.forEach(function (item) {
-
-            var link = element("a", "", item.label);
+            if (item.navSection) nav.appendChild(element("div", "site-nav-section", item.navSection));
+            var link = element("a", "", "");
+            appendNavContent(link, item);
             link.href = item.href;
             if (item.manufacturerPublic) link.classList.add("site-public-page-link");
 
@@ -420,7 +432,8 @@ nav.appendChild(drawerHead);
         // Rebuild links between the persistent drawer header and account footer.
         Array.from(nav.querySelectorAll(":scope > a, :scope > .home-drawer-actions")).forEach(function (node) { node.remove(); });
         config.links.forEach(function (item) {
-            var link = element("a", "", item.label);
+            var link = element("a", "", "");
+            appendNavContent(link, item);
             link.href = item.href;
             if (item.manufacturerPublic) link.classList.add("home-public-page-link");
             if (item.match.indexOf(file) !== -1) {

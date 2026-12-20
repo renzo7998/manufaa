@@ -280,6 +280,10 @@ nav.appendChild(drawerHead);
             config.actions.forEach(function (item) {
                 var link = element("a", "site-btn", item.label);
                 link.href = item.href;
+                if (item.href === file) {
+                    link.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                }
                 link.addEventListener("click", closeMenu);
                 actions.appendChild(link);
             });
@@ -351,12 +355,14 @@ nav.appendChild(drawerHead);
         // Match the shared mobile drawer: brand header, navigation, and account
         // actions anchored at the bottom. Desktop continues to use header actions.
         var drawerHead = element("div", "home-drawer-head");
-        var drawerLogo = document.querySelector(".home-page .navbar .logo");
-        if (drawerLogo) {
-            var logoCopy = drawerLogo.cloneNode(true);
-            logoCopy.classList.add("home-drawer-logo");
-            drawerHead.appendChild(logoCopy);
+        var drawerBrand = element("div", "home-drawer-brand");
+        drawerBrand.appendChild(element("strong", "home-drawer-title", "MANUFA"));
+        if (role && user && user.name) {
+            var mobileGreeting = element("span", "home-drawer-greeting", "Welcome back, ");
+            mobileGreeting.appendChild(element("strong", "home-greeting-name", user.name));
+            drawerBrand.appendChild(mobileGreeting);
         }
+        drawerHead.appendChild(drawerBrand);
         var close = element("button", "home-drawer-close", "×");
         close.type = "button";
         close.setAttribute("aria-label", "Close navigation");
@@ -395,7 +401,7 @@ nav.appendChild(drawerHead);
             if (event.target.closest("a")) closeHomeMenu();
         });
         window.addEventListener("resize", function () {
-            if (window.matchMedia("(min-width: 761px)").matches) closeHomeMenu();
+            if (window.matchMedia("(min-width: 881px)").matches) closeHomeMenu();
         });
 
         var drawerActions = element("div", "home-drawer-actions");
@@ -432,6 +438,7 @@ nav.appendChild(drawerHead);
         // Rebuild links between the persistent drawer header and account footer.
         Array.from(nav.querySelectorAll(":scope > a, :scope > .home-drawer-actions")).forEach(function (node) { node.remove(); });
         config.links.forEach(function (item) {
+            if (item.navSection) nav.appendChild(element("div", "home-nav-section", item.navSection));
             var link = element("a", "", "");
             appendNavContent(link, item);
             link.href = item.href;
@@ -537,6 +544,7 @@ nav.appendChild(drawerHead);
     ========================= */
 
     function start() {
+        if (role === "manufacturer") document.body.classList.add("manufacturer-navigation");
         installHeader();
         showPendingFlash();
         refreshNavBadge();

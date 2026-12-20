@@ -1960,3 +1960,177 @@ body.plans-modal-open{overflow:hidden}
   body:has(.manufacturer-plans-page) .site-actions .site-btn { width: 100%; padding: 10px 12px; border-radius: 8px; color: #b7b4b0; font-size: 12px; text-align: left; }
   body:has(.manufacturer-plans-page) main.manufacturer-plans-page { width: calc(100% - 236px); max-width: none; min-height: 100dvh; margin: 0 0 0 236px; padding: 36px clamp(24px,4vw,64px) 70px; }
 }
+
+/* Match the products sidebar on the manufacturer's public profile and plans. */
+@media (min-width: 881px) {
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-header {
+    position: fixed; inset: 0 auto 0 0; z-index: 1400; display: flex;
+    box-sizing: border-box; flex-direction: column; align-items: stretch;
+    gap: 20px; width: 236px; height: 100dvh; min-height: 100dvh;
+    padding: 22px 16px; background: #10100f; border: 0;
+    border-right: 1px solid #292827; backdrop-filter: none;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-brand-row {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-logo {
+    padding: 3px 10px 17px; font-size: 19px;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-top-greeting {
+    display: block; max-width: 100%; padding: 0; color: #cbc8c3;
+    font-size: 14px; line-height: 1.5; text-align: left;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-greeting-name {
+    color: #fff; font-weight: 700;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-toggle,
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav-head,
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) > .site-nav-overlay {
+    display: none !important;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav {
+    position: static; inset: auto; display: flex; flex: 1; flex-direction: column;
+    align-items: stretch; align-content: normal; justify-content: flex-start !important;
+    gap: 5px !important; width: 100%; height: auto; max-width: none; margin: 0;
+    padding: 0; overflow: visible; transform: none; visibility: visible; background: transparent; border: 0;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav > a {
+    display: flex; flex: 0 0 auto; align-items: center; box-sizing: border-box;
+    height: auto; min-height: 42px; margin: 0; padding: 11px 12px;
+    border-radius: 8px; color: #b7b4b0; font-size: 12px;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav > a:hover,
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav > a.active {
+    background: rgba(201,33,40,.18); color: #fff;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-nav > a.active::before {
+    position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px;
+    border-radius: 3px; background: var(--red); content: "";
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-actions {
+    position: static; display: flex; flex: 0 0 auto; flex-direction: column; align-items: stretch;
+    gap: 8px; width: auto; height: auto; min-height: 0; margin: auto 0 0 !important;
+    padding: 14px 0 0; border: 0; border-top: 1px solid #ffffff1c; background: transparent;
+  }
+  body:is(:has(.manufacturer-plans-page), :has(.public-manufacturer-profile):has(.site-public-page-link.active)) .site-actions .site-btn {
+    box-sizing: border-box; width: 100%; padding: 10px 12px; border-radius: 8px;
+    color: #b7b4b0; font-size: 12px; text-align: left;
+  }
+  body:has(.public-manufacturer-profile):has(.site-public-page-link.active) .profile-container {
+    box-sizing: border-box; width: calc(100% - 236px); max-width: none; margin: 0 0 0 236px;
+  }
+  body:has(.public-manufacturer-profile):has(.site-public-page-link.active) > footer { margin-left: 236px; }
+  body:has(.public-manufacturer-profile):has(.site-public-page-link.active) .profile-tabs { top: 0; }
+}
+
+/* Use the Messages drawer layout throughout the manufacturer workspace on phones. */
+@media (min-width: 881px) {
+  .home-page .home-drawer-head, .home-page .home-nav-section { display: none !important; }
+}
+@media (max-width: 880px) {
+  .home-page .navbar nav#home-navigation {
+    position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1602 !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    width: min(84vw,340px) !important; max-width: calc(100vw - 44px) !important;
+    height: 100dvh !important; max-height: 100dvh !important; box-sizing: border-box !important;
+    gap: 7px !important; margin: 0 !important;
+    padding: max(12px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important; overflow-y: auto !important; background: #10100f !important;
+    border: 0 !important; border-right: 1px solid #ffffff24 !important;
+    transform: translate3d(-105%,0,0) !important; visibility: hidden !important; pointer-events: none !important;
+    transition: transform .25s ease, visibility .25s ease !important;
+  }
+  .home-page .navbar.menu-open nav#home-navigation {
+    transform: translate3d(0,0,0) !important; visibility: visible !important; pointer-events: auto !important;
+  }
+  .home-page:has(.navbar.menu-open) .home-nav-overlay {
+    display: block !important; position: fixed !important; inset: 0 !important; z-index: 1599 !important;
+    background: #0009 !important; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  }
+  .home-page .home-nav-overlay { opacity: 0; visibility: hidden; pointer-events: none; }
+  .home-page .home-menu-toggle { display: inline-flex !important; align-items: center; justify-content: center; }
+
+  body.manufacturer-navigation .site-header .site-nav {
+    position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1502 !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    width: min(84vw,340px) !important; max-width: calc(100vw - 44px) !important;
+    height: 100dvh !important; box-sizing: border-box !important; gap: 7px !important; margin: 0 !important;
+    padding: max(12px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important; overflow-y: auto !important; background: #10100f !important;
+    border: 0 !important; border-right: 1px solid #ffffff24 !important;
+    transform: translate3d(-105%,0,0) !important; visibility: hidden !important; pointer-events: none !important;
+    transition: transform .25s ease, visibility .25s ease !important;
+  }
+  body.manufacturer-navigation .site-header.open .site-nav {
+    transform: translate3d(0,0,0) !important; visibility: visible !important; pointer-events: auto !important;
+  }
+
+  body.manufacturer-navigation .site-nav-head, .home-page .home-drawer-head {
+    display: flex !important; flex: 0 0 auto !important; align-items: center !important;
+    justify-content: space-between !important; min-height: 68px !important;
+    margin: 0 -18px 12px !important; padding: 0 18px !important;
+    border: 0 !important; border-bottom: 1px solid #ffffff24 !important;
+  }
+  body.manufacturer-navigation .site-drawer-brand, .home-page .home-drawer-brand {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+    justify-content: center !important; gap: 8px !important; min-width: 0;
+  }
+  .home-page .home-drawer-title, body.manufacturer-navigation .site-nav-title {
+    color: #f5f3ef !important; font-size: 17px !important; font-weight: 700 !important;
+  }
+  .home-page .home-drawer-greeting, body.manufacturer-navigation .site-drawer-greeting {
+    display: block !important; margin: 0 !important; padding: 0 !important; color: #cbc8c3 !important;
+    font-size: 14px !important; font-weight: 500 !important; line-height: 1.5 !important;
+    white-space: normal !important; overflow-wrap: anywhere;
+  }
+  .home-page .home-greeting { display: none !important; }
+  .home-page .home-greeting-name, body.manufacturer-navigation .site-greeting-name {
+    color: #fff !important; font-weight: 800 !important;
+  }
+  .home-page .home-drawer-close, body.manufacturer-navigation .site-nav-close {
+    display: grid !important; place-items: center !important; width: 42px !important; height: 42px !important;
+    flex: 0 0 42px !important; border: 1px solid #ffffff30 !important; border-radius: 10px !important;
+    background: #202121 !important; color: #fff !important; font-size: 25px !important;
+  }
+  body.manufacturer-navigation .site-nav > a, .home-page .navbar nav#home-navigation > a {
+    display: flex !important; position: relative !important; flex: 0 0 auto !important; align-items: center !important;
+    box-sizing: border-box !important; width: 100% !important; min-height: 54px !important;
+    padding: 14px 16px !important; border: 1px solid transparent !important; border-radius: 9px !important;
+    background: transparent !important; color: #e7e5e1 !important; font-size: 15px !important; text-decoration: none !important;
+  }
+  body.manufacturer-navigation .site-nav > a.active, .home-page .navbar nav#home-navigation > a.active {
+    border-color: #c921284d !important; background: #c9212829 !important; color: #fff !important;
+  }
+  body.manufacturer-navigation .site-nav > a.active::before, .home-page .navbar nav#home-navigation > a.active::before {
+    position: absolute !important; left: 0 !important; top: 20% !important; bottom: 20% !important;
+    width: 3px !important; border-radius: 3px !important; background: #d93636 !important; content: "" !important;
+  }
+  body.manufacturer-navigation .site-nav > a::after, .home-page .navbar nav#home-navigation > a::after {
+    content: none !important; display: none !important;
+  }
+  .home-page .home-nav-section, body.manufacturer-navigation .site-nav-section {
+    padding: 20px 13px 5px !important; color: #85858d !important;
+    font-size: 10px !important; font-weight: 750 !important; letter-spacing: 1.25px !important;
+  }
+  .home-page .home-drawer-actions, body.manufacturer-navigation .site-actions {
+    position: static !important; display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
+    align-items: stretch !important; gap: 9px !important; width: 100% !important; height: auto !important;
+    margin: auto 0 0 !important; padding: 20px 0 max(8px,env(safe-area-inset-bottom)) !important;
+    border: 0 !important; border-top: 1px solid #ffffff24 !important; background: transparent !important;
+    transform: none !important; visibility: visible !important;
+  }
+  .home-page .home-drawer-account, body.manufacturer-navigation .site-actions .site-btn {
+    display: flex !important; align-items: center !important; box-sizing: border-box !important;
+    width: 100% !important; min-height: 50px !important; padding: 12px 16px !important;
+    border: 1px solid #ffffff33 !important; border-radius: 10px !important;
+    background: transparent !important; color: #e7e5e1 !important; font-size: 15px !important;
+    text-align: left !important; text-decoration: none !important;
+  }
+  body.manufacturer-navigation .site-actions .site-btn[aria-current="page"] {
+    position: relative; background: #c9212829 !important; border-color: #c921284d !important; color: #fff !important;
+  }
+  body.manufacturer-navigation .site-actions .site-btn[aria-current="page"]::before {
+    position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; border-radius: 3px;
+    background: #d93636; content: "";
+  }
+}

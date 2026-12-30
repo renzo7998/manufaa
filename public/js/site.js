@@ -531,9 +531,7 @@ nav.appendChild(drawerHead);
         fetch(API_BASE_URL + "/api/dashboard", { headers: { Authorization: "Bearer " + token } })
             .then(function (response) {
                 if (response.status === 401) {
-                    localStorage.removeItem(TOKEN_KEY);
-                    sessionStorage.removeItem(TOKEN_KEY);
-                    localStorage.removeItem(USER_KEY);
+                    // This badge is optional UI; only an auth-aware API call may clear a session.
                     return null;
                 }
                 return response.ok ? response.json() : null;

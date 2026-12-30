@@ -77,7 +77,12 @@ async function api(path, options = {}) {
         /* empty or non-JSON response */
     }
 
-    if (response.status === 401 && token) {
+    const authSessionRejected = response.status === 401 && token && (
+        data.error === "Please log in." ||
+        data.error === "Account not found." ||
+        /session has been revoked|session has expired/i.test(data.error || "")
+    );
+    if (authSessionRejected) {
         // Session expired or invalid: send the user back to login
         if (isAdminPage()) clearAdminSession();
         else clearSession();

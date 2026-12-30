@@ -1218,8 +1218,8 @@ body:has(.messages-page) .panel-header .conversation-search input::placeholder{c
   body:has(.messages-page) .panel-header .conversation-search{height:42px}
 }
 @media(max-width:390px){
-  body:has(.messages-page) .panel-header{grid-template-columns:minmax(0,1fr) auto}
-  body:has(.messages-page) .panel-header .conversation-search{grid-column:1/-1}
+  body:has(.messages-page) .panel-header{grid-template-columns:max-content minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+  body:has(.messages-page) .panel-header .conversation-search{grid-column:auto;min-width:0}
 }
 
 /* Migrated from redesign.css */

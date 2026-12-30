@@ -545,6 +545,33 @@ body:has(main.profile-page):not(:has(#brand-profile-form)) .site-actions .site-b
 body:has(main.profile-page):not(:has(#brand-profile-form)) .site-toggle,body:has(main.profile-page):not(:has(#brand-profile-form)) .site-nav-head{display:none!important}
 body:has(main.profile-page):not(:has(#brand-profile-form)) .profile-page{width:calc(100% - 236px);max-width:1260px;margin:0 0 0 236px;padding:34px clamp(24px,4vw,62px) 55px}
 body:has(main.profile-page):not(:has(#brand-profile-form)) footer{margin-left:236px}
+/* Keep the service choices stable on narrow WebKit and Android viewports. */
+@media (max-width: 600px) {
+    .category-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .category-options > .checkbox-option {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 50px;
+        padding: 8px 10px;
+        gap: 8px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .category-options > .checkbox-option input {
+        box-sizing: border-box;
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+    }
+}
 @media(max-width:880px){
   body:has(main.profile-page):not(:has(#brand-profile-form)) .site-header{position:sticky;inset:auto;width:100%;height:62px;min-height:62px;padding:0 5%;flex-direction:row;align-items:center;gap:12px;border-right:0;border-bottom:1px solid #ffffff1c}
   body:has(main.profile-page):not(:has(#brand-profile-form)) .site-logo{padding:0}

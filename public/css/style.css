@@ -843,6 +843,7 @@ footer p {
 .home-page .home-nav-profile{display:none}
 .home-page .home-drawer-head,.home-page .home-drawer-actions{display:none}
 .home-page .navbar nav a.active{color:#fff}
+
 .site-greeting{display:block;flex:none;max-width:205px;padding:5px 10px 15px;overflow-wrap:anywhere;color:#c4c0bb;font-size:11px;line-height:1.4}
 .site-greeting-name{display:inline;color:#fff;font-weight:700}
 @media(max-width:880px){.site-header .site-nav .site-greeting{width:100%;max-width:none;margin:-10px 0 0;padding:0 12px 15px;overflow-wrap:anywhere;white-space:normal}.site-nav-head{margin-bottom:12px!important}}
@@ -945,4 +946,46 @@ body.brand-dashboard-page .quick-actions .quick-card,body.manufacturer-dashboard
   .home-page .navbar.open+.home-nav-overlay{opacity:1;visibility:visible;pointer-events:auto}
   body.home-nav-open{overflow:hidden}
   .home-page .home-nav-search{display:none}
+}
+
+/* Keep manufacturer cards compact and paired on phone screens. */
+@media (max-width: 600px) {
+  .home-page .manufacturer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .home-page .manufacturer-card { min-width: 0; }
+  .home-page .factory-image { height: clamp(92px, 28vw, 118px); }
+  .home-page .manufacturer-info { padding: 10px; }
+  .home-page .manufacturer-info h3 { margin: 5px 0; font-size: 13px; line-height: 1.25; }
+  .home-page .manufacturer-info p { margin: 4px 0; font-size: 10px; line-height: 1.35; }
+  .home-page .manufacturer-info button { min-height: 32px; padding: 7px 8px; font-size: 10px; }
+}
+
+/* Give Home product cards the same footprint as its manufacturer cards. */
+.home-page .home-product-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-page .home-product-card { min-width: 0; padding-bottom: 12px; }
+.home-page .home-product-card img,
+.home-page .home-product-card .home-product-placeholder {
+  height: clamp(130px, 15vw, 205px);
+}
+.home-page .home-product-card > span { margin: 10px 12px 4px; }
+.home-page .home-product-card > b { margin: 0 12px; font-size: 14px; }
+.home-page .home-product-card > small { margin: 4px 12px 0; font-size: 10px; }
+@media (max-width: 900px) {
+  .home-page .home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .home-page .home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .home-page .home-product-card { border-radius: 10px; padding-bottom: 9px; }
+  .home-page .home-product-card img,
+  .home-page .home-product-card .home-product-placeholder {
+    height: clamp(92px, 28vw, 118px);
+  }
+  .home-page .home-product-card > span { margin: 7px 9px 3px; font-size: 8px; }
+  .home-page .home-product-card > b { margin: 0 9px; font-size: 12px; line-height: 1.25; }
+  .home-page .home-product-card > small { margin: 3px 9px 0; font-size: 9px; }
 }

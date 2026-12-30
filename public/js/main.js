@@ -195,7 +195,7 @@ if (featuredProducts) {
     api("/products")
         .then(function (data) {
             featuredProducts.replaceChildren();
-            const products = (data.products || []).slice(0, 3);
+            const products = (data.products || []).slice(0, 5);
             if (!products.length) {
                 featuredProducts.innerHTML = homeIsAuthenticated
                     ? '<div class="featured-placeholder">New product listings are on the way. <a href="marketplace.html">Explore the marketplace</a> while manufacturers prepare their next releases.</div>'

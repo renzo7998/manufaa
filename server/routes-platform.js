@@ -184,10 +184,16 @@ const stats = {
   signupsWeek: await one("SELECT COUNT(*) n FROM users WHERE created_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days'"),
   signupsMonth: await one("SELECT COUNT(*) n FROM users WHERE created_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'")
 };
+const revenue = await db.prepare(`SELECT
+  COALESCE(SUM(amount_kobo) FILTER (WHERE paid_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days'),0) AS week,
+  COALESCE(SUM(amount_kobo) FILTER (WHERE paid_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'),0) AS month,
+  COALESCE(SUM(amount_kobo) FILTER (WHERE paid_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '6 months'),0) AS sixMonths,
+  COALESCE(SUM(amount_kobo) FILTER (WHERE paid_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '1 year'),0) AS year
+  FROM manufacturer_payments WHERE status='success' AND paid_at IS NOT NULL`).get();
 const registrations = await db.prepare(`
   SELECT created_at::timestamp::date AS day, COUNT(*) AS total
   FROM users
-  WHERE created_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '29 days'
+  WHERE created_at::timestamp >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '364 days'
   GROUP BY created_at::timestamp::date
   ORDER BY day
 `).all();
@@ -198,7 +204,7 @@ const registrations = await db.prepare(`
     UNION ALL SELECT 'product' type, 'New product listing' title, name detail, created_at at FROM products
     UNION ALL SELECT 'account_deleted' type, 'Account deactivated' title, COALESCE(target_name,'Account') || ' · ' || COALESCE(target_email,'') detail, created_at at FROM admin_activity_logs WHERE action='account_deleted'
   ) ORDER BY at DESC LIMIT 15`).all();
-  res.json({stats,registrations,activity,
+  res.json({stats,revenue,registrations,activity,
     verifications:await db.prepare(`SELECT v.*,CASE WHEN v.status='approved' AND v.expires_at IS NOT NULL AND v.expires_at::timestamp <= (NOW() AT TIME ZONE 'UTC') THEN 'expired' ELSE v.status END AS effective_status,m.name manufacturer_name,m.description manufacturer_description,m.city manufacturer_city,m.country manufacturer_country,m.years manufacturer_years,m.categories manufacturer_categories,m.moq manufacturer_moq,m.price manufacturer_price,m.profile_image manufacturer_image,u.email,(SELECT json_agg(json_build_object('id',d.id,'name',d.file_name,'type',d.document_type,'size',d.size_bytes)) FROM manufacturer_verification_documents d WHERE d.submission_id=v.id AND d.is_current=1) documents,(SELECT json_agg(json_build_object('id',rh.id,'status',rh.new_status,'notes',rh.notes,'at',rh.created_at) ORDER BY rh.created_at DESC) FROM verification_review_history rh WHERE rh.submission_id=v.id) review_history FROM verification_submissions v JOIN manufacturer_profiles m ON m.id=v.manufacturer_id JOIN users u ON u.id=m.user_id ORDER BY v.created_at DESC`).all(),
     payments:await db.prepare(`SELECT p.id,p.user_id,p.manufacturer_id,p.plan_code,p.amount_kobo,p.currency,p.reference,p.status,p.created_at,p.paid_at,m.name manufacturer_name,u.email,s.ends_at FROM manufacturer_payments p JOIN manufacturer_profiles m ON m.id=p.manufacturer_id JOIN users u ON u.id=p.user_id LEFT JOIN manufacturer_subscriptions s ON s.payment_id=p.id ORDER BY p.created_at DESC LIMIT 250`).all(),
     users:await db.prepare("SELECT id,name,email,account_type,email_verified,is_suspended,created_at,last_login_at,deleted_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100").all(),

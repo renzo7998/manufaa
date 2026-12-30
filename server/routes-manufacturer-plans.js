@@ -194,9 +194,10 @@ async function verifyAndApply(reference, expectedUserId) {
     const response=await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,{headers:{Authorization:`Bearer ${key}`}});
     const result=await response.json().catch(()=>({}));
     const tx=result.data;
-    if(!response.ok || !result.status || !tx || tx.reference!==reference) throw new Error("Could not confirm this payment with Paystack yet.");
+    if(!response.ok || !result.status || !tx || tx.reference!==reference) throw new Error(result.message||"Could not confirm this payment with Paystack yet.");
     if(tx.status!=="success") {
-      if(["pending","ongoing","processing","queued"].includes(tx.status)) { await client.query("COMMIT"); return {ok:false,status:"pending"}; }
+      const reason=tx.gateway_response||tx.message||"Paystack has not confirmed this transaction as successful.";
+      if(["pending","ongoing","processing","queued"].includes(tx.status)) { await client.query("COMMIT"); return {ok:false,status:"pending",reason}; }
       await client.query("UPDATE manufacturer_payments SET status=$1,paystack_transaction_id=$2 WHERE id=$3",[tx.status==="abandoned"?"cancelled":"failed",String(tx.id || ""),payment.id]);
       if(wasSuccessful){
         await client.query("UPDATE manufacturer_subscriptions SET status='cancelled',updated_at=$1 WHERE payment_id=$2 AND status='active'",[isoNow(),payment.id]);
@@ -206,7 +207,7 @@ async function verifyAndApply(reference, expectedUserId) {
         }
       }
       if(payment.plan_code==="verified" && !paymentDetails.renewal) await client.query("UPDATE verification_submissions SET status='draft',payment_status='unpaid',payment_id=NULL,updated_at=$1 WHERE payment_id=$2 AND status='payment_pending'",[isoNow(),payment.id]);
-      await client.query("COMMIT"); return {ok:false,status:tx.status};
+      await client.query("COMMIT"); return {ok:false,status:tx.status,reason};
     }
     const emailResult=await client.query("SELECT email FROM users WHERE id=$1",[payment.user_id]);
     const checks=Number(tx.amount)===configuredPlan.amountKobo && Number(tx.amount)===Number(payment.amount_kobo) && String(tx.currency).toUpperCase()==="NGN" && String(tx.customer?.email||"").toLowerCase()===String(emailResult.rows[0]?.email||"").toLowerCase();
@@ -275,13 +276,70 @@ router.post("/payments/verify", requireAuth, requireRole("manufacturer"), async(
   catch(error){console.error("Plan payment verification failed:",error);res.status(502).json({error:error.message || "Could not verify payment."});}
 });
 
+router.post("/admin/verifications/:id/check-payment", requireAuth, async(req,res)=>{
+  const configuredAdmins=(process.env.MANUFA_ADMIN_EMAILS||"").split(",").map(value=>value.trim().toLowerCase()).filter(Boolean);
+  const admin=await getUser(req.user.id);
+  if(!admin || !configuredAdmins.includes(String(admin.email||"").toLowerCase())) return res.status(403).json({error:"Administrator access required."});
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<=0) return res.status(400).json({error:"Invalid verification request."});
+  const linked=await db.prepare(`SELECT v.status,p.reference FROM verification_submissions v LEFT JOIN manufacturer_payments p ON p.id=v.payment_id WHERE v.id=?`).get(id);
+  if(!linked) return res.status(404).json({error:"Verification request not found."});
+  if(linked.status!=="payment_pending") return res.status(409).json({error:"This verification request is no longer waiting for payment confirmation."});
+  if(!linked.reference) return res.status(409).json({error:"No Paystack payment is linked to this verification request."});
+  try {
+    const result=await verifyAndApply(linked.reference);
+    if(result.status===404) return res.status(404).json({error:result.error||"Payment not found."});
+    return res.json({ok:!!result.ok,pending:result.status==="pending",reason:result.reason||null,message:result.status==="pending"?"Paystack still reports this payment as pending. Try again after Paystack confirms it.":"Paystack payment confirmed. This application is ready for review."});
+  } catch(error) {
+    console.error("Admin Paystack payment check failed:",error);
+    return res.status(502).json({error:error.message||"Could not confirm this payment with Paystack."});
+  }
+});
+
+router.post("/admin/payments/:reference/check", requireAuth, async(req,res)=>{
+  const configuredAdmins=(process.env.MANUFA_ADMIN_EMAILS||"").split(",").map(value=>value.trim().toLowerCase()).filter(Boolean);
+  const admin=await getUser(req.user.id);
+  if(!admin || !configuredAdmins.includes(String(admin.email||"").toLowerCase())) return res.status(403).json({error:"Administrator access required."});
+  const reference=clean(req.params.reference,180);
+  if(!reference) return res.status(400).json({error:"Payment reference is required."});
+  try {
+    const result=await verifyAndApply(reference);
+    if(result.status===404) return res.status(404).json({error:result.error||"Payment not found."});
+    return res.json({ok:!!result.ok,status:result.status,reason:result.reason||result.message||null,accessActivated:result.accessActivated});
+  } catch(error) {
+    console.error("Admin Paystack payment check failed:",error);
+    return res.status(502).json({error:error.message||"Could not confirm this payment with Paystack."});
+  }
+});
+
 router.post("/payments/webhook", async(req,res)=>{
-  const secret=process.env.PAYSTACK_SECRET_KEY;
-  const supplied=String(req.headers["x-paystack-signature"]||"");
-  if(!secret || !req.rawBody || !supplied) return res.sendStatus(400);
-  const expected=crypto.createHmac("sha512",secret).update(req.rawBody).digest();
-  let actual; try { actual=Buffer.from(supplied,"hex"); } catch { return res.sendStatus(401); }
-  if(actual.length!==expected.length || !crypto.timingSafeEqual(actual,expected)) return res.sendStatus(401);
+  if(!req.rawBody) return res.sendStatus(400);
+  const signingSecrets=String(process.env.PAYSTACK_WEBHOOK_SECRET||"").split(",").map(value=>value.trim()).filter(Boolean);
+  const modernHeader=String(req.headers["paystack-signature"]||"");
+  const legacySecret=process.env.PAYSTACK_SECRET_KEY;
+  const legacyHeader=String(req.headers["x-paystack-signature"]||"");
+  let valid=false;
+  if(signingSecrets.length && modernHeader) {
+    let timestamp=null;const signatures=[];
+    for(const part of modernHeader.split(",")) {
+      const equals=part.indexOf("=");if(equals<0)continue;
+      const key=part.slice(0,equals).trim(),value=part.slice(equals+1).trim();
+      if(key==="t") { if(timestamp!==null||!/^\d+$/.test(value)){timestamp=NaN;break;} timestamp=Number(value); }
+      if(key==="v1") { const colon=value.indexOf(":");if(colon>=0)signatures.push(value.slice(colon+1)); }
+    }
+    if(Number.isFinite(timestamp)&&Math.abs(Math.floor(Date.now()/1000)-timestamp)<=300) {
+      valid=signingSecrets.some(signingSecret=>{
+        const expected=crypto.createHmac("sha512",signingSecret).update(`${timestamp}.`).update(req.rawBody).digest();
+        return signatures.some(hex=>{if(!/^[0-9a-f]{128}$/i.test(hex))return false;const actual=Buffer.from(hex,"hex");return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);});
+      });
+    }
+  }
+  if(!valid && legacySecret && legacyHeader && /^[0-9a-f]{128}$/i.test(legacyHeader)) {
+    const expected=crypto.createHmac("sha512",legacySecret).update(req.rawBody).digest();
+    const actual=Buffer.from(legacyHeader,"hex");
+    valid=actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);
+  }
+  if(!valid) return res.sendStatus(401);
   const event=req.body;
   if(event?.event === "charge.success" && event?.data?.reference) {
     try { await verifyAndApply(clean(event.data.reference,180)); }

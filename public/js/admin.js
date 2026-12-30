@@ -157,7 +157,8 @@ function renderRevenueDialog(revenue = {}, payments = []) {
 
 async function downloadVerificationDocument(id) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/manufacturer-plans/documents/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    const response = await fetch(`${API_BASE_URL}/api/manufacturer-plans/documents/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${getAdminToken()}` } });
+    if (response.status === 401) { adminLogout(); return; }
     if (!response.ok) throw new Error('Could not download this verification document.');
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);

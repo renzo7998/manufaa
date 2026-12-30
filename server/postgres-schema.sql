@@ -49,7 +49,8 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   text TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
-  read_at TEXT
+  read_at TEXT,
+  edited_at TEXT
 );
 CREATE TABLE IF NOT EXISTS saved_manufacturers (
   user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

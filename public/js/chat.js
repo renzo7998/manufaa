@@ -12,6 +12,7 @@ function initChat() {
   const title = $("#chat-manufacturer, #chat-brand"), status = $("#chat-status");
   const messages = $("#chat-messages"), form = $("#message-form"), input = $("#message-input");
   const sendButton = form?.querySelector('button[type="submit"]');
+  const cancelEditButton = $("#cancel-message-edit");
   const imageInput = $("#chat-image-input"), attach = $("#attach-image"), preview = $("#image-preview");
   const back = $("#chat-back"), profileLink = $("#chat-profile-link"), headerAvatar = $("#chat-header-avatar");
   if (!list || !form) return;
@@ -49,24 +50,39 @@ function initChat() {
     editingMessage = null;
     input.value = restoreDraft ? previousDraft : "";
     input.placeholder = "Write a message...";
-    if (sendButton) sendButton.textContent = "Send";
+    if (sendButton) {
+      sendButton.textContent = "Send";
+      sendButton.removeAttribute("aria-label");
+    }
+    if (cancelEditButton) cancelEditButton.hidden = true;
     form.classList.remove("editing-message");
     if (attach) attach.disabled = false;
     if (imageInput) imageInput.disabled = false;
   }
+  function requestCancelMessageEdit() {
+    if (!editingMessage) return;
+    if (input.value !== String(editingMessage.message.text || "") &&
+        !window.confirm("Discard your message changes?")) return;
+    cancelMessageEdit(true);
+  }
   function startMessageEdit(message) {
-    cancelMessageEdit(false);
+    if (editingMessage) return;
     closeMessageMenu();
     editingMessage = { message, conversationId: activeId, previousDraft: input.value };
     input.value = message.text || "";
     input.placeholder = "Edit your message...";
-    if (sendButton) sendButton.textContent = "Save";
+    if (sendButton) {
+      sendButton.textContent = "✓";
+      sendButton.setAttribute("aria-label", "Save edited message");
+    }
+    if (cancelEditButton) cancelEditButton.hidden = false;
     form.classList.add("editing-message");
     if (attach) attach.disabled = true;
     if (imageInput) imageInput.disabled = true;
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
   }
+  cancelEditButton?.addEventListener("click", requestCancelMessageEdit);
   async function imagePreview(file) {
     if (!file) return;
     try { file = await window.manufaPrepareImage(file); } catch (error) { alert(error.message); imageInput.value = ""; return; }
@@ -81,6 +97,87 @@ function initChat() {
   function toDataUrl(file) {
     return new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file); });
   }
+  function messageTimestampMs(value) {
+    if (value instanceof Date) return value.getTime();
+    const raw = String(value || "").trim();
+    if (!raw) return NaN;
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+    return Date.parse(hasTimezone ? raw : raw.replace(" ", "T") + "Z");
+  }
+  function messageCanBeEdited(message) {
+    if (Number(message.senderId) !== Number(currentUser.id)) return false;
+    const created = messageTimestampMs(message.createdAt);
+    const age = Date.now() - created;
+    return Number.isFinite(created) && age >= 0 && age <= 12 * 60 * 60 * 1000;
+  }
+  function formatMessageTime(value) {
+    const timestamp = messageTimestampMs(value);
+    if (!Number.isFinite(timestamp)) return "";
+    return new Date(timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function renderMessageMeta(node, message) {
+    let meta = node.querySelector(".chat-message-meta");
+    if (!meta) {
+      meta = document.createElement("div");
+      meta.className = "chat-message-meta";
+      node.appendChild(meta);
+    }
+    meta.replaceChildren();
+    if (message.editedAt) {
+      const edited = document.createElement("span");
+      edited.className = "chat-message-edited";
+      edited.textContent = "Edited";
+      meta.appendChild(edited);
+    }
+    const time = formatMessageTime(message.createdAt);
+    if (time) {
+      const timeNode = document.createElement("time");
+      timeNode.textContent = time;
+      timeNode.dateTime = new Date(messageTimestampMs(message.createdAt)).toISOString();
+      meta.appendChild(timeNode);
+    }
+  }
+  const renderedMessages = new WeakMap();
+  function updateMessageNode(message) {
+    const node = messages.querySelector(`[data-message-id="${CSS.escape(String(message.id))}"]`);
+    if (!node) return;
+    const renderedMessage = renderedMessages.get(node);
+    if (renderedMessage) Object.assign(renderedMessage, message);
+    let paragraph = node.querySelector(".chat-message-text");
+    if (message.text) {
+      if (!paragraph) {
+        paragraph = document.createElement("p");
+        paragraph.className = "chat-message-text";
+        node.insertBefore(paragraph, node.querySelector(".chat-attachment, .chat-message-meta"));
+      }
+      paragraph.textContent = message.text;
+    } else paragraph?.remove();
+    renderMessageMeta(node, message);
+  }
+  async function copyMessageText(text) {
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(text); copied = true; } catch (error) { /* use the mobile-safe fallback below */ }
+    }
+    if (!copied) {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      field.style.inset = "0 auto auto -9999px";
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      try { copied = document.execCommand("copy"); } catch (error) { copied = false; }
+      field.remove();
+    }
+    if (copied) {
+      if (typeof window.showToast === "function") window.showToast("Message copied", "success");
+      else alert("Message copied");
+    }
+    else alert("Could not copy this message. Select and copy the text manually.");
+  }
   function bubble(message) {
     if (shown.has(message.id)) return; shown.add(message.id);
     // Older messages stored image URLs in the text field before imageUrl was
@@ -92,9 +189,11 @@ function initChat() {
       imageUrl = legacyImage[1];
       text = "";
     }
+    message = { ...message, text };
     const node = document.createElement("div");
     node.className = "chat-message " + (Number(message.senderId) === Number(currentUser.id) ? "sent" : "received");
     node.dataset.messageId = message.id;
+    renderedMessages.set(node, message);
     if (imageUrl) node.classList.add("has-image");
     if (imageUrl && !text) node.classList.add("image-only");
     if (text) { const t=document.createElement("p"); t.className="chat-message-text"; t.textContent=text; node.appendChild(t); }
@@ -108,51 +207,91 @@ function initChat() {
       img.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openImage(); } });
       node.appendChild(img);
     }
-    if (Number(message.senderId) === Number(currentUser.id)) installMessageActions(node, message);
+    renderMessageMeta(node, message);
+    installMessageActions(node, message);
     messages.appendChild(node); messages.scrollTop=messages.scrollHeight;
   }
-  let messageActionsNode = null, longPressTimer = null;
-  function closeMessageMenu() { messageActionsNode?.classList.remove("actions-open"); messageActionsNode = null; }
+  let messageActionsNode = null, selectedMessageNode = null, longPressTimer = null;
+  function closeMessageMenu() {
+    messageActionsNode?.remove();
+    selectedMessageNode?.classList.remove("actions-open");
+    messageActionsNode = null;
+    selectedMessageNode = null;
+  }
   function installMessageActions(node, message) {
+    const ownMessage = Number(message.senderId) === Number(currentUser.id);
     let startX = 0, startY = 0, pointerHeld = false;
-    function openMenu() {
+    function openMenu(clientX, clientY) {
+      if (editingMessage) return;
       closeMessageMenu();
-      if (node.querySelector(".message-actions")) { node.classList.add("actions-open"); messageActionsNode = node; return; }
-      const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("role", "group"); actions.setAttribute("aria-label", "Message actions");
-      if (String(message.text || "").trim()) {
-        const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
+      const actions = document.createElement("div");
+      actions.className = "message-context-menu";
+      actions.setAttribute("role", "menu");
+      actions.setAttribute("aria-label", "Message actions");
+      actions.addEventListener("pointerdown", event => event.stopPropagation());
+      if (ownMessage && String(message.text || "").trim() && messageCanBeEdited(message)) {
+        const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit"; edit.setAttribute("role", "menuitem");
         edit.addEventListener("click", () => startMessageEdit(message)); actions.appendChild(edit);
       }
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete"; remove.className = "danger";
-      remove.addEventListener("click", async () => {
-        closeMessageMenu();
-        if (!window.confirm("Delete this message?")) return;
-        try { await api(`/conversations/${activeId}/messages/${message.id}`, { method: "DELETE" }); removeMessage(message.id); await loadList(); }
-        catch (error) { alert(error.message || "Could not delete message."); }
-      }); actions.appendChild(remove);
-      node.appendChild(actions);
-      node.classList.add("actions-open"); messageActionsNode = node;
+      if (String(message.text || "").trim()) {
+        const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy text"; copy.setAttribute("role", "menuitem");
+        copy.addEventListener("click", () => { closeMessageMenu(); copyMessageText(String(message.text)); });
+        actions.appendChild(copy);
+      }
+      if (ownMessage) {
+        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete"; remove.className = "danger"; remove.setAttribute("role", "menuitem");
+        remove.addEventListener("click", async () => {
+          closeMessageMenu();
+          if (!window.confirm("Delete this message?")) return;
+          try { await api(`/conversations/${activeId}/messages/${message.id}`, { method: "DELETE" }); removeMessage(message.id); await loadList(); }
+          catch (error) { alert(error.message || "Could not delete message."); }
+        }); actions.appendChild(remove);
+      }
+      if (!actions.childElementCount) return;
+      document.body.appendChild(actions);
+      const margin = 10;
+      const bounds = actions.getBoundingClientRect();
+      const width = window.innerWidth || document.documentElement.clientWidth;
+      const height = window.innerHeight || document.documentElement.clientHeight;
+      let left = Number.isFinite(clientX) ? clientX + 10 : node.getBoundingClientRect().left;
+      let top = Number.isFinite(clientY) ? clientY + 10 : node.getBoundingClientRect().bottom + 8;
+      if (left + bounds.width > width - margin) left = (Number.isFinite(clientX) ? clientX - bounds.width - 10 : left);
+      if (top + bounds.height > height - margin) top = (Number.isFinite(clientY) ? clientY - bounds.height - 10 : height - bounds.height - margin);
+      left = Math.max(margin, Math.min(left, width - bounds.width - margin));
+      top = Math.max(margin, Math.min(top, height - bounds.height - margin));
+      actions.style.left = `${left}px`;
+      actions.style.top = `${top}px`;
+      node.classList.add("actions-open");
+      messageActionsNode = actions;
+      selectedMessageNode = node;
+      actions.querySelector("button")?.focus({ preventScroll: true });
     }
     node.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.target.closest(".message-actions")) return;
+      if (event.pointerType === "mouse" || event.button !== 0 || event.target.closest(".chat-attachment")) return;
       pointerHeld = true; startX = event.clientX; startY = event.clientY;
       clearTimeout(longPressTimer);
-      longPressTimer = setTimeout(() => { if (pointerHeld) openMenu(); }, 550);
+      longPressTimer = setTimeout(() => { if (pointerHeld) openMenu(startX, startY); }, 520);
     });
     node.addEventListener("pointermove", event => {
-      if (Math.abs(event.clientX - startX) > 12 || Math.abs(event.clientY - startY) > 12) clearTimeout(longPressTimer);
+      if (pointerHeld && (Math.abs(event.clientX - startX) > 12 || Math.abs(event.clientY - startY) > 12)) {
+        clearTimeout(longPressTimer);
+        pointerHeld = false;
+      }
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(type => node.addEventListener(type, () => { pointerHeld = false; clearTimeout(longPressTimer); }));
-    node.addEventListener("contextmenu", event => { event.preventDefault(); openMenu(); });
+    node.addEventListener("contextmenu", event => { event.preventDefault(); openMenu(event.clientX, event.clientY); });
   }
   function removeMessage(id) {
     messages.querySelector(`[data-message-id="${CSS.escape(String(id))}"]`)?.remove(); shown.delete(id);
   }
   document.addEventListener("pointerdown", event => {
-    if (editingMessage && !form.contains(event.target)) cancelMessageEdit(true);
+    if (messageActionsNode && !messageActionsNode.contains(event.target)) closeMessageMenu();
   });
+  messages?.addEventListener("scroll", closeMessageMenu, { passive: true });
+  window.addEventListener("resize", closeMessageMenu);
   document.addEventListener("keydown", event => {
-    if (editingMessage && event.key === "Escape") cancelMessageEdit(true);
+    if (editingMessage && event.key === "Escape") requestCancelMessageEdit();
+    else if (event.key === "Escape") closeMessageMenu();
   });
   function showChat(person, profileUrl, image, conversation) {
     layout?.classList.remove("no-chat-selected");
@@ -229,14 +368,27 @@ function initChat() {
     renderList();
     window.refreshNavBadge?.();
   }
+  function allowConversationSwitch() {
+    if (!editingMessage) return true;
+    if (input.value !== String(editingMessage.message.text || "") &&
+        !window.confirm("Discard your message changes?")) return false;
+    cancelMessageEdit(false);
+    return true;
+  }
   async function openConversation(id){
     const c=conversations.find(x=>Number(x.id)===Number(id)); if(!c) return;
+    if (Number(activeId) !== Number(id) && !allowConversationSwitch()) return;
     activeId=Number(id);draft=null;showChat(c.name,c.profileUrl || (isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`),c.image,c);
     messages.replaceChildren();shown=new Set();
     const data=await api(`/conversations/${id}/messages`);(data.messages||[]).forEach(bubble);
     await loadList();setMobileChat(true);
   }
-  function openDraft(person){activeId=null;draft=person;showChat(person.name,person.profileUrl || `manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
+  function openDraft(person){if(!allowConversationSwitch())return;activeId=null;draft=person;showChat(person.name,person.profileUrl || `manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
+  window.addEventListener("beforeunload", event => {
+    if (!editingMessage || input.value === String(editingMessage.message.text || "")) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
   let listTouchStart = null, ignoreListClick = false;
   list.addEventListener("pointerdown", event => {
     const row=event.target.closest(".conversation-row");
@@ -266,9 +418,8 @@ function initChat() {
       if (sendButton) sendButton.disabled = true;
       try {
         const result = await api(`/conversations/${edit.conversationId}/messages/${edit.message.id}`, { method: "PATCH", body: { text } });
-        edit.message.text = result.message.text;
-        const paragraph = messages.querySelector(`[data-message-id="${CSS.escape(String(edit.message.id))}"] .chat-message-text`);
-        if (paragraph) paragraph.textContent = result.message.text;
+        Object.assign(edit.message, result.message);
+        updateMessageNode(edit.message);
         cancelMessageEdit(false);
         await loadList();
       } catch (error) { alert(error.message || "Could not edit message."); }
@@ -286,7 +437,7 @@ function initChat() {
     }catch(err){alert(err.message||"Could not send message.");}
     finally{if(sendButton)sendButton.disabled=false;}
   });
-  if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});socket.on("message-updated",message=>{if(Number(message.conversationId)!==Number(activeId))return;const node=messages.querySelector(`[data-message-id="${CSS.escape(String(message.id))}"]`),paragraph=node?.querySelector(".chat-message-text");if(paragraph)paragraph.textContent=message.text||"";});socket.on("message-deleted",payload=>{if(Number(payload.conversationId)===Number(activeId))removeMessage(payload.id);loadList().catch(()=>{});});}
+  if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});socket.on("message-updated",message=>{if(Number(message.conversationId)===Number(activeId))updateMessageNode(message);loadList().catch(()=>{});});socket.on("message-deleted",payload=>{if(Number(payload.conversationId)===Number(activeId))removeMessage(payload.id);loadList().catch(()=>{});});}
 (async () => {
     try {
         await loadList();

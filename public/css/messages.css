@@ -1281,9 +1281,17 @@ body:has(.messages-page) .panel-header .conversation-search input::placeholder{c
 .conversation-row.revealed .conversation{transform:translateX(-84px)}
 .conversation-delete{position:absolute;inset:0 0 0 auto;width:84px;border:0;background:#c92128;color:#fff;font:600 12px var(--font-body,Arial,sans-serif);cursor:pointer}
 .conversation-delete[hidden]{display:none}
-.chat-message.sent{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.chat-message .message-actions{display:none;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff2b}
-.chat-message.actions-open .message-actions{display:flex}
-.chat-message .message-actions button{min-width:56px;padding:6px 10px;border:1px solid #ffffff35;border-radius:6px;background:transparent;color:#fff;text-align:center;font:600 11px var(--font-body,Arial,sans-serif);cursor:pointer}
-.chat-message .message-actions button:hover{background:#ffffff15}
-.chat-message .message-actions button.danger{border-color:#ff777166;color:#ff9995}
+.chat-message.sent{touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.message-context-menu{position:fixed;z-index:10000;display:flex;flex-direction:column;gap:3px;min-width:164px;max-width:min(220px,calc(100vw - 20px));padding:7px;border:1px solid #383838;border-radius:12px;background:#171717;color:#f5f5f5;box-shadow:0 12px 34px #0009;box-sizing:border-box}
+.message-context-menu button{width:100%;min-height:44px;padding:10px 13px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font:500 14px/1.2 var(--font-body,Arial,sans-serif);cursor:pointer;touch-action:manipulation}
+.message-context-menu button:hover,.message-context-menu button:focus-visible{background:#ffffff12;outline:none}
+.message-context-menu button.danger{color:#ff8885}
+.chat-message.actions-open{outline:2px solid #ffffff1c;outline-offset:2px}
+.chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:5px;color:#747474;font:10px/1.2 Arial,sans-serif}
+.chat-message.received .chat-message-meta{color:#999}
+.chat-message-edited{font-style:italic}
+.message-form #cancel-message-edit{min-width:66px;padding:0 10px;border:1px solid #555;border-radius:8px;color:#e7e7e7;background:transparent;font-size:11px;cursor:pointer}
+.message-form #cancel-message-edit[hidden]{display:none!important}
+.message-form.editing-message button[type="submit"]{min-width:48px;width:48px;padding:0;border-radius:50%;background:#00b77d;color:#06130e;font-size:24px;line-height:1}
+@media(max-width:600px){.message-context-menu{min-width:176px;padding:8px}.message-context-menu button{min-height:48px;font-size:15px}.message-form #cancel-message-edit{min-width:58px}}
+@media(hover:none){.chat-message{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}

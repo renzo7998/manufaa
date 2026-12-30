@@ -147,7 +147,7 @@
     if(planButton?.disabled)return;
     handlePlanAction(plan,planButton||card);
   }));
-  summary.addEventListener("click",async event=>{const link=event.target.closest("[data-doc-id]");if(!link)return;event.preventDefault();try{const response=await fetch(API_BASE_URL+"/api/manufacturer-plans/documents/"+link.dataset.docId,{headers:{Authorization:"Bearer "+getToken()}});if(!response.ok)throw new Error("Could not download this document.");const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=link.textContent;a.click();URL.revokeObjectURL(url);}catch(error){message(feedback,error.message,true);}});
+  summary.addEventListener("click",async event=>{const link=event.target.closest("[data-doc-id]");if(!link)return;event.preventDefault();try{const response=await fetch(API_BASE_URL+"/api/manufacturer-plans/documents/"+link.dataset.docId,{headers:{Authorization:"Bearer "+getToken()}});if(response.status===401){logout();return;}if(!response.ok)throw new Error("Could not download this document.");const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=link.textContent;a.click();URL.revokeObjectURL(url);}catch(error){message(feedback,error.message,true);}});
   $("#payment-history").addEventListener("click",async event=>{
     const button=event.target.closest("[data-payment-reference]");
     if(!button||button.disabled)return;

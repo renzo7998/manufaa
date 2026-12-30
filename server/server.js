@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const http = require("http");
 const path = require("path");
+const db = require("./db");
 
 const realtime = require("./realtime");
 
@@ -74,6 +75,23 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Something went wrong on the server." });
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`MANUFA is running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    await chat.databaseReady;
+  } catch {
+    console.error("Required chat database initialization failed; MANUFA will not accept requests.");
+    try {
+      await db.close();
+    } catch {
+      console.error("Could not close the database pool after initialization failure.");
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`MANUFA is running on port ${PORT}`);
+  });
+}
+
+startServer();

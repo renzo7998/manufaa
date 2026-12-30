@@ -2173,3 +2173,13 @@ body.plans-modal-open{overflow:hidden}
     background: #d93636; content: "";
   }
 }
+
+/* Prevent iOS and other mobile browsers from zooming into small form text. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]) {
+    font-size: 16px !important;
+  }
+}

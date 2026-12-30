@@ -5,10 +5,20 @@ const { notifyUser } = require("./realtime");
 const { saveImage } = require("./uploads");
 
 // Additive migration only: existing text messages and conversations are untouched.
+function logDatabaseInitializationError(label, error) {
+  const code = typeof error?.code === "string" ? ` (database error code ${error.code})` : "";
+  console.error(`Could not initialize ${label}${code}.`);
+}
+
 const imageColumnReady = db.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS image_url TEXT").catch(err => {
-  console.error("Could not ensure messages.image_url column:", err.message);
+  logDatabaseInitializationError("messages.image_url column", err);
   throw err;
 });
+const editedColumnReady = db.query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS edited_at TEXT").catch(err => {
+  logDatabaseInitializationError("messages.edited_at column", err);
+  throw err;
+});
+const messageColumnsReady = Promise.all([imageColumnReady, editedColumnReady]);
 const conversationDeleteTableReady = db.query(`
   CREATE TABLE IF NOT EXISTS conversation_deletions (
     conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
@@ -16,14 +26,30 @@ const conversationDeleteTableReady = db.query(`
     deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (conversation_id, user_id)
   )`).catch(err => {
-  console.error("Could not ensure conversation deletion table:", err.message);
+  logDatabaseInitializationError("conversation_deletions table", err);
   throw err;
 });
+const databaseReady = Promise.all([messageColumnsReady, conversationDeleteTableReady]);
 
 const router = express.Router();
 router.use(requireAuth);
 
 const HAS_MESSAGES = "EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = c.id)";
+const MESSAGE_EDIT_LIMIT_MS = 12 * 60 * 60 * 1000;
+
+function messageTimestampMs(value) {
+  if (value instanceof Date) return value.getTime();
+  const raw = String(value || "").trim();
+  if (!raw) return NaN;
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  return Date.parse(hasTimezone ? raw : raw.replace(" ", "T") + "Z");
+}
+
+function messageIsEditable(createdAt, now = Date.now()) {
+  const created = messageTimestampMs(createdAt);
+  const age = now - created;
+  return Number.isFinite(created) && age >= 0 && age <= MESSAGE_EDIT_LIMIT_MS;
+}
 
 function messageToApi(row) {
   return {
@@ -33,6 +59,7 @@ function messageToApi(row) {
     text: row.text,
     imageUrl: row.image_url || "",
     createdAt: row.created_at,
+    editedAt: row.edited_at || "",
   };
 }
 
@@ -51,6 +78,7 @@ function cleanText(value) {
 }
 
 async function addMessage(conversation, senderId, text) {
+  await messageColumnsReady;
   const result = await db.prepare("INSERT INTO messages (conversation_id, sender_id, text) VALUES (?, ?, ?)")
     .run(conversation.id, senderId, text);
   const row = await db.prepare("SELECT * FROM messages WHERE id = ?").get(result.lastInsertRowid);
@@ -250,6 +278,7 @@ router.post("/start", async (req, res) => {
 
 /* ---------- read a conversation ---------- */
 router.get("/:id/messages", async (req, res) => {
+  await messageColumnsReady;
   const conversation = await conversationFor(Number(req.params.id), req.user.id);
   if (!conversation) return res.status(404).json({ error: "Conversation not found." });
 
@@ -265,6 +294,7 @@ router.get("/:id/messages", async (req, res) => {
 
 /* ---------- edit or delete one of the current user's messages ---------- */
 router.patch("/:id/messages/:messageId", async (req, res) => {
+  await messageColumnsReady;
   const conversation = await conversationFor(Number(req.params.id), req.user.id);
   if (!conversation) return res.status(404).json({ error: "Conversation not found." });
   const text = cleanText(req.body.text);
@@ -272,7 +302,9 @@ router.patch("/:id/messages/:messageId", async (req, res) => {
   const existing = await db.prepare("SELECT * FROM messages WHERE id = ? AND conversation_id = ?")
     .get(Number(req.params.messageId), conversation.id);
   if (!existing || Number(existing.sender_id) !== Number(req.user.id)) return res.status(404).json({ error: "Message not found." });
-  await db.prepare("UPDATE messages SET text = ? WHERE id = ?").run(text, existing.id);
+  if (!messageIsEditable(existing.created_at)) return res.status(403).json({ error: "Messages can only be edited within 12 hours of being sent." });
+  await db.prepare("UPDATE messages SET text = ?, edited_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE id = ?")
+    .run(text, existing.id);
   const updated = messageToApi(await db.prepare("SELECT * FROM messages WHERE id = ?").get(existing.id));
   notifyUser(conversation.brand_user_id, "message-updated", updated);
   notifyUser(conversation.manufacturer_user_id, "message-updated", updated);
@@ -297,7 +329,7 @@ router.post("/:id/messages", async (req, res) => {
   const conversation = await conversationFor(Number(req.params.id), req.user.id);
   if (!conversation) return res.status(404).json({ error: "Conversation not found." });
 
-  await imageColumnReady;
+  await messageColumnsReady;
   const text = cleanText(req.body.text);
   let imageUrl = "";
   if (req.body.image) {
@@ -352,4 +384,4 @@ dashboard.get("/", requireAuth, async (req, res) => {
   res.json({ conversations, unread, products });
 });
 
-module.exports = { chat: router, dashboard };
+module.exports = { chat: router, dashboard, databaseReady };

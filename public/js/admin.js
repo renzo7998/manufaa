@@ -15,11 +15,6 @@ function showError(message) {
   $('#errorBox').classList.remove('success');
   $('#errorBox').classList.remove('hidden');
 }
-function showSuccess(message) {
-  $('#errorBox').textContent = message;
-  $('#errorBox').classList.add('success');
-  $('#errorBox').classList.remove('hidden');
-}
 function hideError() { $('#errorBox').classList.add('hidden'); }
 function empty(message) { return `<div class="empty-state">${escapeHtml(message)}</div>`; }
 function badge(text, kind = '') { return `<span class="badge ${kind}">${escapeHtml(text)}</span>`; }
@@ -131,7 +126,7 @@ function renderVerifications(rows) {
 
     const docs = Array.isArray(item.documents) ? item.documents : [];
     const actions = status === 'payment_pending'
-      ? `<div class="payment-pending-actions"><p>This application is waiting for Paystack payment confirmation. Check the linked transaction to move it into the review queue.</p><button class="small-btn" type="button" onclick="checkVerificationPayment(${item.id},this)">Check Paystack payment</button><span class="payment-check-result" role="status"></span></div>`
+      ? `<div class="payment-pending-actions"><p>Run a read-only Paystack and account comparison. This diagnostic does not update payments or subscriptions.</p><button class="small-btn" type="button" onclick="checkVerificationPayment(${item.id},this)">Run payment diagnostic</button><span class="payment-check-result" role="status"></span></div>`
       : status === 'pending'
       ? `<div class="verification-actions"><input id="admin-note-${item.id}" placeholder="Reason or feedback (required for other actions)" aria-label="Review note to manufacturer"><button class="primary-btn" onclick="reviewVerification(${item.id},'approved')">Approve</button><button class="small-btn" onclick="reviewVerification(${item.id},'additional_info_required')">Request information</button><button class="small-btn danger" onclick="reviewVerification(${item.id},'rejected')">Reject</button></div>`
       : status === 'approved'
@@ -188,8 +183,8 @@ function setAdminIdentity(user) {
 }
 
 async function loadDashboard() {
-  if (!getToken()) {
-    window.location.replace(`login.html?next=${encodeURIComponent('admin.html')}`);
+  if (!getAdminToken()) {
+    window.location.replace('admin-login.html');
     return;
   }
   hideError();
@@ -212,10 +207,12 @@ async function loadDashboard() {
     renderQuotes(data.quotes || []);
     $('#todayLabel').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   } catch (error) {
+    if (/administrator access required/i.test(error.message)) {
+      clearAdminSession();
+      window.location.replace('admin-login.html?reason=unauthorized');
+      return;
+    }
     showError(error.message);
-    if (/administrator|admin access/i.test(error.message)) setTimeout(() => {
-      $('.content').innerHTML = '<div class="panel"><h2>Administrator access required</h2><p class="empty-state">You are signed in, but this server does not recognize this email as an administrator. Check the exact email in the backend MANUFA_ADMIN_EMAILS setting, then restart the backend server so it loads the updated setting.</p>';
-    }, 300);
   } finally {
     $('#refreshBtn').removeAttribute('aria-busy');
   }
@@ -241,31 +238,40 @@ async function reviewVerification(id, status) {
 }
 
 async function checkVerificationPayment(id, button) {
-  const originalText = button.textContent;
   const resultElement=button.parentElement.querySelector('.payment-check-result');
   button.disabled = true;
-  button.textContent = 'Checking with Paystack…';
+  button.textContent = 'Checking…';
   if(resultElement) resultElement.textContent='';
   try {
     const result = await api(`/manufacturer-plans/admin/verifications/${id}/check-payment`, { method: 'POST', body: {} });
-    if (result.pending) {
-      button.textContent = 'Still pending · Check again';
-      if(resultElement) resultElement.textContent=result.reason||'Paystack has not confirmed the payment yet.';
-      return;
-    }
-    if (!result.ok) {
-      await loadDashboard();
-      showError(result.reason || 'Paystack did not confirm this payment. Check the transaction status in Paystack.');
-      return;
-    }
-    await loadDashboard();
-    showSuccess('Payment confirmed by Paystack. The application is now available for review.');
+    if(resultElement) resultElement.textContent=paymentDiagnosticText(result);
+    button.textContent='Run again';
   } catch (error) {
     showError(error.message || 'Could not confirm this payment with Paystack.');
-    button.textContent = originalText;
+    button.textContent = 'Retry diagnostic';
   } finally {
     button.disabled = false;
   }
+}
+
+function paymentDiagnosticText(result) {
+  const yesNo=value=>value===true?'PASS':value===false?'FAIL':'not checked';
+  const parts=[`Database connection: ${yesNo(result.databaseConnectionSucceeded)}`,`Database target: ${result.environment||'unknown'}${result.databaseFingerprint?` · ${result.databaseFingerprint}`:''}`,`Payment record found: ${yesNo(result.paymentRecordFound)}`];
+  if(result.paystackApiRequestSucceeded) {
+    parts.push(`Paystack API: PASS · transaction ${result.paystack?.status||'unknown'}`);
+    parts.push(`Amount: ${result.paystack?.amountKobo??'—'} kobo · expected ${result.expectedAmountKobo??'—'} · ${yesNo(result.checks?.amountMatch)}`);
+    parts.push(`Currency: ${result.paystack?.currency||'—'} · ${yesNo(result.checks?.currencyMatch)}`);
+    parts.push(`Customer email match: ${yesNo(result.checks?.customerEmailMatch)}`);
+    parts.push(`Manufacturer association: ${yesNo(result.checks?.manufacturerAssociationMatch)}`);
+    parts.push(`Plan match: ${yesNo(result.checks?.planMatch)}`);
+    parts.push(`Reference match: ${yesNo(result.checks?.referenceMatch)}`);
+    parts.push(`Verification link: ${yesNo(result.checks?.verificationPaymentAssociationMatch)}`);
+    if(result.paystack?.requestedAmountKobo!=null) parts.push(`Requested amount: ${result.paystack.requestedAmountKobo} kobo`);
+    if(result.paystack?.feesKobo!=null) parts.push(`Paystack fees: ${result.paystack.feesKobo} kobo`);
+  } else {
+    parts.push(`Paystack API request: FAIL${result.paystackApiError?` · ${result.paystackApiError}`:''}`);
+  }
+  return parts.join(' | ');
 }
 
 async function checkAdminPayment(button) {
@@ -276,15 +282,8 @@ async function checkAdminPayment(button) {
   if(resultElement) resultElement.textContent='';
   try {
     const result=await api(`/manufacturer-plans/admin/payments/${encodeURIComponent(reference)}/check`,{method:'POST',body:{}});
-    if(result.ok) {
-      await loadDashboard();
-      if(result.accessActivated===false) showError(result.reason||'Paystack received payment, but the plan could not be activated.');
-      else showSuccess('Paystack confirmed this payment. Revenue totals have been refreshed.');
-      return;
-    }
-    const status=result.pending?'pending':result.status||'unconfirmed';
-    if(resultElement) resultElement.textContent=`Paystack: ${status}. ${result.reason||''}`.trim();
-    button.textContent='Check again';
+    if(resultElement) resultElement.textContent=paymentDiagnosticText(result);
+    button.textContent='Run again';
   } catch(error) {
     if(resultElement) resultElement.textContent=error.message||'Could not check Paystack.';
     button.textContent='Retry check';

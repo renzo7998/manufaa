@@ -177,6 +177,25 @@ router.post("/payments/initialize", requireAuth, requireRole("manufacturer"), as
   catch(error){res.status(503).json({error:error.message});}
 });
 
+function validatePaystackAmounts(tx, expectedAmountKobo, storedAmountKobo) {
+  const expected=Number(expectedAmountKobo);
+  const stored=Number(storedAmountKobo);
+  const charged=Number(tx?.amount);
+  const hasRequestedAmount=tx?.requested_amount!==undefined&&tx?.requested_amount!==null;
+  const requested=hasRequestedAmount?Number(tx.requested_amount):null;
+  const hasFees=tx?.fees!==undefined&&tx?.fees!==null;
+  const fees=hasFees?Number(tx.fees):null;
+  const validBase=Number.isSafeInteger(expected)&&expected>0&&Number.isSafeInteger(stored)&&stored>0;
+  const validCharged=Number.isSafeInteger(charged)&&charged>0;
+  if(!validBase||!validCharged) return {matches:false,mode:hasRequestedAmount?"requested_amount":"legacy_amount",expectedAmountKobo:expected,storedAmountKobo:stored,chargedAmountKobo:charged,requestedAmountKobo:requested,feesKobo:fees};
+  if(!hasRequestedAmount) return {matches:charged===expected&&charged===stored,mode:"legacy_amount",expectedAmountKobo:expected,storedAmountKobo:stored,chargedAmountKobo:charged,requestedAmountKobo:null,feesKobo:fees};
+  const requestedMatches=Number.isSafeInteger(requested)&&requested>0&&requested===expected&&requested===stored;
+  const chargedMatches=hasFees
+    ? Number.isSafeInteger(fees)&&fees>=0&&Number.isSafeInteger(requested+fees)&&charged===requested+fees
+    : Number.isSafeInteger(requested)&&charged===requested;
+  return {matches:requestedMatches&&chargedMatches,mode:hasFees?"requested_amount_plus_fees":"requested_amount_without_fees",expectedAmountKobo:expected,storedAmountKobo:stored,chargedAmountKobo:charged,requestedAmountKobo:requested,feesKobo:fees};
+}
+
 async function verifyAndApply(reference, expectedUserId) {
   const key=process.env.PAYSTACK_SECRET_KEY;
   if(!key) throw new Error("Payment verification is not configured.");
@@ -210,7 +229,8 @@ async function verifyAndApply(reference, expectedUserId) {
       await client.query("COMMIT"); return {ok:false,status:tx.status,reason};
     }
     const emailResult=await client.query("SELECT email FROM users WHERE id=$1",[payment.user_id]);
-    const checks=Number(tx.amount)===configuredPlan.amountKobo && Number(tx.amount)===Number(payment.amount_kobo) && String(tx.currency).toUpperCase()==="NGN" && String(tx.customer?.email||"").toLowerCase()===String(emailResult.rows[0]?.email||"").toLowerCase();
+    const amountCheck=validatePaystackAmounts(tx,configuredPlan.amountKobo,payment.amount_kobo);
+    const checks=amountCheck.matches && String(tx.currency).toUpperCase()==="NGN" && String(tx.customer?.email||"").toLowerCase()===String(emailResult.rows[0]?.email||"").toLowerCase();
     if(!checks) throw new Error("The confirmed payment details do not match the expected account, amount, and currency.");
     const txMetadata=tx.metadata||{};
     if (txMetadata.manufacturerId!=null && String(txMetadata.manufacturerId)!==String(payment.manufacturer_id)) throw new Error("The confirmed payment belongs to a different manufacturer.");
@@ -276,24 +296,94 @@ router.post("/payments/verify", requireAuth, requireRole("manufacturer"), async(
   catch(error){console.error("Plan payment verification failed:",error);res.status(502).json({error:error.message || "Could not verify payment."});}
 });
 
+function safeMetadata(value) {
+  try { return typeof value==="string"?JSON.parse(value||"{}"):value||{}; } catch { return {}; }
+}
+function databaseFingerprint() {
+  try {
+    const target=new URL(process.env.DATABASE_URL);
+    return crypto.createHash("sha256").update(`${target.hostname}${target.pathname}`).digest("hex").slice(0,12);
+  } catch { return null; }
+}
+async function diagnosePayment(reference) {
+  let environment="unknown";
+  try { const host=new URL(process.env.APP_PUBLIC_URL||"").hostname;environment=host==="localhost"||host==="127.0.0.1"?"local":"hosted"; } catch {}
+  const report={environment,databaseConnectionSucceeded:false,databaseFingerprint:databaseFingerprint(),paymentRecordFound:false,paystackApiRequestSucceeded:false};
+  let payment;
+  try {
+    payment=await db.prepare(`SELECT p.id,p.user_id,p.manufacturer_id,p.plan_code,p.amount_kobo,p.currency,p.reference,p.status,p.metadata,p.created_at,p.paid_at,
+      u.email payment_user_email,m.id profile_id,m.user_id profile_owner_user_id,profile_user.email profile_owner_email,
+      v.id verification_id,v.status verification_status,v.payment_id verification_payment_id
+      FROM manufacturer_payments p
+      LEFT JOIN users u ON u.id=p.user_id
+      LEFT JOIN manufacturer_profiles m ON m.id=p.manufacturer_id
+      LEFT JOIN users profile_user ON profile_user.id=m.user_id
+      LEFT JOIN LATERAL (SELECT id,status,payment_id FROM verification_submissions WHERE manufacturer_id=p.manufacturer_id ORDER BY created_at DESC,id DESC LIMIT 1) v ON true
+      WHERE p.reference=?`).get(reference);
+    report.databaseConnectionSucceeded=true;
+  } catch(error) {
+    report.databaseError=error.code||"database_query_failed";
+    return report;
+  }
+  if(!payment) return report;
+  report.paymentRecordFound=true;
+  report.database={reference:payment.reference,amountKobo:Number(payment.amount_kobo),currency:payment.currency, userId:Number(payment.user_id),manufacturerId:Number(payment.manufacturer_id),profileId:payment.profile_id==null?null:Number(payment.profile_id),profileOwnerUserId:payment.profile_owner_user_id==null?null:Number(payment.profile_owner_user_id),plan:payment.plan_code,paymentStatus:payment.status,createdAt:payment.created_at,paidAt:payment.paid_at};
+  const configuredPlan=PLANS[payment.plan_code];
+  report.expectedAmountKobo=configuredPlan?Number(configuredPlan.amountKobo):null;
+  report.expectedCurrency="NGN";
+  report.databaseAccountExists=!!payment.payment_user_email;
+  report.manufacturerProfileFound=payment.profile_id!=null;
+  report.paymentUserOwnsManufacturerProfile=payment.profile_owner_user_id!=null&&Number(payment.profile_owner_user_id)===Number(payment.user_id);
+  const storedMetadata=safeMetadata(payment.metadata);
+  report.databaseMetadata={manufacturerId:storedMetadata.manufacturerId??null,planCode:storedMetadata.planCode??null,submissionId:storedMetadata.submissionId??null,renewal:storedMetadata.renewal??null};
+  report.databaseMetadataManufacturerMatch=storedMetadata.manufacturerId==null||String(storedMetadata.manufacturerId)===String(payment.manufacturer_id);
+  report.databaseMetadataPlanMatch=storedMetadata.planCode==null||String(storedMetadata.planCode)===String(payment.plan_code);
+  report.verificationPaymentAssociationMatch=payment.plan_code!=="verified"||storedMetadata.renewal===true||Boolean(payment.verification_id&&Number(payment.verification_payment_id)===Number(payment.id)&&(storedMetadata.submissionId==null||String(storedMetadata.submissionId)===String(payment.verification_id)));
+  const secret=process.env.PAYSTACK_SECRET_KEY;
+  if(!secret) { report.paystackApiError="PAYSTACK_SECRET_KEY is not configured on this backend.";return report; }
+  let response,payload;
+  try {
+    response=await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,{headers:{Authorization:`Bearer ${secret}`}});
+    payload=await response.json().catch(()=>({}));
+  } catch(error) {
+    report.paystackApiError=error.cause?.code||"paystack_request_failed";
+    return report;
+  }
+  const tx=payload.data;
+  report.paystackApiRequestSucceeded=Boolean(response.ok&&payload.status&&tx);
+  if(!report.paystackApiRequestSucceeded) { report.paystackHttpStatus=response.status;report.paystackApiError=payload.message||"Paystack did not return a transaction.";return report; }
+  const paystackMetadata=safeMetadata(tx.metadata);
+  report.paystack={status:tx.status,reference:tx.reference,amountKobo:Number(tx.amount),requestedAmountKobo:tx.requested_amount==null?null:Number(tx.requested_amount),feesKobo:tx.fees==null?null:Number(tx.fees),currency:tx.currency,paidAt:tx.paid_at??null};
+  report.paystackMetadata={manufacturerId:paystackMetadata.manufacturerId??null,planCode:paystackMetadata.planCode??null,submissionId:paystackMetadata.submissionId??null,renewal:paystackMetadata.renewal??null};
+  const amountCheck=validatePaystackAmounts(tx,configuredPlan?.amountKobo,payment.amount_kobo);
+  const knownPaidPlan=!!configuredPlan&&["verified","premium"].includes(payment.plan_code);
+  report.checks={
+    referenceMatch:tx.reference===payment.reference,
+    amountMatch:amountCheck.matches,
+    currencyMatch:String(tx.currency||"").toUpperCase()==="NGN"&&String(payment.currency||"").toUpperCase()==="NGN",
+    customerEmailMatch:String(tx.customer?.email||"").toLowerCase()===String(payment.payment_user_email||"").toLowerCase(),
+    manufacturerAssociationMatch:report.paymentUserOwnsManufacturerProfile&&report.manufacturerProfileFound&&(paystackMetadata.manufacturerId==null||String(paystackMetadata.manufacturerId)===String(payment.manufacturer_id))&&report.databaseMetadataManufacturerMatch,
+    planMatch:knownPaidPlan&&report.databaseMetadataPlanMatch&&(paystackMetadata.planCode==null||String(paystackMetadata.planCode)===String(payment.plan_code)),
+    verificationPaymentAssociationMatch:report.verificationPaymentAssociationMatch
+  };
+  report.amountValidation=amountCheck;
+  report.allPaymentChecksMatch=Object.values(report.checks).every(Boolean);
+  return report;
+}
+
 router.post("/admin/verifications/:id/check-payment", requireAuth, async(req,res)=>{
   const configuredAdmins=(process.env.MANUFA_ADMIN_EMAILS||"").split(",").map(value=>value.trim().toLowerCase()).filter(Boolean);
   const admin=await getUser(req.user.id);
   if(!admin || !configuredAdmins.includes(String(admin.email||"").toLowerCase())) return res.status(403).json({error:"Administrator access required."});
   const id=Number(req.params.id);
   if(!Number.isSafeInteger(id)||id<=0) return res.status(400).json({error:"Invalid verification request."});
-  const linked=await db.prepare(`SELECT v.status,p.reference FROM verification_submissions v LEFT JOIN manufacturer_payments p ON p.id=v.payment_id WHERE v.id=?`).get(id);
+  let linked;
+  try { linked=await db.prepare(`SELECT v.status,p.reference FROM verification_submissions v LEFT JOIN manufacturer_payments p ON p.id=v.payment_id WHERE v.id=?`).get(id); }
+  catch(error) { return res.status(200).json({databaseConnectionSucceeded:false,paymentRecordFound:false,databaseError:error.code||"database_query_failed"}); }
   if(!linked) return res.status(404).json({error:"Verification request not found."});
   if(linked.status!=="payment_pending") return res.status(409).json({error:"This verification request is no longer waiting for payment confirmation."});
-  if(!linked.reference) return res.status(409).json({error:"No Paystack payment is linked to this verification request."});
-  try {
-    const result=await verifyAndApply(linked.reference);
-    if(result.status===404) return res.status(404).json({error:result.error||"Payment not found."});
-    return res.json({ok:!!result.ok,pending:result.status==="pending",reason:result.reason||null,message:result.status==="pending"?"Paystack still reports this payment as pending. Try again after Paystack confirms it.":"Paystack payment confirmed. This application is ready for review."});
-  } catch(error) {
-    console.error("Admin Paystack payment check failed:",error);
-    return res.status(502).json({error:error.message||"Could not confirm this payment with Paystack."});
-  }
+  if(!linked.reference) return res.json({databaseConnectionSucceeded:true,paymentRecordFound:false,verificationPaymentAssociationMatch:false});
+  return res.json(await diagnosePayment(linked.reference));
 });
 
 router.post("/admin/payments/:reference/check", requireAuth, async(req,res)=>{
@@ -302,14 +392,7 @@ router.post("/admin/payments/:reference/check", requireAuth, async(req,res)=>{
   if(!admin || !configuredAdmins.includes(String(admin.email||"").toLowerCase())) return res.status(403).json({error:"Administrator access required."});
   const reference=clean(req.params.reference,180);
   if(!reference) return res.status(400).json({error:"Payment reference is required."});
-  try {
-    const result=await verifyAndApply(reference);
-    if(result.status===404) return res.status(404).json({error:result.error||"Payment not found."});
-    return res.json({ok:!!result.ok,status:result.status,reason:result.reason||result.message||null,accessActivated:result.accessActivated});
-  } catch(error) {
-    console.error("Admin Paystack payment check failed:",error);
-    return res.status(502).json({error:error.message||"Could not confirm this payment with Paystack."});
-  }
+  return res.json(await diagnosePayment(reference));
 });
 
 router.post("/payments/webhook", async(req,res)=>{

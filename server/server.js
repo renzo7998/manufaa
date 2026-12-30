@@ -8,6 +8,8 @@ const path = require("path");
 const realtime = require("./realtime");
 
 const app = express();
+// Render sits behind one trusted reverse proxy; use the forwarded client IP for login throttling.
+app.set("trust proxy", 1);
 
 const defaultAllowedOrigins = [
   "https://renzo7998.github.io",

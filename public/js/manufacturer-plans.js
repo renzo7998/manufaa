@@ -77,7 +77,7 @@
     premiumButton.textContent=state.premium?"Premium active":state.verified?"Upgrade to Premium":"Apply for verification first";
     $("[data-plan-action=starter]").textContent=current==="starter"?"Current plan":"Starter is free";
     const tbody=$("#payment-history");
-    tbody.innerHTML=state.payments.length?state.payments.map(p=>`<tr><td>${esc(p.plan_code)}</td><td>${money(p.amount)}</td><td>${esc(p.reference)}</td><td>${date(p.created_at)}</td><td>${esc(p.status)}</td><td>${esc(p.subscription_status||"—")}</td><td>${date(p.ends_at)}</td></tr>`).join(""):`<tr><td colspan="7" class="plans-loading">No payments yet.</td></tr>`;
+    tbody.innerHTML=state.payments.length?state.payments.map(p=>`<tr><td>${esc(p.plan_code)}</td><td>${money(p.amount)}</td><td>${esc(p.reference)}</td><td>${date(p.created_at)}</td><td>${esc(p.status)}</td><td>${esc(p.subscription_status||"—")}</td><td>${date(p.ends_at)}</td><td>${p.status==="pending"?`<button type="button" class="payment-recheck-button" data-payment-reference="${esc(p.reference)}">Verify again</button>`:"—"}</td></tr>`).join(""):`<tr><td colspan="8" class="plans-loading">No payments yet.</td></tr>`;
     draftSaved=!!v && ["draft","rejected","additional_info_required","expired","revoked"].includes(v.status);
     if(v && !form.elements.businessRegistration.value){form.elements.businessRegistration.value=v.businessRegistration||"";form.elements.businessPhone.value=v.businessPhone||state.profile.phone||"";form.elements.factoryAddress.value=v.factoryAddress||[state.profile.city].filter(Boolean).join(", ");form.elements.productionCapacity.value=v.productionCapacity||"";form.elements.experience.value=v.experience||state.profile.years||"";form.elements.notes.value=v.notes||"";}
     if(!v){form.elements.businessPhone.value=state.profile.phone||"";form.elements.factoryAddress.value=state.profile.city||"";form.elements.experience.value=state.profile.years||"";}
@@ -148,5 +148,24 @@
     handlePlanAction(plan,planButton||card);
   }));
   summary.addEventListener("click",async event=>{const link=event.target.closest("[data-doc-id]");if(!link)return;event.preventDefault();try{const response=await fetch(API_BASE_URL+"/api/manufacturer-plans/documents/"+link.dataset.docId,{headers:{Authorization:"Bearer "+getToken()}});if(!response.ok)throw new Error("Could not download this document.");const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=link.textContent;a.click();URL.revokeObjectURL(url);}catch(error){message(feedback,error.message,true);}});
+  $("#payment-history").addEventListener("click",async event=>{
+    const button=event.target.closest("[data-payment-reference]");
+    if(!button||button.disabled)return;
+    button.disabled=true;button.textContent="Verifying…";
+    try{
+      const result=await api("/manufacturer-plans/payments/verify",{method:"POST",body:{reference:button.dataset.paymentReference}});
+      if(result.ok&&result.status==="success"){
+        await load();
+        message(feedback,result.plan==="verified"?"Payment confirmed. Your verification plan is active; approval review is still required for the Verified badge.":"Payment confirmed. Your Premium plan is active.",false);
+      }else if(result.status==="pending"){
+        button.textContent="Verify again";
+        message(feedback,"Paystack still reports this payment as pending. You can check again later.",false);
+      }else{
+        button.textContent="Verify again";
+        message(feedback,"Paystack did not confirm this payment. "+(result.reason||"Check the payment status before retrying."),true);
+      }
+    }catch(error){button.textContent="Verify again";message(feedback,error.message||"Could not verify this payment.",true);}
+    finally{button.disabled=false;}
+  });
   (async()=>{await load();const params=new URLSearchParams(location.search);const reference=params.get("reference")||params.get("trxref");if(reference){try{message(feedback,"Confirming payment with Paystack…",false);const result=await api("/manufacturer-plans/payments/verify",{method:"POST",body:{reference}});history.replaceState({},"",location.pathname);await load();if(result.accessActivated===false)message(feedback,result.message,true);else if(result.ok&&result.status==="success")message(feedback,result.plan==="verified"?"Payment confirmed. Your verification plan is active; approval review is still required for the Verified badge.":"Payment confirmed. Your Premium plan is active.",false);else if(result.status==="pending")message(feedback,"Paystack is still processing your payment. This page will show your plan once it is confirmed.",false);else message(feedback,"Paystack did not complete this payment. You can try again.",true);}catch(error){message(feedback,error.message,true);}}})();
 })();

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Admin sign in | MANUFA</title>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <style>
+    :root { color-scheme: dark; --admin-red:#d93636; --admin-bg:#090909; --admin-panel:#121214; --admin-line:#29292d; }
+    body.admin-login { min-height:100vh; margin:0; color:#f7f7f8; background:radial-gradient(ellipse at 75% 5%,#37191d 0,transparent 40%),var(--admin-bg); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+    .admin-login .auth-page { min-height:100vh; padding:28px; }
+    .admin-login .auth-container { max-width:1040px; min-height:640px; grid-template-columns:1.05fr .95fr; border:1px solid #29292d; border-radius:18px; background:#111; box-shadow:0 28px 90px #0009; }
+    .admin-login .auth-brand { padding:48px; border:0; background:radial-gradient(circle at 18% 20%,#d9363638,transparent 35%),linear-gradient(145deg,#171719,#090909 70%); }
+    .admin-login .brandmark { color:#fff; text-decoration:none; font-size:20px; font-weight:800; letter-spacing:.5px; }
+    .admin-login .brandmark b { display:inline-grid; width:32px; height:32px; margin-right:8px; place-items:center; border-radius:9px; background:var(--admin-red); font-size:20px; }
+    .admin-login .admin-intro { max-width:420px; margin:auto 0; }
+    .admin-login .admin-eyebrow { color:#ff7772; font-size:11px; font-weight:700; letter-spacing:2px; }
+    .admin-login .admin-intro h1 { margin:16px 0; font-size:clamp(38px,5vw,58px); line-height:1.02; letter-spacing:-2px; }
+    .admin-login .admin-intro h1 span { color:#ee5555; }
+    .admin-login .admin-intro p { max-width:380px; color:#b6b6bd; font-size:15px; line-height:1.7; }
+    .admin-login .auth-form-section { position:relative; display:flex; align-items:center; justify-content:center; padding:64px 42px; color:#f7f7f8; background:#101012; }
+    .admin-login .auth-home-link { position:absolute; top:26px; left:30px; color:#a9a9b0; text-decoration:none; font-size:12px; }
+    .admin-login .auth-form-container { width:100%; max-width:370px; }
+    .admin-login .auth-header { margin-bottom:30px; }
+    .admin-login .auth-header h2 { margin:0 0 8px; color:#fff; font-size:28px; letter-spacing:-.7px; }
+    .admin-login .auth-header p { color:#9999a2; font-size:13px; }
+    .admin-login .form-group { margin-bottom:19px; }
+    .admin-login .form-group label { display:block; margin-bottom:8px; color:#e9e9ed; font-size:12px; font-weight:600; }
+    .admin-login .form-group input { width:100%; min-height:47px; padding:0 13px; border:1px solid #35353b; border-radius:9px; outline:none; color:#fff; background:#19191d; font:inherit; font-size:13px; }
+    .admin-login .form-group input:focus { border-color:#df4545; box-shadow:0 0 0 3px #d9363626; }
+    .admin-login .password-wrapper { position:relative; }
+    .admin-login .password-wrapper input { padding-right:62px; }
+    .admin-login .show-password { position:absolute; top:50%; right:10px; transform:translateY(-50%); padding:7px; border:0; color:#c2c2c8; background:transparent; font-size:11px; cursor:pointer; }
+    .admin-login .form-options { display:flex; align-items:center; margin:3px 0 22px; }
+    .admin-login .remember { display:flex; align-items:center; gap:8px; color:#aaaab1; font-size:12px; }
+    .admin-login .remember input { accent-color:var(--admin-red); }
+    .admin-login .auth-button { width:100%; min-height:47px; border:0; border-radius:9px; color:#fff; background:var(--admin-red); font-size:13px; font-weight:700; cursor:pointer; transition:background .15s ease,opacity .15s ease; }
+    .admin-login .auth-button:hover { background:#bd2929; }
+    .admin-login .auth-button:disabled { opacity:.65; cursor:wait; }
+    .admin-login .auth-error { min-height:20px; margin:14px 0 0; color:#ff8580; font-size:12px; }
+    .admin-login .admin-note { margin:22px 0 0; padding-top:17px; border-top:1px solid #25252a; color:#85858e; font-size:11px; line-height:1.6; }
+    @media(max-width:720px) {
+      .admin-login .auth-page { padding:0; align-items:stretch; }
+      .admin-login .auth-container { min-height:100vh; display:flex; flex-direction:column; border:0; border-radius:0; }
+      .admin-login .auth-brand { min-height:190px; padding:25px 24px; }
+      .admin-login .admin-intro { margin:32px 0 0; }
+      .admin-login .admin-intro h1 { margin:8px 0; font-size:34px; }
+      .admin-login .admin-intro p { margin:0; font-size:12px; }
+      .admin-login .admin-eyebrow { font-size:9px; }
+      .admin-login .auth-form-section { flex:1; align-items:flex-start; padding:54px 24px 30px; }
+      .admin-login .auth-home-link { top:21px; left:24px; }
+      .admin-login .auth-header h2 { font-size:25px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .admin-login *, .admin-login *::before, .admin-login *::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body class="admin-login">
+  <main class="auth-page">
+    <div class="auth-container">
+      <section class="auth-brand" aria-label="MANUFA Admin Center">
+        <a class="brandmark" href="index.html"><b aria-hidden="true">M</b> MANUFA</a>
+        <div class="admin-intro">
+          <span class="admin-eyebrow">PLATFORM ADMINISTRATION</span>
+          <h1>MANUFA <span>Admin Center</span></h1>
+          <p>Sign in with your existing MANUFA administrator account to manage the platform.</p>
+        </div>
+      </section>
+      <section class="auth-form-section">
+        <a class="auth-home-link" href="index.html">Back to MANUFA</a>
+        <div class="auth-form-container">
+          <header class="auth-header"><h2>Administrator sign in</h2><p>Use the email and password for your MANUFA account.</p></header>
+          <form id="admin-login-form" novalidate>
+            <div class="form-group"><label for="admin-email">Email address</label><input id="admin-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+            <div class="form-group"><label for="admin-password">Password</label><div class="password-wrapper"><input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" id="toggle-password" aria-controls="admin-password" aria-pressed="false">Show</button></div></div>
+            <div class="form-options"><label class="remember"><input id="admin-remember" type="checkbox" checked><span>Keep me signed in</span></label></div>
+            <button class="auth-button" id="admin-login-submit" type="submit">Sign in to Admin Center</button>
+            <p class="auth-error" id="admin-login-error" role="alert" aria-live="polite"></p>
+          </form>
+          <p class="admin-note">Administrator access is limited to accounts configured by MANUFA. A standard account cannot sign in here.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    const form = document.querySelector('#admin-login-form');
+    const submitButton = document.querySelector('#admin-login-submit');
+    const errorBox = document.querySelector('#admin-login-error');
+    const passwordField = document.querySelector('#admin-password');
+    document.querySelector('#toggle-password').addEventListener('click', event => {
+      const visible = passwordField.type === 'password';
+      passwordField.type = visible ? 'text' : 'password';
+      event.currentTarget.textContent = visible ? 'Hide' : 'Show';
+      event.currentTarget.setAttribute('aria-pressed', String(visible));
+    });
+    if (new URLSearchParams(location.search).has('loggedout')) errorBox.textContent = 'You have signed out of the Admin Center.';
+    if (new URLSearchParams(location.search).has('reason')) errorBox.textContent = 'Please sign in with an authorized administrator account.';
+    if (getAdminToken()) {
+      api('/platform/admin/overview').then(() => location.replace('admin.html')).catch(() => clearAdminSession());
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      errorBox.textContent = '';
+      const email = document.querySelector('#admin-email').value.trim().toLowerCase();
+      const password = passwordField.value;
+      if (!email || !password) { errorBox.textContent = 'Enter your email and password.'; return; }
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      submitButton.textContent = 'Signing in…';
+      try {
+        const data = await api('/auth/admin-login', { method: 'POST', body: { email, password } });
+        saveAdminSession(data.token, document.querySelector('#admin-remember').checked);
+        location.replace('admin.html');
+      } catch (error) {
+        errorBox.textContent = error.message;
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+        submitButton.textContent = 'Sign in to Admin Center';
+      }
+    });
+  </script>
+</body>
+</html>

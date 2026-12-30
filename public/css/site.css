@@ -1892,6 +1892,9 @@ body.plans-modal-open{overflow:hidden}
 .plans-table th,.plans-table td{padding:12px 13px;border-bottom:1px solid #eeeae4;color:#36332f;text-align:left;font-size:10px}
 .plans-table th{background:#faf9f7;color:#77736d;font-size:9px;letter-spacing:.7px}
 .plans-table tr:last-child td{border-bottom:0}
+.payment-recheck-button{min-height:30px;padding:6px 10px;border:1px solid #d93636;border-radius:7px;background:#fff;color:#b72c2c;font-size:10px;font-weight:600;white-space:nowrap;cursor:pointer}
+.payment-recheck-button:hover{background:#d93636;color:#fff}
+.payment-recheck-button:disabled{opacity:.65;cursor:wait}
 .plans-loading{padding:17px;color:#77736d;font-size:11px}
 .premium-badge{display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;border:1px solid #d8b768;border-radius:99px;background:#fff8df;color:#755516;font-size:9px;font-weight:800;letter-spacing:.55px}
 @media(max-width:880px){.manufacturer-plans-page{padding:27px 5% 55px}.plan-cards{grid-template-columns:1fr}.plan-card{padding:17px}.current-plan-card{grid-template-columns:1fr}}

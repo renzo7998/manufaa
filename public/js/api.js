@@ -8,10 +8,34 @@ const API_BASE_URL = (location.hostname === "localhost" || location.hostname ===
     : "https://manufa-backend.onrender.com";
 
 const TOKEN_KEY = "manfaToken";
+const ADMIN_TOKEN_KEY = "manufaAdminToken";
 const USER_KEY = "manufaCurrentUser"; // kept so existing pages keep working
 
 function getToken() {
     return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+}
+
+function getAdminToken() {
+    return localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+function saveAdminSession(token, remember = true) {
+    if (remember) {
+        localStorage.setItem(ADMIN_TOKEN_KEY, token);
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    } else {
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    }
+}
+
+function clearAdminSession() {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+}
+
+function isAdminPage() {
+    return /(?:^|\/)admin(?:\.html)?$/.test(location.pathname) || /(?:^|\/)admin-login\.html$/.test(location.pathname);
 }
 
 function saveSession(token, user, remember = true) {
@@ -37,7 +61,7 @@ function clearSession() {
 
 async function api(path, options = {}) {
     const headers = { "Content-Type": "application/json" };
-    const token = getToken();
+    const token = isAdminPage() ? getAdminToken() : getToken();
     if (token) headers.Authorization = "Bearer " + token;
 
     const response = await fetch(API_BASE_URL + "/api" + path, {
@@ -55,8 +79,13 @@ async function api(path, options = {}) {
 
     if (response.status === 401 && token) {
         // Session expired or invalid: send the user back to login
-        clearSession();
-        if (!location.pathname.endsWith("login.html")) {
+        if (isAdminPage()) clearAdminSession();
+        else clearSession();
+        if (isAdminPage()) {
+            if (!location.pathname.endsWith("admin-login.html")) {
+                location.href = "admin-login.html";
+            }
+        } else if (!location.pathname.endsWith("login.html")) {
             const page = location.pathname.split("/").pop() || "index.html";
             const next = page + location.search + location.hash;
             location.href = "login.html?next=" + encodeURIComponent(next);
@@ -73,6 +102,11 @@ async function api(path, options = {}) {
 function logout() {
     clearSession();
     window.location.href = "login.html";
+}
+
+function adminLogout() {
+    clearAdminSession();
+    window.location.replace("admin-login.html?loggedout=1");
 }
 
 

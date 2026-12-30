@@ -90,6 +90,8 @@
 
     var user = getUser();
     var file = location.pathname.split("/").pop() || "index.html";
+    // Cloudflare Pages may serve the same HTML page from an extensionless route.
+    if (file && !file.includes(".")) file += ".html";
     var token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
     // The existing homepage is shared by guests, brands and manufacturers.
     var role = user && token && ["brand", "manufacturer"].includes(user.accountType)
@@ -504,7 +506,13 @@ nav.appendChild(drawerHead);
         api("/manufacturers/me").then(function (data) {
             if (!data.profile || !data.profile.id) return;
             var href = "manufacturer.html?id=" + encodeURIComponent(data.profile.id);
-            links.forEach(function (link) { link.href = href; });
+            links.forEach(function (link) {
+                link.href = href;
+                if (file === "manufacturer.html") {
+                    link.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                }
+            });
         }).catch(function (error) { console.warn("Could not load manufacturer public page link:", error.message); });
     }
 

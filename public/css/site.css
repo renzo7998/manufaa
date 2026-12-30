@@ -2028,6 +2028,42 @@ body.plans-modal-open{overflow:hidden}
   .home-page .home-drawer-head, .home-page .home-nav-section { display: none !important; }
 }
 @media (max-width: 880px) {
+  body:has(.manufacturer-plans-page) { width: 100%; max-width: 100%; margin: 0 !important; overflow-x: hidden; }
+  body:has(.manufacturer-plans-page) main.manufacturer-plans-page {
+    display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
+    min-height: calc(100dvh - 62px); height: auto; margin: 0; padding: 27px 18px 48px; overflow-x: clip;
+  }
+  body:has(.manufacturer-plans-page) .plans-container,
+  body:has(.manufacturer-plans-page) .plans-section,
+  body:has(.manufacturer-plans-page) .plans-heading { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
+  body:has(.manufacturer-plans-page) .plans-heading { margin-bottom: 24px; }
+  body:has(.manufacturer-plans-page) .plans-heading h1 { font-size: clamp(28px,8vw,38px); overflow-wrap: anywhere; }
+  body:has(.manufacturer-plans-page) .plans-heading > p:last-child,
+  body:has(.manufacturer-plans-page) .plans-note { line-height: 1.55; }
+  body:has(.manufacturer-plans-page) .plans-section-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }
+  body:has(.manufacturer-plans-page) .plans-section-heading > * { min-width: 0; max-width: 100%; }
+  body:has(.manufacturer-plans-page) .plan-cards,
+  body:has(.manufacturer-plans-page) .current-plan-card { grid-template-columns: minmax(0,1fr); min-width: 0; }
+  body:has(.manufacturer-plans-page) .plan-card,
+  body:has(.manufacturer-plans-page) .current-plan-card,
+  body:has(.manufacturer-plans-page) .verification-summary-card,
+  body:has(.manufacturer-plans-page) .verification-application { box-sizing: border-box; min-width: 0; max-width: 100%; }
+  body:has(.manufacturer-plans-page) .current-plan-meta { grid-template-columns: repeat(2,minmax(0,1fr)); min-width: 0; }
+  body:has(.manufacturer-plans-page) .current-plan-meta > div,
+  body:has(.manufacturer-plans-page) .current-plan-meta strong { min-width: 0; overflow-wrap: anywhere; }
+  body:has(.manufacturer-plans-page) .current-plan-features { grid-column: 1; min-width: 0; }
+  body:has(.manufacturer-plans-page) .current-plan-features ul { display: grid; grid-template-columns: minmax(0,1fr); }
+  body:has(.manufacturer-plans-page) .application-grid { grid-template-columns: minmax(0,1fr); }
+  body:has(.manufacturer-plans-page) .plans-field-wide { grid-column: 1; }
+  body:has(.manufacturer-plans-page) .plans-field,
+  body:has(.manufacturer-plans-page) .plans-field input,
+  body:has(.manufacturer-plans-page) .plans-field textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+  body:has(.manufacturer-plans-page) .application-actions { flex-wrap: wrap; }
+  body:has(.manufacturer-plans-page) .table-scroll { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: auto; }
+  body:has(.manufacturer-plans-page) .plans-modal { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: hidden; }
+  body:has(.manufacturer-plans-page) .plans-modal-dialog { box-sizing: border-box; min-width: 0; }
+}
+@media (max-width: 880px) {
   .home-page .navbar nav#home-navigation {
     position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1602 !important;
     display: flex !important; flex-direction: column !important; align-items: stretch !important;

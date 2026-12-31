@@ -250,11 +250,31 @@ if (profileStars) {
 ========================= */
 
 if (verifiedBadge) verifiedBadge.hidden = currentProfile.verified !== true;
+const verifiedExplanation = document.querySelector("#verified-explanation");
+if (verifiedBadge && verifiedExplanation) {
+    verifiedBadge.addEventListener("click", () => {
+        const expanded = verifiedBadge.getAttribute("aria-expanded") === "true";
+        verifiedBadge.setAttribute("aria-expanded", String(!expanded));
+        verifiedExplanation.hidden = expanded;
+    });
+    document.addEventListener("click", event => {
+        if (event.target !== verifiedBadge && !verifiedExplanation.contains(event.target)) {
+            verifiedBadge.setAttribute("aria-expanded", "false");
+            verifiedExplanation.hidden = true;
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            verifiedBadge.setAttribute("aria-expanded", "false");
+            verifiedExplanation.hidden = true;
+        }
+    });
+}
 if (premiumBadge) premiumBadge.hidden = currentProfile.premium !== true;
 const verificationSummary = document.querySelector("#verification-summary");
 const verificationStatusLabel = document.querySelector("#verification-status-label");
 if (verificationSummary) verificationSummary.textContent = currentProfile.verified === true
-    ? "This manufacturer’s business details have been reviewed by MANUFA."
+    ? "This business has undergone MANUFA's verification review based on submitted business information and supporting evidence. Verification does not guarantee individual transactions, product quality or order fulfilment."
     : "This manufacturer has not completed MANUFA verification yet.";
 if (verificationStatusLabel) verificationStatusLabel.textContent = currentProfile.verified === true ? "✓ MANUFA Verified" : "Not verified";
 if (verificationStatusLabel) verificationStatusLabel.classList.toggle("is-verified", currentProfile.verified === true);

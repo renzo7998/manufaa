@@ -79,7 +79,7 @@
     const tbody=$("#payment-history");
     tbody.innerHTML=state.payments.length?state.payments.map(p=>`<tr><td>${esc(p.plan_code)}</td><td>${money(p.amount)}</td><td>${esc(p.reference)}</td><td>${date(p.created_at)}</td><td>${esc(p.status)}</td><td>${esc(p.subscription_status||"—")}</td><td>${date(p.ends_at)}</td><td>${p.status==="pending"?`<button type="button" class="payment-recheck-button" data-payment-reference="${esc(p.reference)}">Verify again</button>`:"—"}</td></tr>`).join(""):`<tr><td colspan="8" class="plans-loading">No payments yet.</td></tr>`;
     draftSaved=!!v && ["draft","rejected","additional_info_required","expired","revoked"].includes(v.status);
-    if(v && !form.elements.businessRegistration.value){form.elements.businessRegistration.value=v.businessRegistration||"";form.elements.businessPhone.value=v.businessPhone||state.profile.phone||"";form.elements.factoryAddress.value=v.factoryAddress||[state.profile.city].filter(Boolean).join(", ");form.elements.productionCapacity.value=v.productionCapacity||"";form.elements.experience.value=v.experience||state.profile.years||"";form.elements.notes.value=v.notes||"";}
+    if(v && !form.elements.businessRegistration.value){form.elements.businessRegistration.value=v.businessRegistration||"";form.elements.businessPhone.value=v.businessPhone||state.profile.phone||"";form.elements.factoryAddress.value=v.factoryAddress||[state.profile.city].filter(Boolean).join(", ");form.elements.productionCapacity.value=v.productionCapacity||"";form.elements.experience.value=v.experience||state.profile.years||"";form.elements.notes.value=v.notes||"";const details=v.applicationDetails||{};for(const key of ["businessType","representativeName","representativeRole","authorityBasis","facilityArrangement","machinery","productionProcesses","qualityControl","productionHandling","outsourcingDetails","evidenceConsistency"])if(form.elements[key])form.elements[key].value=details[key]||"";updateOutsourcingDetails();}
     if(!v){form.elements.businessPhone.value=state.profile.phone||"";form.elements.factoryAddress.value=state.profile.city||"";form.elements.experience.value=state.profile.years||"";}
   }
   async function load(){
@@ -94,11 +94,14 @@
     return Promise.all(files.map(({file,documentType})=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,documentType,data:reader.result});reader.onerror=()=>reject(new Error(`Could not read ${file.name}.`));reader.readAsDataURL(file);})))
       .then(items=>{if(items.some(item=>atob(item.data.split(",")[1]).length>4*1024*1024))throw new Error("Each verification file must be smaller than 4 MB.");return items;});
   }
+  function updateOutsourcingDetails(){const field=$("#outsourcing-details-field");const arrangement=form.elements.productionHandling.value;field.hidden=!arrangement||arrangement==="internal";form.elements.outsourcingDetails.required=arrangement==="outsourced"||arrangement==="mixed";}
+  form.elements.productionHandling.addEventListener("change",updateOutsourcingDetails);
   async function saveDraft(){
     message(formFeedback,"Saving your application…",false);
     try{
       const documents=await filesAsData();
       const body=Object.fromEntries(["businessRegistration","businessPhone","factoryAddress","productionCapacity","experience","notes"].map(key=>[key,form.elements[key].value]));
+      body.applicationDetails=Object.fromEntries(["businessType","representativeName","representativeRole","authorityBasis","facilityArrangement","machinery","productionProcesses","qualityControl","productionHandling","outsourcingDetails","evidenceConsistency"].map(key=>[key,form.elements[key].value]));
       body.documents=documents;
       await api("/manufacturer-plans/application",{method:"POST",body});
       draftSaved=true;message(formFeedback,"Application saved. Continue to payment when you are ready.",false);await load();

@@ -63,6 +63,22 @@ function messageToApi(row) {
   };
 }
 
+async function notifyConversationMessage(conversation, message, senderId) {
+  const senderResult = await db.query(`
+    SELECT CASE WHEN u.account_type='manufacturer' THEN COALESCE(mp.name,u.name)
+                ELSE COALESCE(bp.data::jsonb ->> 'brandName',u.name) END AS sender_name,
+           CASE WHEN u.account_type='manufacturer' THEN COALESCE(mp.profile_image,'')
+                ELSE COALESCE(bp.data::jsonb ->> 'profileImage',bp.data::jsonb ->> 'logo',bp.data::jsonb ->> 'brandLogo','') END AS sender_image
+    FROM users u
+    LEFT JOIN manufacturer_profiles mp ON mp.user_id=u.id
+    LEFT JOIN brand_profiles bp ON bp.user_id=u.id
+    WHERE u.id=$1 AND u.deleted_at IS NULL`, [senderId]);
+  const sender = senderResult.rows[0] || {};
+  const payload = { ...message, notification: { senderName: sender.sender_name || "MANUFA member", senderImage: sender.sender_image || "", preview: message.text || (message.imageUrl ? "Sent a photo" : "You received a new message.") } };
+  notifyUser(conversation.brand_user_id, "message", payload);
+  notifyUser(conversation.manufacturer_user_id, "message", payload);
+}
+
 // The conversation, but only if this user is one of its two people
 async function conversationFor(conversationId, userId) {
   return await db.prepare(
@@ -85,9 +101,8 @@ async function addMessage(conversation, senderId, text) {
   const message = messageToApi(row);
   await restoreConversation(conversation);
 
-  // Push to both people (sender's other open tabs too)
-  notifyUser(conversation.brand_user_id, "message", message);
-  notifyUser(conversation.manufacturer_user_id, "message", message);
+  // The Socket.IO room is private to each participant; notification details are minimal.
+  await notifyConversationMessage(conversation, message, senderId);
   return message;
 }
 
@@ -342,8 +357,7 @@ router.post("/:id/messages", async (req, res) => {
   const row = await db.prepare("SELECT * FROM messages WHERE id = ?").get(result.lastInsertRowid);
   const message = messageToApi(row);
   await restoreConversation(conversation);
-  notifyUser(conversation.brand_user_id, "message", message);
-  notifyUser(conversation.manufacturer_user_id, "message", message);
+  await notifyConversationMessage(conversation, message, req.user.id);
   res.status(201).json({ message });
 });
 

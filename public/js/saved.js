@@ -69,11 +69,11 @@ function renderSavedManufacturers() {
         card.innerHTML = `
             <div class="saved-card-visual ${image ? "has-image" : "no-image"}">
                 ${image ? `<img src="${escapeHtml(image)}" alt="${name}" loading="lazy">` : `<span class="saved-monogram" aria-hidden="true">${name.trim().charAt(0).toUpperCase()}</span>`}
-                ${verified ? `<span class="saved-verified">✓ Verified</span>` : ""}
+                ${verified ? `<span class="saved-verified" title="MANUFA Verified: This business has undergone MANUFA's verification review based on submitted business information and supporting evidence. Verification does not guarantee individual transactions, product quality or order fulfilment.">✓ Verified</span>` : ""}
                 <button type="button" class="saved-remove" aria-label="Remove ${name} from saved manufacturers" title="Remove from saved" data-id="${Number(manufacturer.id)}">♡</button>
             </div>
             <div class="saved-card-content">
-                <div class="saved-card-heading"><div><h2>${name}</h2><p class="saved-location">⌖ ${location}</p></div>${verified ? `<span class="saved-verified-inline">✓</span>` : ""}</div>
+                <div class="saved-card-heading"><div><h2>${name}</h2><p class="saved-location">⌖ ${location}</p></div>${verified ? `<span class="saved-verified-inline" title="MANUFA Verified: This business has undergone MANUFA's verification review based on submitted business information and supporting evidence. Verification does not guarantee individual transactions, product quality or order fulfilment.">✓</span>` : ""}</div>
                 <div class="saved-info">
                     <div><span>MINIMUM ORDER</span><strong>${escapeHtml(String(manufacturer.moq ?? "—"))} pcs</strong></div>
                     <div><span>STARTING PRICE</span><strong>${manufacturer.price == null ? "—" : `₦${Number(manufacturer.price).toLocaleString()}`}</strong></div>

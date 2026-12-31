@@ -1,5 +1,6 @@
 const { Server } = require("socket.io");
 const { verifyToken } = require("./auth");
+const db = require("./db");
 
 let io = null;
 
@@ -16,9 +17,12 @@ function attach(httpServer) {
   });
 
   // Only logged-in users may connect
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
-      socket.user = verifyToken(socket.handshake.auth.token);
+      const user = verifyToken(socket.handshake.auth.token);
+      const account = await db.prepare("SELECT account_type,is_suspended,deleted_at,auth_version FROM users WHERE id=?").get(user.id);
+      if (!account || account.is_suspended || account.deleted_at || !["brand","manufacturer"].includes(account.account_type) || Number(account.auth_version || 0) !== Number(user.authVersion || 0) || account.account_type !== user.accountType) return next(new Error("Not logged in"));
+      socket.user = user;
       next();
     } catch (err) {
       next(new Error("Not logged in"));

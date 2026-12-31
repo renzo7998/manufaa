@@ -163,6 +163,7 @@
     .site-header.open ~ .site-nav-overlay { display:block; }
 }
 .site-nav-overlay { display:none; }
+@media (min-width: 881px) { body:has(.auth-container) .site-header { display: none; } }
 @media (prefers-reduced-motion: reduce) { .site-nav, .site-actions { transition:none !important; } }
 
 /* ---------- Notifications ---------- */
@@ -521,6 +522,23 @@ nav a.active,nav a.is-active{color:#fff!important;background:rgba(217,54,54,.14)
 .verified-badge[hidden] {
     display: none !important;
 }
+
+.site-notification-settings { margin-top: 8px; padding: 8px 10px; border-top: 1px solid #ffffff18; color: #dedbd7; }
+.site-notification-settings summary { cursor: pointer; font-size: 11px; font-weight: 700; }
+.site-notification-option { display: flex; align-items: center; gap: 8px; margin: 10px 0; color: #bdbab5; font-size: 10px; }
+.site-notification-option input { accent-color: #d93636; }
+.site-notification-permission { width: 100%; margin-top: 3px; padding: 8px 9px; border: 1px solid #373737; border-radius: 7px; background: #191919; color: #f3f1ef; font-size: 10px; cursor: pointer; }
+.manufa-message-notifications { position: fixed; z-index: 2500; top: max(76px, env(safe-area-inset-top)); right: 16px; display: grid; gap: 9px; width: min(390px, calc(100vw - 24px)); pointer-events: none; }
+.manufa-message-popup { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 12px; border: 1px solid #373737; border-radius: 12px; background: #131313; color: #fff; box-shadow: 0 16px 40px #0008; text-decoration: none; pointer-events: auto; animation: manufa-notice-in .18s ease-out; }
+.manufa-message-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; overflow: hidden; border-radius: 50%; background: #2a2a2a; color: #fff; font-size: 13px; font-weight: 700; object-fit: cover; }
+.manufa-message-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.manufa-message-copy strong { color: #fff; font-size: 12px; }
+.manufa-message-copy span { overflow: hidden; color: #cfcbc6; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.manufa-message-copy small { color: #e05256; font-size: 9px; }
+.manufa-message-dismiss { flex: 0 0 30px; width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: #aaa; font-size: 20px; cursor: pointer; }
+.manufa-message-dismiss:hover { background: #ffffff13; color: white; }
+@keyframes manufa-notice-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .manufa-message-notifications { top: max(70px, env(safe-area-inset-top)); right: 12px; } .manufa-message-popup { padding: 10px; } }
 
 
 /* MANUFA mobile drawer layout: every destination is in one sliding panel. */
@@ -1639,10 +1657,6 @@ body:has(.auth-container) .google-auth-status:not(:empty){margin-top:9px}
     pointer-events: auto !important;
   }
 
-  .home-page .navbar.menu-open .home-menu-toggle {
-    visibility: hidden !important;
-  }
-
   .home-page .navbar .nav-buttons {
     display: none !important;
   }
@@ -1860,6 +1874,9 @@ body:has(.auth-container) .google-auth-status:not(:empty){margin-top:9px}
 .verification-summary-card h3{margin:0 0 5px;color:#191919;font-size:17px}
 .verification-summary-card p{margin:0;color:#706c66;font-size:12px;line-height:1.6}
 .verification-application{margin-top:14px;padding:20px;border:1px solid #e1ddd6;border-radius:13px;background:#fff}
+.verification-section-heading{grid-column:1/-1;margin:8px 0 -7px;padding-top:14px;border-top:1px solid #e9e4de;color:#191919;font-size:16px}
+.verification-section-intro{grid-column:1/-1;margin:-2px 0 2px;color:#716c66;font-size:11px;line-height:1.55}
+.plans-field select{width:100%;min-height:41px;padding:10px;border:1px solid #dedad3;border-radius:8px;background:#fff;color:#1a1a1a;font-size:12px}
 .application-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
 .application-heading h3{margin:0;color:#191919;font-size:17px}
 .application-heading p{margin:4px 0 0;color:#77736d;font-size:11px}
@@ -2088,6 +2105,8 @@ body.plans-modal-open{overflow:hidden}
   }
   .home-page .home-nav-overlay { opacity: 0; visibility: hidden; pointer-events: none; }
   .home-page .home-menu-toggle { display: inline-flex !important; align-items: center; justify-content: center; }
+  .home-page .home-menu-toggle svg { display: block !important; width: 22px !important; height: 22px !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; stroke-linecap: round !important; }
+  body.home-nav-open { overflow: hidden !important; }
 
   body.manufacturer-navigation .site-header .site-nav {
     position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1502 !important;
@@ -2183,3 +2202,15 @@ body.plans-modal-open{overflow:hidden}
     font-size: 16px !important;
   }
 }
+
+/* Shared MANUFA mobile masthead proportions. */
+@media (max-width: 880px) {
+  body:not(.home-page) .site-header { height: 64px !important; min-height: 64px !important; padding-inline: 18px !important; }
+  body:not(.home-page) .site-logo { gap: 7px !important; font-size: 20px !important; line-height: 1 !important; letter-spacing: -.35px !important; }
+  body:not(.home-page) .site-logo .brand-symbol { width: 27px !important; height: 27px !important; }
+  body:not(.home-page) .site-toggle { flex-basis: 46px !important; width: 46px !important; height: 46px !important; border: 1px solid #ffffff28 !important; border-radius: 10px !important; background: #171817 !important; }
+  body:not(.home-page) .site-toggle svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}
+
+/* Render the MANUFA mark as a vector so the shared header logo stays crisp. */
+svg.brand-symbol { display: block; flex: 0 0 27px; width: 27px; height: 27px; background: none !important; clip-path: none !important; fill: #d93636 !important; }

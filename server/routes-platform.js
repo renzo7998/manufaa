@@ -8,6 +8,57 @@ const router = express.Router();
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
 const makeToken = () => crypto.randomBytes(32).toString("hex");
 const clean = (v, max=2000) => String(v == null ? "" : v).trim().slice(0,max);
+const passwordResetLimits = new Map();
+function passwordResetRateLimit(req, res, next) {
+  const now = Date.now();
+  const key = String(req.ip || req.socket.remoteAddress || "unknown").slice(0, 120);
+  let entry = passwordResetLimits.get(key);
+  if (!entry || now - entry.startedAt >= 15 * 60 * 1000) entry = { startedAt: now, count: 0 };
+  entry.count += 1;
+  passwordResetLimits.set(key, entry);
+  if (passwordResetLimits.size > 5000) for (const [savedKey, saved] of passwordResetLimits) if (now - saved.startedAt >= 15 * 60 * 1000) passwordResetLimits.delete(savedKey);
+  if (entry.count > 5) {
+    res.setHeader("Retry-After", String(Math.ceil((15 * 60 * 1000 - (now - entry.startedAt)) / 1000)));
+    return res.status(429).json({ error: "Too many password reset attempts. Please try again later." });
+  }
+  next();
+}
+function resetFrontendOrigin() {
+  const configured = String(process.env.APP_PUBLIC_URL || "https://manufaa.pages.dev").trim();
+  const url = new URL(configured);
+  const allowed = new Set(["https://manufaa.pages.dev", "http://localhost:3000", "http://127.0.0.1:3000", ...(process.env.APP_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean)]);
+  if (!allowed.has(url.origin)) throw new Error("Reset URL origin is not allowed.");
+  return url.origin;
+}
+function htmlEscape(value) { return String(value || "").replace(/[&<>\"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char])); }
+async function sendPasswordResetEmail(user, token) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) {
+    console.error("Password reset email is not configured. Set RESEND_API_KEY and EMAIL_FROM.");
+    return false;
+  }
+  let resetUrl;
+  try { resetUrl = `${resetFrontendOrigin()}/reset-password.html?token=${encodeURIComponent(token)}`; }
+  catch { console.error("Password reset email URL is not configured safely."); return false; }
+  const name = htmlEscape(user.name || "there");
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from, to: [user.email], subject: "Reset Your MANUFA Password",
+        text: `Hello ${user.name || "there"},\n\nWe received a request to reset the password associated with your MANUFA account.\n\nReset your password: ${resetUrl}\n\nThis link will expire in 30 minutes. If you did not request a password reset, you can safely ignore this email. Your current password will remain unchanged.\n\nMANUFA Team`,
+        html: `<div style="margin:0;background:#f4f1ed;padding:32px 12px;font-family:Arial,sans-serif;color:#171717"><div style="max-width:540px;margin:auto;background:#10100f;color:#f7f5f2;border:1px solid #302928;border-radius:14px;padding:30px"><p style="margin:0 0 24px;font-size:21px;font-weight:700"><span style="color:#d93636">M</span> MANUFA</p><h1 style="font-size:24px">Reset your password</h1><p>Hello ${name},</p><p>We received a request to reset the password associated with your MANUFA account.</p><p style="margin:28px 0"><a href="${resetUrl}" style="display:inline-block;padding:13px 19px;border-radius:7px;background:#d93636;color:#fff;text-decoration:none;font-weight:700">Reset My Password</a></p><p>This link will expire in 30 minutes.</p><p>If you did not request a password reset, you can safely ignore this email. Your current password will remain unchanged.</p><p style="margin-top:26px;color:#aaa">MANUFA Team</p></div></div>`
+      })
+    });
+    if (!response.ok) { console.error(`Password reset email provider returned HTTP ${response.status}.`); return false; }
+    return true;
+  } catch (error) {
+    console.error("Password reset email delivery failed.");
+    return false;
+  }
+}
 const plansNow = () => new Date().toISOString().slice(0,19).replace("T"," ");
 const plansAddDays = (value, days) => new Date(new Date(String(value).replace(" ","T")+(String(value).includes("Z")?"":"Z")).getTime()+days*86400000).toISOString().slice(0,19).replace("T"," ");
 async function notify(userId, type, title, body, link) {
@@ -43,25 +94,41 @@ router.post("/email/verify", async (req, res) => {
   await db.prepare("UPDATE email_tokens SET used_at=NOW() WHERE id=?").run(row.id);
   res.json({ok:true,message:"Email verified."});
 });
-router.post("/password/forgot", async (req, res) => {
+router.post("/password/forgot", passwordResetRateLimit, async (req, res) => {
   const email=clean(req.body.email,200).toLowerCase();
-  const user=await db.prepare("SELECT * FROM users WHERE email=?").get(email);
-  // Generic response prevents account enumeration.
+  if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  const user=await db.prepare("SELECT id,name,email FROM users WHERE lower(email)=? AND deleted_at IS NULL").get(email);
   if (user) {
     const token=makeToken();
-    await db.prepare("INSERT INTO email_tokens(user_id,token_hash,purpose,expires_at) VALUES(?,?,?,to_char((NOW() AT TIME ZONE 'UTC') + INTERVAL '1 hour', 'YYYY-MM-DD HH24:MI:SS'))").run(user.id,hash(token),"reset");
-    console.log(`[MANUFA DEV EMAIL] Password reset token for ${email}: ${token}`);
+    await db.prepare("UPDATE email_tokens SET used_at=NOW() WHERE user_id=? AND purpose='reset' AND used_at IS NULL").run(user.id);
+    await db.prepare("INSERT INTO email_tokens(user_id,token_hash,purpose,expires_at) VALUES(?,?,?,to_char((NOW() AT TIME ZONE 'UTC') + INTERVAL '30 minutes', 'YYYY-MM-DD HH24:MI:SS'))").run(user.id,hash(token),"reset");
+    const sent=await sendPasswordResetEmail(user,token);
+    if (!sent) await db.prepare("UPDATE email_tokens SET used_at=NOW() WHERE token_hash=? AND purpose='reset' AND used_at IS NULL").run(hash(token));
   }
   res.json({ok:true,message:"If the account exists, password reset instructions will be sent."});
 });
-router.post("/password/reset", async (req, res) => {
+router.post("/password/reset/validate", passwordResetRateLimit, async (req,res)=>{
+  const token=clean(req.body.token,200);
+  const row=await db.prepare("SELECT id FROM email_tokens WHERE token_hash=? AND purpose='reset' AND used_at IS NULL AND expires_at::timestamp > (NOW() AT TIME ZONE 'UTC')").get(hash(token));
+  if(!row)return res.status(400).json({error:"This reset link is invalid or expired."});
+  res.json({ok:true,valid:true});
+});
+router.post("/password/reset", passwordResetRateLimit, async (req, res) => {
   const token=clean(req.body.token,200), password=String(req.body.password||"");
-  if(password.length<8) return res.status(400).json({error:"Use a password with at least 8 characters."});
-  const row=await db.prepare("SELECT * FROM email_tokens WHERE token_hash=? AND purpose='reset' AND used_at IS NULL AND expires_at::timestamp > (NOW() AT TIME ZONE 'UTC')").get(hash(token));
-  if(!row) return res.status(400).json({error:"This reset token is invalid or expired."});
+  if(password.length<8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return res.status(400).json({error:"Use at least 8 characters, including a letter and a number."});
   const bcrypt=require("bcryptjs");
-  await db.prepare("UPDATE users SET password_hash=? WHERE id=?").run(bcrypt.hashSync(password,12),row.user_id);
-  await db.prepare("UPDATE email_tokens SET used_at=NOW() WHERE id=?").run(row.id);
+  const passwordHash=await bcrypt.hash(password,12);
+  const client=await db.pool.connect();
+  try{
+    await client.query("BEGIN");
+    const found=await client.query("SELECT id,user_id FROM email_tokens WHERE token_hash=$1 AND purpose='reset' AND used_at IS NULL AND expires_at::timestamp > (NOW() AT TIME ZONE 'UTC') FOR UPDATE",[hash(token)]);
+    const row=found.rows[0];
+    if(!row){await client.query("ROLLBACK");return res.status(400).json({error:"This reset link is invalid or expired."});}
+    const updated=await client.query("UPDATE users SET password_hash=$1,auth_version=COALESCE(auth_version,0)+1 WHERE id=$2 AND deleted_at IS NULL RETURNING id",[passwordHash,row.user_id]);
+    if(!updated.rowCount){await client.query("ROLLBACK");return res.status(400).json({error:"This reset link is invalid or expired."});}
+    await client.query("UPDATE email_tokens SET used_at=NOW() WHERE id=$1 AND used_at IS NULL",[row.id]);
+    await client.query("COMMIT");
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
   res.json({ok:true,message:"Password updated. Please log in again."});
 });
 // Manufacturer checks their own verification application.
@@ -272,13 +339,19 @@ router.patch("/admin/verifications/:id", requireAuth, adminOnly, async (req, res
   const id = Number(req.params.id);
   const status = clean(req.body.status, 20);
   const notes = clean(req.body.adminNotes, 1500);
+  const assessmentInput = req.body.assessments && typeof req.body.assessments === "object" && !Array.isArray(req.body.assessments) ? req.body.assessments : null;
+  const allowedAssessments = new Set(["not_assessed", "supported", "incomplete", "not_supported", "not_applicable"]);
 
   if (!Number.isSafeInteger(id) || id <= 0) {
     return res.status(400).json({ error: "Invalid verification ID." });
   }
 
-  if (!["approved", "rejected", "revoked", "additional_info_required"].includes(status)) {
+  if (status && !["approved", "rejected", "revoked", "additional_info_required"].includes(status)) {
     return res.status(400).json({ error: "Invalid review decision." });
+  }
+  if (!status && !assessmentInput) return res.status(400).json({ error: "Provide an assessment or a review decision." });
+  if (assessmentInput && (!allowedAssessments.has(assessmentInput.businessAuthenticityStatus) || !allowedAssessments.has(assessmentInput.manufacturingCapabilityStatus))) {
+    return res.status(400).json({ error: "Choose a valid result for both verification assessments." });
   }
 
   const client = await db.pool.connect();
@@ -314,6 +387,17 @@ if (Number(latest.rows[0]?.id) !== Number(item.id)) {
   });
 }
 
+    if (assessmentInput) {
+      const authenticityNotes = clean(assessmentInput.businessAuthenticityNotes, 1500);
+      const capabilityNotes = clean(assessmentInput.manufacturingCapabilityNotes, 1500);
+      await client.query(`UPDATE verification_submissions SET business_authenticity_status=$1,business_authenticity_notes=$2,manufacturing_capability_status=$3,manufacturing_capability_notes=$4,updated_at=NOW() WHERE id=$5`, [assessmentInput.businessAuthenticityStatus, authenticityNotes || null, assessmentInput.manufacturingCapabilityStatus, capabilityNotes || null, id]);
+      if (!status) {
+        await client.query(`INSERT INTO verification_review_history(submission_id,admin_user_id,previous_status,new_status,notes) VALUES($1,$2,$3,$3,$4)`, [id, req.user.id, item.status, `Assessment update · Business authenticity: ${assessmentInput.businessAuthenticityStatus}${authenticityNotes ? ` — ${authenticityNotes}` : ""} · Manufacturing capability: ${assessmentInput.manufacturingCapabilityStatus}${capabilityNotes ? ` — ${capabilityNotes}` : ""}`]);
+        await client.query("COMMIT");
+        return res.json({ ok: true, assessmentsSaved: true });
+      }
+    }
+
     if (status === "revoked" && item.status !== "approved") {
       await client.query("ROLLBACK");
       return res.status(409).json({
@@ -333,6 +417,10 @@ if (Number(latest.rows[0]?.id) !== Number(item.id)) {
     if (status === "approved" && item.payment_status !== "legacy" && item.payment_status !== "paid") {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "A successful verification payment is required before approval." });
+    }
+    if (status === "approved" && (item.business_authenticity_status !== "supported" || item.manufacturing_capability_status !== "supported")) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "Save both assessments as supported before approving this manufacturer." });
     }
 
     let verifiedUntil=null;

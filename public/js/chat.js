@@ -346,7 +346,7 @@ function initChat() {
       const name=document.createElement("strong");name.textContent=entry.name||"Conversation";
       const last=document.createElement("small");last.textContent=entry.lastMessage||"";
       const meta=document.createElement("small");meta.className="conversation-time";meta.textContent=entry.lastAt?new Date(String(entry.lastAt).replace(" ","T")+"Z").toLocaleString(undefined,{hour:"numeric",minute:"2-digit",month:"short",day:"numeric"}):"";
-      if(entry.verified){const verified=document.createElement("span");verified.className="chat-verified-badge";verified.textContent="✓ Verified";name.append(" ",verified);}
+      if(entry.verified){const verified=document.createElement("span");verified.className="chat-verified-badge";verified.textContent="✓ Verified";verified.title="MANUFA Verified: This business has undergone MANUFA's verification review based on submitted business information and supporting evidence. Verification does not guarantee individual transactions, product quality or order fulfilment.";name.append(" ",verified);}
       info.append(name,last,meta);item.append(avatar,info);
       if(entry.unread){const badge=document.createElement("span");badge.className="conversation-unread";badge.textContent=entry.unread;item.append(badge);}
       row.append(remove,item); list.append(row);
@@ -378,12 +378,12 @@ function initChat() {
   async function openConversation(id){
     const c=conversations.find(x=>Number(x.id)===Number(id)); if(!c) return;
     if (Number(activeId) !== Number(id) && !allowConversationSwitch()) return;
-    activeId=Number(id);draft=null;showChat(c.name,c.profileUrl || (isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`),c.image,c);
+    activeId=Number(id);window.MANUFA_ACTIVE_CONVERSATION_ID=activeId;draft=null;showChat(c.name,c.profileUrl || (isBrand?`manufacturer.html?id=${c.manufacturerId}`:`brand-public.html?id=${c.brandId}`),c.image,c);
     messages.replaceChildren();shown=new Set();
     const data=await api(`/conversations/${id}/messages`);(data.messages||[]).forEach(bubble);
     await loadList();setMobileChat(true);
   }
-  function openDraft(person){if(!allowConversationSwitch())return;activeId=null;draft=person;showChat(person.name,person.profileUrl || `manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
+  function openDraft(person){if(!allowConversationSwitch())return;activeId=null;window.MANUFA_ACTIVE_CONVERSATION_ID=null;draft=person;showChat(person.name,person.profileUrl || `manufacturer.html?id=${person.id}`,person.image,person);messages.replaceChildren();shown=new Set();const hint=document.createElement("div");hint.className="chat-message received";hint.textContent=`Say hello to ${person.name}. Tell them what you want to make and how many pieces you need.`;messages.append(hint);renderList();const product=new URLSearchParams(location.search).get("product");if(product&&!input.value)input.value=`Hi, I'm interested in "${product}". `;input.focus();}
   window.addEventListener("beforeunload", event => {
     if (!editingMessage || input.value === String(editingMessage.message.text || "")) return;
     event.preventDefault();
@@ -437,7 +437,8 @@ function initChat() {
     }catch(err){alert(err.message||"Could not send message.");}
     finally{if(sendButton)sendButton.disabled=false;}
   });
-  if(typeof io==="function"){const socket=io("https://manufa-backend.onrender.com",{auth:{token:getToken()}});socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});socket.on("message-updated",message=>{if(Number(message.conversationId)===Number(activeId))updateMessageNode(message);loadList().catch(()=>{});});socket.on("message-deleted",payload=>{if(Number(payload.conversationId)===Number(activeId))removeMessage(payload.id);loadList().catch(()=>{});});}
+  function bindChatSocket(socket){if(!socket||socket.__manufaChatListener)return;socket.__manufaChatListener=true;socket.on("message",message=>{if(Number(message.conversationId)===Number(activeId)){bubble(message);if(Number(message.senderId)!==Number(currentUser.id))api(`/conversations/${activeId}/messages`).then(loadList).catch(()=>{});}else loadList().catch(()=>{});});socket.on("message-updated",message=>{if(Number(message.conversationId)===Number(activeId))updateMessageNode(message);loadList().catch(()=>{});});socket.on("message-deleted",payload=>{if(Number(payload.conversationId)===Number(activeId))removeMessage(payload.id);loadList().catch(()=>{});});}
+  if(typeof io==="function")bindChatSocket(window.MANUFA_SOCKET||(window.MANUFA_SOCKET=io(API_BASE_URL,{auth:{token:getToken()}})));else if(window.MANUFA_SOCKET_READY)window.MANUFA_SOCKET_READY.then(bindChatSocket).catch(()=>{});
 (async () => {
     try {
         await loadList();

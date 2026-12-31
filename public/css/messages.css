@@ -1295,3 +1295,18 @@ body:has(.messages-page) .panel-header .conversation-search input::placeholder{c
 .message-form.editing-message button[type="submit"]{min-width:48px;width:48px;padding:0;border-radius:50%;background:#00b77d;color:#06130e;font-size:24px;line-height:1}
 @media(max-width:600px){.message-context-menu{min-width:176px;padding:8px}.message-context-menu button{min-height:48px;font-size:15px}.message-form #cancel-message-edit{min-width:58px}}
 @media(hover:none){.chat-message{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+
+/* Notification controls live beside the conversation filters, not in the sidebar. */
+body:has(.messages-page) .conversation-filters{position:relative;align-items:center}
+body:has(.messages-page) .conversation-filters>.site-notification-settings{position:relative;z-index:25;margin:0 0 0 auto;padding:0;border:0;color:#dedbd7}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary{display:grid;width:34px;height:34px;box-sizing:border-box;place-items:center;padding:0;border:1px solid #373939;border-radius:9px;background:#171919;color:#d2d1ce;list-style:none;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary::-webkit-details-marker{display:none}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary::marker{content:""}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary:hover,
+body:has(.messages-page) .conversation-filters>.site-notification-settings[open]>summary{border-color:#5a4544;background:#252020;color:#fff}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary:focus-visible{outline:2px solid #d93636;outline-offset:2px}
+body:has(.messages-page) .conversation-filters>.site-notification-settings>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body:has(.messages-page) .site-notification-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(260px,calc(100vw - 28px));box-sizing:border-box;padding:13px;border:1px solid #383a3a;border-radius:11px;background:#121313;color:#f2f0ed;box-shadow:0 14px 38px #0009}
+body:has(.messages-page) .site-notification-option{min-height:36px;margin:2px 0;padding:5px 1px;gap:10px;color:#e0ddda;font-size:12px;cursor:pointer}
+body:has(.messages-page) .site-notification-option input{width:16px;height:16px;margin:0;flex:0 0 16px}
+body:has(.messages-page) .site-notification-permission{min-height:38px;margin-top:8px;padding:9px 10px;font-size:11px}

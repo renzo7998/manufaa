@@ -23,6 +23,8 @@ JWT_SECRET="your-long-random-secret"
 MANUFA_ADMIN_EMAILS="your-registered-admin-email@example.com"
 PAYSTACK_SECRET_KEY="your-Paystack-secret-key"
 APP_PUBLIC_URL="https://manufaa.pages.dev"
+RESEND_API_KEY="your-Resend-server-api-key"
+EMAIL_FROM="MANUFA <no-reply@your-verified-sending-domain.example>"
 NODE_ENV="development"
 ```
 Use the actual values from your existing private `.env`; do not replace a working Neon connection string with the example text. Keep `.env` private.
@@ -41,7 +43,8 @@ If any test fails, stop and send the terminal error text (remove passwords, toke
 - The app now expects a populated Neon schema. It does not create or migrate tables automatically at startup.
 - The existing SQLite database is retained; do not delete it until the PostgreSQL version has been tested and separately backed up.
 - Uploaded images still live in `server/uploads` on the local machine. A cloud deployment needs persistent object storage or a persistent volume for uploads.
-- Email verification and password reset currently print tokens in development; configure a transactional email provider before production.
+- Password reset email delivery uses Resend. Set `RESEND_API_KEY` and a verified `EMAIL_FROM` sender on the backend (local `.env` and Render). Reset tokens are never returned to the browser or written to logs.
+- Email verification still has its existing development-token flow; it is separate from password recovery.
 - Before public launch, add HTTPS, database backups, rate limiting, monitoring, audit logs, privacy/terms pages and a tested deployment process.
 - This ZIP has been syntax-checked, but it has not been run against your private Neon database or browser-tested in your environment.
 

@@ -862,14 +862,13 @@ body.brand-dashboard-page .quick-actions .quick-card,body.manufacturer-dashboard
 
 /* Home navigation matches the MANUFA wordmark and keeps route selection clean. */
 .home-page .navbar .brand-symbol {
-  display: inline !important;
-  width: auto !important;
-  height: auto !important;
-  background: transparent !important;
+  display: block !important;
+  flex: 0 0 27px !important;
+  width: 27px !important;
+  height: 27px !important;
+  background: none !important;
   clip-path: none !important;
-  color: #d93636 !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
+  fill: #d93636 !important;
 }
 .home-page .navbar nav#home-navigation > a.active::before,
 .home-page .navbar nav#home-navigation > a[aria-current="page"]::before {
@@ -988,4 +987,12 @@ body.brand-dashboard-page .quick-actions .quick-card,body.manufacturer-dashboard
   .home-page .home-product-card > span { margin: 7px 9px 3px; font-size: 8px; }
   .home-page .home-product-card > b { margin: 0 9px; font-size: 12px; line-height: 1.25; }
   .home-page .home-product-card > small { margin: 3px 9px 0; font-size: 9px; }
+}
+
+@media (max-width: 880px) {
+  .home-page .navbar { height: 64px !important; min-height: 64px; padding-inline: 18px !important; }
+  .home-page .navbar .logo { gap: 7px; font-size: 20px !important; line-height: 1; letter-spacing: -.35px; }
+  .home-page .navbar .brand-symbol { width: 27px; height: 27px; }
+  .home-page .home-menu-toggle { width: 46px !important; height: 46px !important; border: 1px solid #ffffff28 !important; border-radius: 10px !important; background: #171817 !important; }
+  .home-page .home-menu-toggle svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 }

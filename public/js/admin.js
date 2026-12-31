@@ -123,6 +123,21 @@ function renderVerifications(rows) {
     const status = item.effective_status || item.status;
     let evidence = [];
     try { evidence = JSON.parse(item.evidence || '[]'); } catch {}
+    let details = item.application_details || {};
+    if (typeof details === 'string') { try { details = JSON.parse(details); } catch { details = {}; } }
+    const authenticityStatus = item.business_authenticity_status || 'not_assessed';
+    const capabilityStatus = item.manufacturing_capability_status || 'not_assessed';
+    const assessmentOptions = current => [['not_assessed','Not assessed'],['supported','Supported'],['incomplete','Incomplete'],['not_supported','Not supported'],['not_applicable','Not applicable']].map(([value,label])=>`<option value="${value}"${current===value?' selected':''}>${label}</option>`).join('');
+    const assessmentFields = status === 'pending' ? `<section class="verification-assessments" aria-label="Independent verification assessments">
+      <h3>Business authenticity assessment</h3><p>Assess identity, authority, registration, contact and operating-location consistency independently.</p>
+      <label>Finding<select id="auth-assessment-${item.id}">${assessmentOptions(authenticityStatus)}</select></label>
+      <label>Review notes<textarea id="auth-notes-${item.id}" rows="3" maxlength="1500" placeholder="Evidence reviewed, gaps or reason for this finding">${escapeHtml(item.business_authenticity_notes||'')}</textarea></label>
+      <h3>Manufacturing capability assessment</h3><p>Assess facilities, equipment, process, capacity, quality controls and internal or partner production separately.</p>
+      <label>Finding<select id="capability-assessment-${item.id}">${assessmentOptions(capabilityStatus)}</select></label>
+      <label>Review notes<textarea id="capability-notes-${item.id}" rows="3" maxlength="1500" placeholder="Evidence reviewed, gaps or reason for this finding">${escapeHtml(item.manufacturing_capability_notes||'')}</textarea></label>
+      <p class="assessment-approval-help">Approval requires both findings to be marked Supported. Save these assessments before making a final decision.</p>
+      <button class="small-btn" type="button" onclick="saveVerificationAssessment(${item.id})">Save assessments</button>
+    </section>` : '';
 
     const docs = Array.isArray(item.documents) ? item.documents : [];
     const actions = status === 'payment_pending'
@@ -135,8 +150,22 @@ function renderVerifications(rows) {
 
     const statusLabel = status === 'payment_pending' ? 'Payment pending' : status;
     return `<article class="verification-card"><div class="verification-top"><div><b>${escapeHtml(item.manufacturer_name)}</b><div class="verification-meta">${escapeHtml(item.email)} · Submitted ${dateFmt(item.created_at)}</div></div>${badge(statusLabel, status === 'approved' ? 'good' : status === 'rejected' || status === 'revoked' ? 'bad' : 'warn')}</div>
-      <div class="verification-detail">Business registration: ${escapeHtml(item.business_registration || 'Not supplied')}<br>Business phone: ${escapeHtml(item.business_phone || 'Not supplied')}<br>Workshop address: ${escapeHtml(item.factory_address || 'Not supplied')}<br>Capacity: ${escapeHtml(item.production_capacity || 'Not supplied')} · Experience: ${escapeHtml(item.experience || 'Not supplied')}<br>${escapeHtml(item.notes || 'No additional notes.')}<br>Business: ${escapeHtml([item.manufacturer_city, item.manufacturer_country].filter(Boolean).join(', ') || 'Location not supplied')} · ${Number(item.manufacturer_years || 0)} years · MOQ ${formatCount(item.manufacturer_moq)}<br>Profile: ${escapeHtml(item.manufacturer_description || 'No profile description supplied.')}${evidence.length ? '<br>Evidence: ' + evidence.map(escapeHtml).join(' · ') : ''}<br>Payment: ${escapeHtml(item.payment_status || 'legacy')} · Submitted ${dateFmt(item.created_at)}${item.admin_notes ? '<br>Admin note: ' + escapeHtml(item.admin_notes) : ''}${docs.length ? `<br>Documents: ${docs.map(doc=>`<a href="#" onclick="downloadVerificationDocument(${Number(doc.id)});return false">${escapeHtml(doc.name)} (${escapeHtml(doc.type)})</a>`).join(' · ')}`:''}${Array.isArray(item.review_history)&&item.review_history.length?`<br>Review history: ${item.review_history.map(record=>`${escapeHtml(record.status)} · ${dateFmt(record.at)}${record.notes?`: ${escapeHtml(record.notes)}`:""}`).join(' | ')}`:""}</div>${actions}</article>`;
+      <div class="verification-detail"><h3>Business authenticity evidence</h3>Business registration: ${escapeHtml(item.business_registration || 'Not supplied')}<br>Business phone: ${escapeHtml(item.business_phone || 'Not supplied')}<br>Operating / workshop address: ${escapeHtml(item.factory_address || 'Not supplied')}<br>Applicant relationship: ${escapeHtml(details.representativeName||'Not supplied')} · ${escapeHtml(details.representativeRole||'Role not supplied')}<br>Authority to represent: ${escapeHtml(details.authorityBasis||'Not supplied')}<br>Business model: ${escapeHtml(details.businessType||'Not supplied')}<br>Consistency statement: ${escapeHtml(details.evidenceConsistency||'Not supplied')}<br>Profile location: ${escapeHtml([item.manufacturer_city,item.manufacturer_country].filter(Boolean).join(', ')||'Not supplied')}<br>Profile: ${escapeHtml(item.manufacturer_description||'No profile description supplied.')}
+      <h3>Manufacturing capability evidence</h3>Facility arrangement: ${escapeHtml(details.facilityArrangement||'Not supplied')}<br>Production handling: ${escapeHtml(details.productionHandling||'Not supplied')}${details.outsourcingDetails?`<br>Partner / outsourcing details: ${escapeHtml(details.outsourcingDetails)}`:''}<br>Workshop/factory address: ${escapeHtml(item.factory_address||'Not supplied')}<br>Capacity: ${escapeHtml(item.production_capacity||'Not supplied')} · Experience: ${escapeHtml(item.experience||'Not supplied')}<br>Machinery: ${escapeHtml(details.machinery||'Not supplied')}<br>Production processes: ${escapeHtml(details.productionProcesses||'Not supplied')}<br>Quality control: ${escapeHtml(details.qualityControl||'Not supplied')}<br>Additional applicant notes: ${escapeHtml(item.notes||'None supplied.')}${evidence.length?'<br>Legacy evidence: '+evidence.map(escapeHtml).join(' · '):''}<br>Payment: ${escapeHtml(item.payment_status||'legacy')} · Submitted ${dateFmt(item.created_at)}${item.admin_notes?'<br>Final decision note: '+escapeHtml(item.admin_notes):''}${docs.length?`<br>Documents: ${docs.map(doc=>`<a href="#" onclick="downloadVerificationDocument(${Number(doc.id)});return false">${escapeHtml(doc.name)} (${escapeHtml(doc.type)})</a>`).join(' · ')}`:''}${Array.isArray(item.review_history)&&item.review_history.length?`<br>Review history: ${item.review_history.map(record=>`${escapeHtml(record.status)} · ${dateFmt(record.at)}${record.notes?`: ${escapeHtml(record.notes)}`:""}`).join(' | ')}`:""}</div>${assessmentFields}${actions}</article>`;
   }).join('') : empty('No verification applications have been submitted.');
+}
+
+async function saveVerificationAssessment(id) {
+  const assessments = {
+    businessAuthenticityStatus: $(`#auth-assessment-${id}`).value,
+    businessAuthenticityNotes: $(`#auth-notes-${id}`).value,
+    manufacturingCapabilityStatus: $(`#capability-assessment-${id}`).value,
+    manufacturingCapabilityNotes: $(`#capability-notes-${id}`).value
+  };
+  try {
+    await api(`/platform/admin/verifications/${id}`, { method: 'PATCH', body: { assessments } });
+    await loadDashboard();
+  } catch (error) { showError(error.message); }
 }
 
 function renderPayments(rows) {

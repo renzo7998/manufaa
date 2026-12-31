@@ -146,7 +146,7 @@ if (requestList) {
     }, 15000);
 
     if (typeof io === "function") {
-        const socket = io(API_BASE_URL, { auth: { token: getToken() } });
+        const socket = window.MANUFA_SOCKET || (window.MANUFA_SOCKET = io(API_BASE_URL, { auth: { token: getToken() } }));
         socket.on("message", refreshRecentConversations);
     }
 

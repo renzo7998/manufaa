@@ -282,7 +282,7 @@ function displayManufacturers(list) {
 
                     ${
                         manufacturer.verified
-                        ? `<span class="verified-badge">✓ Verified</span>`
+                        ? `<span class="verified-badge" title="MANUFA Verified: This business has undergone MANUFA's verification review based on submitted business information and supporting evidence. Verification does not guarantee individual transactions, product quality or order fulfilment.">✓ Verified</span>`
                         : ""
                     }
                     ${manufacturer.premium ? `<span class="premium-badge">Premium</span>` : ""}

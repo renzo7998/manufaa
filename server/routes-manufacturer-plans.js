@@ -5,6 +5,13 @@ const { requireAuth, requireRole } = require("./auth");
 const { getUser } = require("./users");
 
 const router = express.Router();
+const databaseReady = (async () => {
+  await db.query("ALTER TABLE verification_submissions ADD COLUMN IF NOT EXISTS application_details JSONB NOT NULL DEFAULT '{}'::jsonb");
+  await db.query("ALTER TABLE verification_submissions ADD COLUMN IF NOT EXISTS business_authenticity_status TEXT NOT NULL DEFAULT 'not_assessed'");
+  await db.query("ALTER TABLE verification_submissions ADD COLUMN IF NOT EXISTS business_authenticity_notes TEXT");
+  await db.query("ALTER TABLE verification_submissions ADD COLUMN IF NOT EXISTS manufacturing_capability_status TEXT NOT NULL DEFAULT 'not_assessed'");
+  await db.query("ALTER TABLE verification_submissions ADD COLUMN IF NOT EXISTS manufacturing_capability_notes TEXT");
+})();
 const PLANS = {
   starter: { amountKobo: 0, durationDays: null, billingPeriod: "forever", productLimit: 5, features: ["Manufacturer profile", "Up to 5 products", "Marketplace visibility", "Brand enquiries and quotes"] },
   verified: { amountKobo: 1500000, durationDays: 365, billingPeriod: "year", productLimit: 5, features: ["Business verification review", "Verified badge after approval", "Priority manufacturer placement after approval", "Verification certificate after approval"] },
@@ -59,7 +66,7 @@ router.get("/me", requireAuth, requireRole("manufacturer"), async (req, res) => 
   const subscriptionEndsAt=state.subscription?.ends_at || v?.expires_at || null;
   res.json({
     profile: { name: profile.name, phone: profile.phone || "", city: profile.city || "", years: profile.years || "" },
-    currentPlan, verification: v ? { id:v.id, status:v.status, paymentStatus:v.payment_status, businessRegistration:v.business_registration, businessPhone:v.business_phone, factoryAddress:v.factory_address, productionCapacity:v.production_capacity, experience:v.experience, notes:v.notes, adminNotes:v.admin_notes, createdAt:v.created_at, reviewedAt:v.reviewed_at, expiresAt:v.expires_at, documents } : null,
+    currentPlan, verification: v ? { id:v.id, status:v.status, paymentStatus:v.payment_status, businessRegistration:v.business_registration, businessPhone:v.business_phone, factoryAddress:v.factory_address, productionCapacity:v.production_capacity, experience:v.experience, notes:v.notes, applicationDetails:v.application_details || {}, adminNotes:v.admin_notes, createdAt:v.created_at, reviewedAt:v.reviewed_at, expiresAt:v.expires_at, documents } : null,
     verified: state.verified, premium: state.premium, subscription: state.subscription, subscriptionStatus:state.subscription?.status || (state.verified?"active":"inactive"), remainingDays:remainingDays(subscriptionEndsAt), features:featureAccess(state), plans:publicPlans(),
     payments: payments.map(p => ({...p, amount: Number(p.amount_kobo)/100}))
   });
@@ -72,7 +79,21 @@ router.post("/application", requireAuth, requireRole("manufacturer"), async (req
   const productionCapacity = clean(req.body.productionCapacity, 160);
   const experience = clean(req.body.experience, 160);
   const notes = clean(req.body.notes, 2000);
-  if (!businessRegistration || !businessPhone || !factoryAddress || !productionCapacity || !experience) return res.status(400).json({error:"Complete the required business details before saving."});
+  const rawDetails = req.body.applicationDetails && typeof req.body.applicationDetails === "object" && !Array.isArray(req.body.applicationDetails) ? req.body.applicationDetails : {};
+  const applicationDetails = {
+    businessType: clean(rawDetails.businessType, 50),
+    representativeName: clean(rawDetails.representativeName, 160),
+    representativeRole: clean(rawDetails.representativeRole, 120),
+    authorityBasis: clean(rawDetails.authorityBasis, 300),
+    facilityArrangement: clean(rawDetails.facilityArrangement, 50),
+    machinery: clean(rawDetails.machinery, 1500),
+    productionProcesses: clean(rawDetails.productionProcesses, 1500),
+    qualityControl: clean(rawDetails.qualityControl, 1500),
+    productionHandling: clean(rawDetails.productionHandling, 50),
+    outsourcingDetails: clean(rawDetails.outsourcingDetails, 1200),
+    evidenceConsistency: clean(rawDetails.evidenceConsistency, 1200)
+  };
+  if (!businessRegistration || !businessPhone || !factoryAddress || !productionCapacity || !experience || !applicationDetails.businessType || !applicationDetails.representativeName || !applicationDetails.representativeRole || !applicationDetails.authorityBasis || !applicationDetails.facilityArrangement || !applicationDetails.machinery || !applicationDetails.productionProcesses || !applicationDetails.qualityControl || !applicationDetails.productionHandling) return res.status(400).json({error:"Complete the required business authenticity and manufacturing capability details before saving."});
   const profile = await manufacturer(req.user.id);
   if (!profile) return res.status(404).json({error:"Complete your manufacturer profile first."});
   const client = await db.pool.connect();
@@ -86,9 +107,9 @@ router.post("/application", requireAuth, requireRole("manufacturer"), async (req
       return res.status(409).json({error:"Your current verification application cannot be edited in its current status."});
     }
     if (submission) {
-      await client.query(`UPDATE verification_submissions SET business_registration=$1,business_phone=$2,factory_address=$3,production_capacity=$4,experience=$5,notes=$6,status=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN status ELSE 'draft' END,payment_status=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN payment_status ELSE 'unpaid' END,admin_notes=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN admin_notes ELSE NULL END,updated_at=$7 WHERE id=$8`,[businessRegistration,businessPhone,factoryAddress,productionCapacity,experience,notes,isoNow(),submission.id]);
+      await client.query(`UPDATE verification_submissions SET business_registration=$1,business_phone=$2,factory_address=$3,production_capacity=$4,experience=$5,notes=$6,application_details=$7::jsonb,business_authenticity_status='not_assessed',business_authenticity_notes=NULL,manufacturing_capability_status='not_assessed',manufacturing_capability_notes=NULL,status=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN status ELSE 'draft' END,payment_status=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN payment_status ELSE 'unpaid' END,admin_notes=CASE WHEN status='additional_info_required' AND payment_status='paid' THEN admin_notes ELSE NULL END,updated_at=$8 WHERE id=$9`,[businessRegistration,businessPhone,factoryAddress,productionCapacity,experience,notes,JSON.stringify(applicationDetails),isoNow(),submission.id]);
     } else {
-      const inserted=await client.query(`INSERT INTO verification_submissions(manufacturer_id,business_registration,business_phone,factory_address,production_capacity,experience,notes,status,payment_status) VALUES($1,$2,$3,$4,$5,$6,$7,'draft','unpaid') RETURNING id`,[profile.id,businessRegistration,businessPhone,factoryAddress,productionCapacity,experience,notes]);
+      const inserted=await client.query(`INSERT INTO verification_submissions(manufacturer_id,business_registration,business_phone,factory_address,production_capacity,experience,notes,application_details,status,payment_status) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,'draft','unpaid') RETURNING id`,[profile.id,businessRegistration,businessPhone,factoryAddress,productionCapacity,experience,notes,JSON.stringify(applicationDetails)]);
       submission={id:inserted.rows[0].id};
     }
     const submissionId = submission.id;
@@ -98,7 +119,7 @@ router.post("/application", requireAuth, requireRole("manufacturer"), async (req
     let totalBytes=0;
     if(incomingDocuments.length) await client.query("UPDATE manufacturer_verification_documents SET is_current=0 WHERE submission_id=$1",[submissionId]);
     for (const item of incomingDocuments) {
-      const match = /^data:(application\/pdf|image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(item.data || ""));
+      const match = /^data:(application\/pdf|image\/(?:png|jpeg|webp)|video\/(?:mp4|webm));base64,([A-Za-z0-9+/=]+)$/.exec(String(item.data || ""));
       if (!match) throw new Error("Upload PDF, PNG, JPG or WEBP files only.");
       const content = Buffer.from(match[2], "base64");
       totalBytes += content.length;
@@ -450,3 +471,4 @@ module.exports=router;
 module.exports.planState=planState;
 module.exports.featureAccess=featureAccess;
 module.exports.plans=PLANS;
+module.exports.databaseReady=databaseReady;

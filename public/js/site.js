@@ -83,6 +83,138 @@
         } catch (error) { /* ignore */ }
     }
 
+    function notificationPreferences() {
+        try { return Object.assign({ messages: true, sound: true, vibration: true }, JSON.parse(localStorage.getItem("manufaNotificationPreferences") || "{}")); }
+        catch (error) { return { messages: true, sound: true, vibration: true }; }
+    }
+
+    function saveNotificationPreferences(prefs) {
+        try { localStorage.setItem("manufaNotificationPreferences", JSON.stringify(prefs)); } catch (error) { /* browser storage unavailable */ }
+    }
+
+    function installNotificationSettings() {
+        if (!role || !user || file !== "messages.html") return;
+        var host = document.querySelector(".conversation-filters");
+        if (!host || host.querySelector(".site-notification-settings")) return;
+        var prefs = notificationPreferences();
+        var details = element("details", "site-notification-settings");
+        var summary = document.createElement("summary");
+        summary.setAttribute("aria-label", "Message notification settings");
+        summary.title = "Message notification settings";
+        summary.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.72v.5a2 2 0 0 1-1 1.74l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.72v-.5a2 2 0 0 1 1-1.74l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        details.appendChild(summary);
+        var popover = element("div", "site-notification-popover");
+        [["messages", "Message notifications"], ["sound", "Sound"], ["vibration", "Vibration"]].forEach(function (item) {
+            var label = element("label", "site-notification-option");
+            var checkbox = document.createElement("input");
+            checkbox.type = "checkbox"; checkbox.checked = !!prefs[item[0]];
+            checkbox.addEventListener("change", function () { prefs[item[0]] = checkbox.checked; saveNotificationPreferences(prefs); });
+            label.append(checkbox, document.createTextNode(item[1])); popover.appendChild(label);
+        });
+        var permissionButton = element("button", "site-notification-permission", "Enable browser notifications");
+        permissionButton.type = "button";
+        permissionButton.addEventListener("click", async function () {
+            if (!("Notification" in window)) { permissionButton.textContent = "Browser notifications unavailable"; return; }
+            if (Notification.permission === "denied") { permissionButton.textContent = "Allowed in browser settings"; return; }
+            try {
+                var permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+                permissionButton.textContent = permission === "granted" ? "Browser notifications enabled" : "Permission not granted";
+            } catch (error) { permissionButton.textContent = "In-app notifications remain on"; }
+        });
+        popover.appendChild(permissionButton);
+        details.appendChild(popover);
+        details.addEventListener("click", function (event) { event.stopPropagation(); });
+        document.addEventListener("click", function (event) { if (!details.contains(event.target)) details.open = false; });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && details.open) { details.open = false; summary.focus(); }
+        });
+        host.appendChild(details);
+    }
+
+    function connectMessageNotifications() {
+        if (!role || !user || !token || !["brand", "manufacturer"].includes(user.accountType)) return;
+        var backend = location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "http://localhost:3000" : "https://manufa-backend.onrender.com";
+        function attach() {
+            if (typeof window.io !== "function") { if (window.MANUFA_SOCKET_READY_RESOLVE) window.MANUFA_SOCKET_READY_RESOLVE(null); return null; }
+            var socket = window.MANUFA_SOCKET;
+            if (!socket) {
+                socket = window.io(backend, { auth: { token: token } });
+                window.MANUFA_SOCKET = socket;
+            }
+            if (socket.__manufaNotificationListener) { if (window.MANUFA_SOCKET_READY_RESOLVE) window.MANUFA_SOCKET_READY_RESOLVE(socket); return socket; }
+            socket.__manufaNotificationListener = true;
+            var audioContext = null;
+            var audioUnlocked = false;
+            document.addEventListener("pointerdown", function unlockAudio() {
+                var Audio = window.AudioContext || window.webkitAudioContext;
+                if (Audio && !audioContext) { try { audioContext = new Audio(); } catch (error) {} }
+                if (audioContext && audioContext.state === "suspended") audioContext.resume().then(function () { audioUnlocked = true; }).catch(function () {});
+                else if (audioContext) audioUnlocked = true;
+            }, { once: true, passive: true });
+            function playSound() {
+                if (!audioContext || !audioUnlocked || audioContext.state !== "running") return;
+                try {
+                    var oscillator = audioContext.createOscillator();
+                    var gain = audioContext.createGain();
+                    var now = audioContext.currentTime;
+                    oscillator.type = "sine"; oscillator.frequency.setValueAtTime(660, now); oscillator.frequency.setValueAtTime(820, now + .11);
+                    gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.045, now + .015); gain.gain.exponentialRampToValueAtTime(.0001, now + .25);
+                    oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(now); oscillator.stop(now + .26);
+                } catch (error) { /* audio is optional */ }
+            }
+            function notificationAlreadyShown(id) {
+                try {
+                    var saved = JSON.parse(localStorage.getItem("manufaNotifiedMessageIds") || "[]");
+                    if (saved.includes(String(id))) return true;
+                    saved.push(String(id)); localStorage.setItem("manufaNotifiedMessageIds", JSON.stringify(saved.slice(-80)));
+                } catch (error) { return false; }
+                return false;
+            }
+            function showPopup(message, senderName, preview, senderImage) {
+                var root = document.getElementById("manufa-message-notifications");
+                if (!root) { root = element("div", "manufa-message-notifications"); root.id = "manufa-message-notifications"; root.setAttribute("aria-live", "polite"); document.body.appendChild(root); }
+                var link = element("a", "manufa-message-popup");
+                link.href = "messages.html?open=" + encodeURIComponent(message.conversationId);
+                var avatar = senderImage ? document.createElement("img") : element("span", "manufa-message-avatar", String(senderName || "M").split(/\s+/).map(function (part) { return part[0] || ""; }).slice(0, 2).join("").toUpperCase());
+                if (senderImage) { avatar.className = "manufa-message-avatar"; avatar.src = senderImage; avatar.alt = ""; avatar.onerror = function () { avatar.remove(); }; }
+                var copy = element("span", "manufa-message-copy");
+                copy.appendChild(element("strong", "", senderName || "New message"));
+                copy.appendChild(element("span", "", preview || "You received a new message."));
+                copy.appendChild(element("small", "", "New message · Open conversation"));
+                var dismiss = element("button", "manufa-message-dismiss", "×"); dismiss.type = "button"; dismiss.setAttribute("aria-label", "Dismiss notification");
+                dismiss.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); link.remove(); });
+                link.append(avatar, copy, dismiss); root.appendChild(link);
+                window.setTimeout(function () { link.remove(); }, 6500);
+            }
+            socket.on("message", function (message) {
+                if (!message || !message.id || Number(message.senderId) === Number(user.id)) return;
+                if (notificationAlreadyShown(message.id)) return;
+                if (file === "messages.html" && !document.hidden && Number(window.MANUFA_ACTIVE_CONVERSATION_ID) === Number(message.conversationId)) return;
+                var prefs = notificationPreferences();
+                if (!prefs.messages) return;
+                var senderName = message.notification?.senderName || "MANUFA member";
+                var preview = message.notification?.preview || (message.imageUrl ? "Sent a photo" : message.text || "You received a new message.");
+                if (prefs.sound) playSound();
+                if (prefs.vibration && typeof navigator.vibrate === "function") { try { navigator.vibrate([35, 35, 35]); } catch (error) {} }
+                if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+                    try {
+                        var nativeNotice = new Notification("New message from " + senderName, { body: preview.slice(0, 140), icon: message.notification?.senderImage || undefined, tag: "manufa-message-" + message.id, renotify: false });
+                        nativeNotice.onclick = function () { window.focus(); location.href = "messages.html?open=" + encodeURIComponent(message.conversationId); nativeNotice.close(); };
+                    } catch (error) { showPopup(message, senderName, preview, message.notification?.senderImage || ""); }
+                } else if (!document.hidden) showPopup(message, senderName, preview, message.notification?.senderImage || "");
+            });
+            if (window.MANUFA_SOCKET_READY_RESOLVE) window.MANUFA_SOCKET_READY_RESOLVE(socket);
+            return socket;
+        }
+        if (window.MANUFA_SOCKET || typeof window.io === "function") { window.MANUFA_SOCKET_READY = Promise.resolve(attach()); return; }
+        if (document.querySelector("script[data-manufa-socket-client]")) return;
+        window.MANUFA_SOCKET_READY = new Promise(function (resolve) { window.MANUFA_SOCKET_READY_RESOLVE = resolve; });
+        var script = document.createElement("script");
+        script.src = backend + "/socket.io/socket.io.js"; script.async = true; script.dataset.manufaSocketClient = "true";
+        script.onload = attach; script.onerror = function () { if (window.MANUFA_SOCKET_READY_RESOLVE) window.MANUFA_SOCKET_READY_RESOLVE(null); };
+        document.head.appendChild(script);
+    }
+
 
     /* =========================
        NAVIGATION
@@ -157,6 +289,17 @@
         return node;
     }
 
+    function brandSymbol() {
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        svg.classList.add("brand-symbol");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M0 0L43 19L50 31L57 19L100 0V100L57 78L50 68L43 78L0 100Z");
+        svg.appendChild(path);
+        return svg;
+    }
+
     function appendNavContent(link, item) {
         if (item.icon === "verified") {
             var icon = element("span", "site-nav-link-icon");
@@ -177,7 +320,7 @@
 
 var logo = element("a", "site-logo");
 logo.href = config.home;
-logo.appendChild(element("span", "", "M"));
+logo.appendChild(brandSymbol());
 logo.appendChild(document.createTextNode(" MANUFA"));
 brandRow.appendChild(logo);
 
@@ -189,7 +332,8 @@ if (role && user && user.name) {
 
 header.appendChild(brandRow);
 
-        var toggle = element("button", "site-toggle", "☰");
+        var toggle = element("button", "site-toggle");
+        toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
         toggle.type = "button";
         toggle.setAttribute("aria-label", "Open menu");
         function closeMenu() {
@@ -323,9 +467,6 @@ nav.appendChild(drawerHead);
 
     function installHeader() {
 
-        // Login and signup pages keep their own simple layout
-        if (file === "login.html" || file === "signup.html") return;
-
         // Keep the original homepage header and content, updating only its navigation
         // and account actions for authenticated visitors.
         if (file === "index.html" || file === "") {
@@ -351,6 +492,8 @@ nav.appendChild(drawerHead);
         var nav = document.getElementById("home-navigation");
         var actions = document.getElementById("header-actions");
         if (!nav || !actions) return;
+        if (nav.dataset.homeNavigationBound === "true") return;
+        nav.dataset.homeNavigationBound = "true";
 
         var config = NAV[role] || NAV.guest;
 
@@ -381,30 +524,38 @@ nav.appendChild(drawerHead);
         homeOverlay.setAttribute("aria-label", "Close navigation");
         document.body.appendChild(homeOverlay);
 
-        function closeHomeMenu() {
-            homeHeader && homeHeader.classList.remove("menu-open");
-            homeToggle && homeToggle.setAttribute("aria-expanded", "false");
-        }
-        function openHomeMenu() {
+        function setHomeMenuOpen(isOpen) {
             if (!homeHeader) return;
-            homeHeader.classList.add("menu-open");
-            homeToggle && homeToggle.setAttribute("aria-expanded", "true");
+            homeHeader.classList.toggle("menu-open", isOpen);
+            document.body.classList.toggle("home-nav-open", isOpen);
+            if (homeToggle) {
+                homeToggle.setAttribute("aria-expanded", String(isOpen));
+                homeToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+                homeToggle.setAttribute("title", isOpen ? "Close navigation" : "Open navigation");
+                homeToggle.innerHTML = isOpen
+                    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+                    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+            }
         }
         homeToggle && homeToggle.addEventListener("click", function () {
-            if (homeHeader && homeHeader.classList.contains("menu-open")) closeHomeMenu();
-            else openHomeMenu();
+            setHomeMenuOpen(!(homeHeader && homeHeader.classList.contains("menu-open")));
         });
-        homeOverlay.addEventListener("click", closeHomeMenu);
-        close.addEventListener("click", closeHomeMenu);
+        homeOverlay.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            setHomeMenuOpen(false);
+        });
+        close.addEventListener("click", function () { setHomeMenuOpen(false); });
         document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") closeHomeMenu();
+            if (event.key === "Escape") setHomeMenuOpen(false);
         });
         nav.addEventListener("click", function (event) {
-            if (event.target.closest("a")) closeHomeMenu();
+            if (event.target.closest("a")) setHomeMenuOpen(false);
         });
         window.addEventListener("resize", function () {
-            if (window.matchMedia("(min-width: 881px)").matches) closeHomeMenu();
+            if (window.matchMedia("(min-width: 881px)").matches) setHomeMenuOpen(false);
         });
+        setHomeMenuOpen(false);
 
         var drawerActions = element("div", "home-drawer-actions");
         if (role) {
@@ -552,6 +703,8 @@ nav.appendChild(drawerHead);
     function start() {
         if (role === "manufacturer") document.body.classList.add("manufacturer-navigation");
         installHeader();
+        installNotificationSettings();
+        connectMessageNotifications();
         showPendingFlash();
         refreshNavBadge();
         setInterval(refreshNavBadge, 20000);

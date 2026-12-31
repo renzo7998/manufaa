@@ -44,11 +44,12 @@ app.use(express.json({ limit: "20mb", verify(req, res, buffer) { req.rawBody = B
 
 const profiles = require("./routes-profiles");
 const chat = require("./routes-chat");
+const manufacturerPlans = require("./routes-manufacturer-plans");
 
 app.use("/api/auth", require("./routes-auth"));
 app.use("/api/auth/google", require("./routes-google-auth"));
 app.use("/api/platform", require("./routes-platform"));
-app.use("/api/manufacturer-plans", require("./routes-manufacturer-plans"));
+app.use("/api/manufacturer-plans", manufacturerPlans);
 app.use("/api/manufacturers", profiles.manufacturers);
 app.use("/api/brands", profiles.brands);
 app.use("/api/saved", require("./routes-saved"));
@@ -78,8 +79,9 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     await chat.databaseReady;
+    await manufacturerPlans.databaseReady;
   } catch {
-    console.error("Required chat database initialization failed; MANUFA will not accept requests.");
+    console.error("Required database initialization or verification migration failed; MANUFA will not accept requests.");
     try {
       await db.close();
     } catch {
